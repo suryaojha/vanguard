@@ -81,3 +81,46 @@ input::placeholder,textarea::placeholder{color:#94a3b8!important}
 .wallet-amount{font-size:clamp(25px,3.5vw,32px)!important;font-weight:600!important;letter-spacing:-.7px!important}
 .wallet-hero{padding:21px 25px!important}
 .wallet-symbol{width:48px!important;height:48px!important;font-size:23px!important}
+
+
+/* Logged-in navigation and categorized plan discovery */
+.top nav{gap:3px!important}
+.top nav a{font-size:12px!important;padding:8px 10px!important;white-space:nowrap}
+.top nav form{display:inline-flex;align-items:center}
+.top nav form .btn{font-size:11px;padding:8px 12px}
+#available-plans{scroll-margin-top:92px}
+.plans-hub{background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:24px;margin:0 0 22px;box-shadow:0 5px 20px rgba(15,23,42,.04)}
+.plans-hub-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:18px}
+.plans-hub-head h2{font-size:24px;letter-spacing:-.7px;color:#0f172a;margin:4px 0}
+.plans-hub-head p{color:#64748b;margin:0;font-size:13px}
+.plans-count{background:#eff6ff;color:#1d4ed8;padding:7px 11px;border-radius:30px;font-size:11px;font-weight:800;white-space:nowrap}
+.plan-category-nav{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 15px;margin-bottom:6px;scrollbar-width:thin}
+.plan-category-nav a{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;padding:9px 13px;border:1px solid #dbe4f0;border-radius:30px;color:#334155;background:#f8fafc;font-size:12px;font-weight:750}
+.plan-category-nav a:hover{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}
+.plan-category-nav span{background:#e2e8f0;border-radius:20px;padding:1px 6px;font-size:10px}
+.plan-category-block{padding:13px 0 20px;scroll-margin-top:100px}
+.plan-category-block+.plan-category-block{border-top:1px solid #eef2f7}
+.plan-category-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.plan-category-title h3{font-size:17px;color:#0f172a;margin:0}
+.plan-category-title span{font-size:11px;color:#64748b}
+.plan-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.plan-card{border:1px solid #e2e8f0;border-radius:15px;padding:16px;background:linear-gradient(180deg,#fff,#fbfdff);display:flex;flex-direction:column;min-width:0;transition:transform .18s,border-color .18s,box-shadow .18s}
+.plan-card:hover{transform:translateY(-2px);border-color:#bfdbfe;box-shadow:0 10px 24px rgba(15,23,42,.07)}
+.plan-card-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.plan-location{font-size:10px;color:#64748b;background:#f1f5f9;border-radius:30px;padding:5px 8px}
+.plan-featured{font-size:9px;color:#92400e;background:#fef3c7;border-radius:30px;padding:5px 8px;font-weight:800}
+.plan-card h3{font-size:16px;line-height:1.35;color:#0f172a;margin:12px 0 6px}
+.plan-description{font-size:11px;line-height:1.55;color:#64748b;margin:0 0 13px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:51px}
+.plan-rate{display:flex;align-items:baseline;gap:8px;padding:10px 0;border-top:1px solid #eef2f7;border-bottom:1px solid #eef2f7}
+.plan-rate strong{font-size:25px;letter-spacing:-.7px;color:#0a1f44}
+.plan-rate span{font-size:10px;color:#64748b}
+.plan-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:12px 0}
+.plan-facts>div{min-width:0}
+.plan-facts small{display:block;color:#94a3b8;font-size:9px}
+.plan-facts b{display:block;color:#334155;font-size:10px;overflow-wrap:anywhere}
+.plan-view-link{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px;border-top:1px solid #eef2f7;font-size:12px;font-weight:800;color:#1d4ed8}
+.plan-view-link span{font-size:17px}
+.plans-empty{padding:25px;text-align:center;border:1px dashed #cbd5e1;border-radius:13px;color:#64748b}
+.plan-disclaimer{font-size:10px;line-height:1.5;color:#94a3b8;margin:10px 0 0}
+@media(max-width:900px){.plan-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.top nav{max-width:calc(100vw - 130px);gap:2px!important}.top nav a{font-size:10px!important;padding:7px 8px!important}.plans-hub{padding:16px 13px;border-radius:15px}.plans-hub-head{align-items:flex-start;flex-direction:column}.plans-hub-head h2{font-size:21px}.plan-cards{grid-template-columns:1fr}.plan-card{padding:15px}.plan-description{min-height:0}.plan-facts{grid-template-columns:repeat(3,minmax(0,1fr))}}
