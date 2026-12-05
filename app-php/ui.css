@@ -27,3 +27,14 @@
  .register-card h1{font-size:24px}
  .top nav a{font-size:12px;padding:8px 7px}
 }
+
+/* Homepage authentication, loading and mobile navigation */
+.home-auth-form{display:flex;flex-direction:column;gap:7px}
+.home-auth-form .form-ctrl{width:100%;min-height:46px;font-size:16px}
+.home-auth-submit{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;gap:9px}
+.home-auth-submit:disabled{opacity:.78;cursor:wait}
+.v-spinner{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:vspin .7s linear infinite;vertical-align:middle}
+@keyframes vspin{to{transform:rotate(360deg)}}
+.wallet-primary{grid-column:1/-1;background:linear-gradient(120deg,#172d4b,#1d3d60);border-color:#42658e}
+.wallet-primary .stat{font-size:clamp(30px,5vw,42px);font-weight:800;color:#f4cc73;margin:10px 0}
+@media(max-width:760px){.home-auth-form .f-row{display:grid;grid-template-columns:1fr;gap:0}.home-auth-submit{min-height:50px}.mob-menu{padding-bottom:calc(24px + env(safe-area-inset-bottom))}.nav-inner{min-height:60px}.auth-card{width:100%}}

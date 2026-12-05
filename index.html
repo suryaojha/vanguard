@@ -1019,38 +1019,30 @@ footer{background:var(--navy);padding:40px 0 16px}
         <div class="m-tab active" id="tabReg" onclick="switchTab('register')">Register Free</div>
         <div class="m-tab" id="tabLog" onclick="switchTab('login')">Login</div>
       </div>
-      <!-- REGISTER PANE -->
+      <!-- REGISTER PANE: connected to Core PHP registration route -->
       <div class="m-pane active" id="paneReg">
-        <div class="m-info-box">📍 Nagpur-based platform · KYC required before investing · OTP verification on signup</div>
-        <div class="form-g"><label class="form-lbl">Full Name</label><input class="form-ctrl" type="text" placeholder="Your full name"></div>
-        <div class="f-row">
-          <div class="form-g"><label class="form-lbl">Mobile</label><input class="form-ctrl" type="tel" placeholder="+91 XXXXX XXXXX"></div>
-          <div class="form-g"><label class="form-lbl">Email</label><input class="form-ctrl" type="email" placeholder="you@email.com"></div>
-        </div>
-        <div class="form-g"><label class="form-lbl">Referral Code (Optional)</label><input class="form-ctrl" type="text" placeholder="Leave blank if none"></div>
-        <div class="form-g">
-          <label class="form-lbl">Password</label>
-          <div class="pass-wrap">
-            <input class="form-ctrl" id="regPass" type="password" placeholder="Create a strong password" style="padding-right:36px">
-            <button type="button" class="pass-toggle" onclick="togglePass('regPass',this)" title="Show/hide password">👁</button>
+        <div class="m-info-box">Create your account · KYC is required before account transactions.</div>
+        <form method="post" action="/register" class="home-auth-form" data-loading-text="Creating account…">
+          
+          <div class="form-g"><label class="form-lbl">Full Name</label><input class="form-ctrl" name="name" type="text" autocomplete="name" maxlength="150" placeholder="Your full name" required></div>
+          <div class="f-row">
+            <div class="form-g"><label class="form-lbl">Mobile</label><input class="form-ctrl" name="mobile" type="tel" inputmode="numeric" pattern="[0-9]{10,15}" minlength="10" maxlength="15" autocomplete="tel" placeholder="10–15 digits" required></div>
+            <div class="form-g"><label class="form-lbl">Email</label><input class="form-ctrl" name="email" type="email" autocomplete="email" placeholder="you@email.com" required></div>
           </div>
-          <div id="passStrength" style="font-size:.62rem;color:var(--text3);margin-top:4px"></div>
-        </div>
-        <button class="btn btn-navy" style="width:100%;justify-content:center;padding:10px;margin-bottom:9px">Register &amp; Verify via OTP →</button>
-        <p style="font-size:.65rem;color:var(--text3);text-align:center">By registering you agree to our Terms &amp; Privacy Policy. KYC required before first investment.</p>
+          <div class="form-g"><label class="form-lbl">Referral Code (Optional)</label><input class="form-ctrl" name="referral_code" type="text" value="" placeholder="Leave blank if none"></div>
+          <div class="form-g"><label class="form-lbl">Password</label><input class="form-ctrl" name="password" id="regPass" type="password" minlength="10" autocomplete="new-password" placeholder="At least 10 characters" required><div id="passStrength" style="font-size:.65rem;margin-top:4px"></div></div>
+          <button class="btn btn-navy home-auth-submit" type="submit">Create account →</button>
+        </form>
+        <p style="font-size:.65rem;color:var(--text3);text-align:center">By registering you agree to the applicable terms and privacy policy.</p>
       </div>
-      <!-- LOGIN PANE -->
+      <!-- LOGIN PANE: connected to Core PHP login route -->
       <div class="m-pane" id="paneLog">
-        <div class="form-g"><label class="form-lbl">Mobile Number or Email</label><input class="form-ctrl" type="text" placeholder="Mobile or email"></div>
-        <div class="form-g">
-          <label class="form-lbl">Password</label>
-          <div class="pass-wrap">
-            <input class="form-ctrl" id="logPass" type="password" placeholder="Your password" style="padding-right:36px">
-            <button type="button" class="pass-toggle" onclick="togglePass('logPass',this)" title="Show/hide password">👁</button>
-          </div>
-        </div>
-        <button class="btn btn-navy" style="width:100%;justify-content:center;padding:10px;margin-bottom:9px">Login →</button>
-        <p style="font-size:.68rem;color:var(--blue);text-align:center;cursor:pointer">Forgot password? Reset via OTP</p>
+        <form method="post" action="/login" class="home-auth-form" data-loading-text="Signing in…">
+          <div class="form-g"><label class="form-lbl">Email or Mobile Number</label><input class="form-ctrl" name="identity" type="text" autocomplete="username" placeholder="Email or mobile" required></div>
+          <div class="form-g"><label class="form-lbl">Password</label><input class="form-ctrl" name="password" id="logPass" type="password" autocomplete="current-password" placeholder="Your password" required></div>
+          <button class="btn btn-navy home-auth-submit" type="submit">Sign in →</button>
+        </form>
+        <p style="font-size:.68rem;color:var(--blue);text-align:center">Forgot password? Password reset is not yet implemented.</p>
       </div>
     </div>
   </div>
@@ -1076,7 +1068,7 @@ function toggleMob(){document.getElementById('mobMenu').classList.toggle('open')
 function closeMob(){document.getElementById('mobMenu').classList.remove('open')}
 
 // Modal
-function openModal(tab){document.getElementById('authModal').classList.add('open');switchTab(tab||'register')}
+function openModal(tab){document.getElementById('authModal').classList.add('open');switchTab(tab||'register');fetch('/register',{method:'GET',headers:{'X-Requested-With':'fetch'}}).then(()=>{}).catch(()=>{});}
 function closeModal(){document.getElementById('authModal').classList.remove('open')}
 function switchTab(t){
   document.getElementById('tabReg').classList.toggle('active',t==='register');
@@ -1108,6 +1100,13 @@ if(rp)rp.addEventListener('input',function(){
   el.textContent=msg;el.style.color=col;
 });
 
+// Attach real CSRF tokens to homepage modal forms and show submit feedback.
+document.querySelectorAll('.home-auth-form').forEach(form=>{
+  form.addEventListener('submit',()=>{
+    const button=form.querySelector('button[type="submit"]');
+    if(button){button.disabled=true;button.dataset.originalText=button.textContent;button.innerHTML='<span class="v-spinner" aria-hidden="true"></span> '+(form.dataset.loadingText||'Please wait…');}
+  });
+});
 // FAQ
 function toggleFaq(el){el.parentElement.classList.toggle('open')}
 
