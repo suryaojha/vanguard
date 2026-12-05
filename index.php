@@ -10,7 +10,7 @@ $routes=[
  '/dashboard/referral'=>'user/section.php','/dashboard/support'=>'user/section.php',
  '/dashboard/kyc'=>'user/section.php','/dashboard/deposit'=>'user/section.php',
  '/dashboard/withdrawal'=>'user/section.php','/dashboard/profile'=>'user/profile.php',
- '/dashboard/notifications'=>'user/notifications.php','/dashboard/videos'=>'user/videos.php'
+ '/dashboard/notifications'=>'user/notifications.php','/dashboard/videos'=>'user/videos.php','/videos'=>'user/videos.php','/notifications'=>'user/notifications.php'
 ];
 if($path==='/'){ $html=file_get_contents(__DIR__.'/index.html') ?: '<h1>Vanguard</h1>';
  $fix='<style id="vanguard-fixed-mobile-header">.nav{position:fixed!important;top:0!important;left:0;right:0;width:100%;z-index:9999;padding-top:env(safe-area-inset-top)}body{padding-top:60px}.nav-inner{min-height:60px}.nav-links{max-width:100%;overflow-x:auto;scrollbar-width:none}@media(max-width:760px){.nav-inner{padding:0 12px}.nav-links{gap:2px}.nav-a{padding:7px 8px;font-size:.72rem}.nav-ctas{gap:4px;margin-left:4px}.nav-ctas .btn{padding:7px 9px;font-size:.72rem}}html{scroll-padding-top:76px}</style>';
