@@ -56,13 +56,13 @@ page_start('My Dashboard');
   <a href="/dashboard/deposit"><span>＋</span><b>Add funds</b><small>Deposit history</small></a>
   <a href="/dashboard/withdrawal"><span>↗</span><b>Withdraw</b><small>Withdrawal requests</small></a>
   <a href="/dashboard/investments"><span>◫</span><b>Investments</b><small>Your active plans</small></a>
-  <a href="/dashboard/transactions"><span>⇄</span><b>Transactions</b><small>Full wallet statement</small></a>
+  <a href="/dashboard/wallet"><span>⇄</span><b>Transactions</b><small>Full wallet statement</small></a>
   <a href="/dashboard/referral"><span>♧</span><b>Referrals</b><small>Your referral activity</small></a>
   <a href="/dashboard/kyc"><span>✓</span><b>Verification</b><small>KYC and documents</small></a>
  </div>
 </section>
 <section class="dash-section">
- <div class="dash-section-head"><div><h2>Recent transactions</h2><p>Every entry keeps its category and recorded description.</p></div><a href="/dashboard/transactions">View all →</a></div>
+ <div class="dash-section-head"><div><h2>Recent transactions</h2><p>Every entry keeps its category and recorded description.</p></div><a href="/dashboard/wallet">View all →</a></div>
  <div class="dash-table-wrap"><table class="dash-table"><thead><tr><th>Transaction</th><th>Source / description</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>
  <?php foreach($recentTransactions as $t): $label=$categoryLabels[$t['category']]??ucwords(str_replace('_',' ',$t['category'])); $source=$t['narration'] ?: ($t['description'] ?: $label); ?>
  <tr><td><span class="txn-type <?=e($t['type'])?>"><?=e(ucfirst($t['type']))?></span><small><?=e($t['txn_id'])?></small></td><td><strong><?=e($label)?></strong><small><?=e($source)?></small></td><td class="txn-amount <?= $t['type']==='credit'?'credit':'debit'?>"><?= $t['type']==='credit'?'+':'−' ?>₹<?=number_format((float)$t['amount'],2)?></td><td><span class="status-pill status-<?=e($t['status'])?>"><?=e(ucfirst($t['status']))?></span></td><td><?=e(date('d M Y',strtotime($t['created_at'])))?></td></tr>
