@@ -54,13 +54,32 @@ function db(): PDO {
     ]);
     return $pdo;
 }
+function app_base_path(): string {
+    static $base = null;
+    if ($base !== null) return $base;
+    $script = str_replace('\\\\', '/', (string)($_SERVER['SCRIPT_NAME'] ?? '/index.php'));
+    $dir = rtrim(str_replace('\\\\', '/', dirname($script)), '/.');
+    $base = ($dir === '' || $dir === '/') ? '' : $dir;
+    return $base;
+}
+function app_request_path(): string {
+    $path = (string)(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
+    $base = app_base_path();
+    if ($base !== '' && ($path === $base || str_starts_with($path, $base . '/'))) {
+        $path = substr($path, strlen($base)) ?: '/';
+    }
+    return '/' . ltrim($path, '/');
+}
+function app_url(string $path = '/'): string {
+    return app_base_path() . '/' . ltrim($path, '/');
+}
 function e(mixed $v): string { return htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function csrf_token(): string { if (empty($_SESSION['_csrf'])) $_SESSION['_csrf'] = bin2hex(random_bytes(32)); return $_SESSION['_csrf']; }
 function csrf_field(): string { return '<input type="hidden" name="_csrf" value="' . e(csrf_token()) . '">'; }
 function verify_csrf(): void { if ($_SERVER['REQUEST_METHOD'] === 'POST' && !hash_equals($_SESSION['_csrf'] ?? '', (string)($_POST['_csrf'] ?? ''))) { http_response_code(419); exit('Session expired. Refresh and try again.'); } }
 function flash(string $message, string $type = 'info'): void { $_SESSION['_flash'] = ['message' => $message, 'type' => $type]; }
 function take_flash(): ?array { $f = $_SESSION['_flash'] ?? null; unset($_SESSION['_flash']); return $f; }
-function redirect(string $url): never { header('Location: ' . $url); exit; }
+function redirect(string $url): never { if (str_starts_with($url, '/') && !str_starts_with($url, '//')) $url = app_url($url); header('Location: ' . $url); exit; }
 function current_user(): ?array {
     if (empty($_SESSION['user_id'])) return null;
     $q = db()->prepare("SELECT id,name,email,mobile,city,state,address,pincode,referral_code,kyc_status,status FROM users WHERE id=? AND deleted_at IS NULL LIMIT 1");
@@ -77,3 +96,13 @@ function page_start(string $title): void {
     if ($f) echo '<div class="alert ' . e($f['type']) . '">' . e($f['message']) . '</div>';
 }
 function page_end(): void { echo '</main><footer class="foot">© ' . date('Y') . ' Vanguard Group</footer></body></html>'; }
+
+// Prefix root-relative links when the app is installed in a subfolder (e.g. /vanguard).
+if (app_base_path() !== '') {
+    ob_start(static function (string $html): string {
+        $base = app_base_path();
+        return preg_replace_callback('/\\b(href|action|src)=(["\\'])\\/(?!\\/)([^"\\']*)\\2/i', static function (array $m) use ($base): string {
+            return $m[1] . '=' . $m[2] . $base . '/' . $m[3] . $m[2];
+        }, $html) ?? $html;
+    });
+}

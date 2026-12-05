@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 require __DIR__.'/app-php/bootstrap.php';
-$path=parse_url($_SERVER['REQUEST_URI']??'/',PHP_URL_PATH) ?: '/';
+$path=app_request_path();
 $path=rtrim($path,'/') ?: '/';
 $routes=[
  '/login'=>'auth/login.php','/register'=>'auth/register.php','/logout'=>'auth/logout.php',

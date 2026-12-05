@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 $u=require_login();if(!is_admin($u)){http_response_code(403);page_start('Access denied');echo '<div class="card"><h1>Access denied</h1></div>';page_end();exit;}
-$pdo=db();$path=trim(parse_url($_SERVER['REQUEST_URI']??'/admin',PHP_URL_PATH)??'','/');$module=basename($path);if($module==='admin'||$module==='')$module='dashboard';
+$pdo=db();$path=trim(app_request_path(),'/');$module=basename($path);if($module==='admin'||$module==='')$module='dashboard';
 verify_csrf();
 if($_SERVER['REQUEST_METHOD']==='POST'){
  $action=(string)($_POST['action']??'');
