@@ -2,22 +2,23 @@
 declare(strict_types=1);
 
 /*
- * Vanguard database configuration.
- * Edit these values after creating your database in the hosting control panel.
- * Never commit real passwords or payment/API secrets to GitHub.
+ * LOCAL XAMPP DEFAULTS.
+ * Database: vanguard | Host: localhost | User: root | Password: (blank)
+ * Before uploading to DVHosting, replace these values with your cPanel
+ * database credentials. Never commit production credentials or API secrets.
  */
 return [
     'app' => [
-        'debug' => false,
-        'base_url' => 'https://your-domain.example',
+        'debug' => true,
+        'base_url' => 'http://localhost/vanguard',
         'timezone' => 'Asia/Kolkata',
     ],
     'database' => [
         'host' => 'localhost',
         'port' => 3306,
-        'name' => 'cpanel_database_name',
-        'username' => 'cpanel_database_user',
-        'password' => 'CHANGE_THIS_DATABASE_PASSWORD',
+        'name' => 'vanguard',
+        'username' => 'root',
+        'password' => '',
         'charset' => 'utf8mb4',
     ],
 ];

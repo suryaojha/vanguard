@@ -44,7 +44,7 @@ function db(): PDO {
     $user = (string) app_config('database.username', '');
     $pass = (string) app_config('database.password', '');
     $charset = (string) app_config('database.charset', 'utf8mb4');
-    if ($name === '' || $user === '' || $pass === '' || str_contains($name, 'cpanel_') || str_contains($user, 'cpanel_') || $pass === 'CHANGE_THIS_DATABASE_PASSWORD') {
+    if ($name === '' || $user === '' || str_contains($name, 'cpanel_') || str_contains($user, 'cpanel_') || $pass === 'CHANGE_THIS_DATABASE_PASSWORD' || ($pass === '' && !($host === 'localhost' && $user === 'root' && $name === 'vanguard'))) {
         throw new RuntimeException('Database is not configured. Edit database.name, database.username and database.password in config.php.');
     }
     $pdo = new PDO("mysql:host={$host};port={$port};dbname={$name};charset={$charset}", $user, $pass, [
