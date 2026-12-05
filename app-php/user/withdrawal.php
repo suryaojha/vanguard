@@ -29,7 +29,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    $q=$pdo->prepare("SELECT id FROM user_bank_accounts WHERE user_id=? AND account_number=? AND ifsc_code=? LIMIT 1");$q->execute([$u['id'],$number,$ifsc]);$bankId=$q->fetchColumn();
    if(!$bankId){$pdo->prepare("INSERT INTO user_bank_accounts(user_id,account_holder_name,account_number,ifsc_code,bank_name,created_at,updated_at) VALUES(?,?,?,?,?,NOW(),NOW())")->execute([$u['id'],$holder,$number,$ifsc,$bank]);$bankId=$pdo->lastInsertId();}
   }
-  $balance=$pdo->prepare("SELECT COALESCE(SUM(balance),0) FROM wallets WHERE user_id=? AND is_active=1 AND wallet_type IN ('main','referral','bonus')");$balance->execute([$u['id']]);$available=(float)$balance->fetchColumn();
+  $balance=$pdo->prepare("SELECT COALESCE(SUM(balance),0) FROM wallets WHERE user_id=? AND is_active=1 AND wallet_type='main'");$balance->execute([$u['id']]);$available=(float)$balance->fetchColumn();
   if($amount>$available)throw new RuntimeException('Insufficient withdrawable wallet balance. Available: ₹'.number_format($available,2).'.');
   $tds=(float)($setting['tds_percentage']??0);$tdsAmount=round($amount*$tds/100,2);$net=$amount-$tdsAmount;
   $id='VG-WDR-'.strtoupper(bin2hex(random_bytes(4)));
@@ -43,7 +43,7 @@ $q=$pdo->prepare("SELECT w.withdrawal_id,w.amount,w.net_amount,w.type,w.status,w
 page_start('Withdraw funds');
 ?>
 <section class="card withdrawal-card"><div class="dash-eyebrow">PAYOUT REQUEST</div><h1>Withdraw funds</h1><p class="muted">Choose where you want your approved withdrawal to be sent.</p>
-<div class="withdraw-balance"><span>Available withdrawable balance</span><strong>₹<?=number_format($available,2)?></strong><small>Based on main, referral and bonus wallet balances.</small></div>
+<div class="withdraw-balance"><span>Available in main wallet</span><strong>₹<?=number_format($available,2)?></strong><small>Withdrawal requests currently use the main wallet balance.</small></div>
 <?php if($u['kyc_status']!=='approved'):?><div class="alert warning">Complete KYC and wait for approval before submitting a withdrawal. <a href="/dashboard/kyc">Complete KYC</a></div><?php endif;?>
 <form method="post" class="withdraw-form"><?=csrf_field()?>
  <label>Withdrawal amount (₹)</label><input type="number" name="amount" min="1" step="0.01" max="<?=e((string)$available)?>" required placeholder="Enter amount">
