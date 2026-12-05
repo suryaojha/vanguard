@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Vanguard Group — Smart Investment Platform | Nagpur</title>
+<meta name="description" content="India's trusted investment platform. Earn 12–18% annual returns backed by real infrastructure projects. Based in Nagpur, pan-India.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f9fc;--surface:#fff;--surface2:#f1f5f9;--border:#e2e8f0;
+  --text:#0f172a;--text2:#475569;--text3:#94a3b8;
+  --navy:#0a1f44;--navy2:#1e3a6e;
+  --gold:#b8860b;--gold2:#d4a017;--gold-bg:#fffbeb;--gold-border:#fde68a;
+  --green:#059669;--green-bg:#ecfdf5;--green-border:#a7f3d0;
+  --blue:#1d4ed8;--blue-bg:#eff6ff;--blue-border:#bfdbfe;
+  --r:14px;--r-sm:8px;
+  --shadow:0 1px 3px rgba(0,0,0,.07),0 4px 12px rgba(0,0,0,.05);
+  --shadow-md:0 4px 16px rgba(0,0,0,.09);
+  --shadow-lg:0 12px 40px rgba(0,0,0,.12);
+  --font:'Inter',system-ui,sans-serif;
+  --font-d:'Playfair Display',Georgia,serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+img{max-width:100%;height:auto}
+a{text-decoration:none;color:inherit}
+
+/* NAV */
+.nav{position:sticky;top:0;z-index:999;background:#fff;border-bottom:1px solid var(--border);transition:box-shadow .2s}
+.nav.scrolled{box-shadow:0 2px 20px rgba(0,0,0,.08)}
+.nav-inner{max-width:1320px;margin:0 auto;padding:0 20px;display:flex;align-items:center;height:62px;gap:4px}
+.logo{display:flex;align-items:center;gap:10px;margin-right:auto;flex-shrink:0;cursor:pointer}
+.logo-mark{width:36px;height:36px;background:var(--navy);border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--font-d);font-weight:800;color:#d4a017;font-size:16px;flex-shrink:0}
+.logo-name{font-family:var(--font-d);font-size:1rem;font-weight:700;color:var(--navy);line-height:1.1}
+.logo-sub{font-size:.58rem;color:var(--text3);letter-spacing:.07em;text-transform:uppercase}
+.nav-links{display:flex;align-items:center;gap:1px}
+.nav-a{font-size:.8rem;font-weight:500;color:var(--text2);padding:6px 10px;border-radius:6px;white-space:nowrap;transition:all .15s;cursor:pointer;display:flex;align-items:center;gap:4px}
+.nav-a:hover,.nav-a.active{color:var(--navy);background:var(--surface2)}
+.nbadge{font-size:.5rem;font-weight:700;padding:1px 4px;border-radius:3px;background:var(--blue-bg);color:var(--blue);text-transform:uppercase}
+.nav-ctas{display:flex;gap:7px;margin-left:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 18px;border-radius:var(--r-sm);font-size:.8rem;font-weight:600;cursor:pointer;border:none;transition:all .18s;white-space:nowrap;font-family:var(--font)}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--text2)}
+.btn-outline:hover{border-color:var(--navy);color:var(--navy)}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-navy:hover{background:var(--navy2);transform:translateY(-1px);box-shadow:0 4px 12px rgba(10,31,68,.25)}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#fff}
+.btn-gold:hover{opacity:.92;transform:translateY(-1px);box-shadow:0 4px 14px rgba(184,134,11,.3)}
+.btn-sm{padding:7px 13px;font-size:.75rem}
+.btn-lg{padding:12px 26px;font-size:.88rem;border-radius:10px}
+.nav-tog{display:none;background:none;border:1.5px solid var(--border);border-radius:7px;padding:5px 8px;cursor:pointer;color:var(--text2)}
+@media(max-width:980px){.nav-links{display:none}.nav-tog{display:flex;align-items:center}}
+@media(max-width:580px){.nav-ctas .btn-outline{display:none}}
+.mob-menu{display:none;position:fixed;top:62px;left:0;right:0;bottom:0;background:#fff;z-index:998;overflow-y:auto;padding:12px 16px 24px;border-top:1px solid var(--border)}
+.mob-menu.open{display:block}
+.mob-menu .nav-a{display:flex;padding:11px 14px;border-radius:var(--r-sm);margin-bottom:2px;font-size:.88rem}
+.mob-menu .nav-ctas{flex-direction:column;margin:14px 0 0;gap:7px}
+.mob-menu .btn{width:100%;padding:11px}
+
+/* URGENCY */
+.urg{background:var(--navy);padding:8px 20px;text-align:center;font-size:.72rem;color:rgba(255,255,255,.8);display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.urg strong{color:#fbbf24}
+.urg-dot{width:5px;height:5px;border-radius:50%;background:#34d399;display:inline-block;animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* HERO */
+.hero{background:#fff;border-bottom:1px solid var(--border)}
+.hero-wrap{max-width:1320px;margin:0 auto;padding:56px 20px 48px;display:grid;grid-template-columns:1fr 440px;gap:48px;align-items:center}
+.hero-eye{display:inline-flex;align-items:center;gap:7px;background:var(--green-bg);border:1px solid var(--green-border);border-radius:50px;padding:4px 12px;font-size:.7rem;font-weight:600;color:var(--green);margin-bottom:16px}
+.hero-eye .dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 2s infinite}
+h1.hero-h{font-family:var(--font-d);font-size:clamp(1.9rem,3.2vw,2.9rem);font-weight:800;color:var(--navy);line-height:1.18;margin-bottom:14px}
+h1.hero-h .hl{color:var(--gold)}
+.hero-p{font-size:.93rem;color:var(--text2);line-height:1.8;max-width:480px;margin-bottom:26px}
+.hero-acts{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:24px}
+.trust-row{display:flex;flex-wrap:wrap;gap:7px}
+.tp{display:inline-flex;align-items:center;gap:5px;background:var(--surface2);border:1px solid var(--border);border-radius:50px;padding:4px 11px;font-size:.7rem;color:var(--text2);font-weight:500}
+
+/* Mockup */
+.mockup{background:var(--navy);border-radius:18px;padding:20px;box-shadow:var(--shadow-lg);position:relative;overflow:hidden}
+.mockup::before{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;background:rgba(212,160,23,.1);border-radius:50%}
+.mk-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.mk-title{font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.4);font-weight:600}
+.mk-badge{background:rgba(5,150,105,.2);border:1px solid rgba(5,150,105,.3);color:#34d399;font-size:.6rem;padding:2px 7px;border-radius:50px;font-weight:600}
+.mk-bal{font-family:var(--font-d);font-size:1.5rem;font-weight:700;color:#fff;margin-bottom:3px}
+.mk-bal-lbl{font-size:.65rem;color:rgba(255,255,255,.4);margin-bottom:14px}
+.mk-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px}
+.mk-card{background:rgba(255,255,255,.07);border-radius:9px;padding:10px 12px}
+.mkc-lbl{font-size:.6rem;color:rgba(255,255,255,.4);margin-bottom:2px}
+.mkc-val{font-size:.88rem;font-weight:700;color:#fff}
+.mkc-val.g{color:#34d399}
+.mkc-val.y{color:#fbbf24}
+.mk-plans{display:flex;flex-direction:column;gap:6px}
+.mk-row{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;background:rgba(255,255,255,.05);border-radius:7px;font-size:.72rem}
+.mk-row span:first-child{color:rgba(255,255,255,.75);font-weight:500}
+.mk-row span:last-child{color:#fbbf24;font-weight:700}
+.mk-bar{flex:1;height:3px;background:rgba(255,255,255,.1);border-radius:2px;margin:0 8px;overflow:hidden}
+.mk-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,#fbbf24,#f59e0b)}
+
+@media(max-width:880px){.hero-wrap{grid-template-columns:1fr;gap:28px;padding:36px 20px}.mockup{max-width:460px}h1.hero-h{font-size:1.9rem}}
+
+/* STATS */
+.stats-strip{background:var(--navy);padding:22px 0}
+.stats-inner{max-width:1320px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:repeat(4,1fr);gap:0;text-align:center}
+.stat-box{padding:6px;position:relative}
+.stat-box+.stat-box::before{content:'';position:absolute;left:0;top:20%;height:60%;width:1px;background:rgba(255,255,255,.1)}
+.stat-n{font-family:var(--font-d);font-size:1.7rem;font-weight:700;color:#fbbf24;line-height:1.1}
+.stat-l{font-size:.7rem;color:rgba(255,255,255,.45);margin-top:3px}
+@media(max-width:580px){.stats-inner{grid-template-columns:1fr 1fr;gap:10px}.stat-box::before{display:none}.stat-box{background:rgba(255,255,255,.04);border-radius:9px;padding:12px}}
+
+/* SECTION COMMON */
+section{padding:64px 0}
+.container{max-width:1320px;margin:0 auto;padding:0 20px}
+.slabel{display:inline-block;font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;padding:3px 10px;border-radius:50px;margin-bottom:9px;border:1px solid}
+.slabel-blue{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-border)}
+.slabel-gold{background:var(--gold-bg);color:var(--gold);border-color:var(--gold-border)}
+.slabel-green{background:var(--green-bg);color:var(--green);border-color:var(--green-border)}
+.sh{font-family:var(--font-d);font-size:clamp(1.4rem,2.4vw,1.9rem);font-weight:700;color:var(--navy);line-height:1.25;margin-bottom:9px}
+.ss{font-size:.86rem;color:var(--text2);line-height:1.75;max-width:540px}
+.hd{margin-bottom:36px}
+.hd.row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.view-all{font-size:.8rem;font-weight:600;color:var(--blue);display:inline-flex;align-items:center;gap:4px;cursor:pointer;flex-shrink:0;white-space:nowrap}
+.view-all:hover{color:var(--navy)}
+@media(max-width:580px){section{padding:46px 0}.hd.row{flex-direction:column;align-items:flex-start}}
+
+/* FEATURES */
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.fc{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:20px;transition:all .2s;border-left:3px solid transparent}
+.fc:hover{box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.fc.fl-gold{border-left-color:var(--gold)}
+.fc.fl-blue{border-left-color:var(--blue)}
+.fc.fl-green{border-left-color:var(--green)}
+.fc-ico{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;margin-bottom:13px}
+.ico-g{background:var(--gold-bg);border:1px solid var(--gold-border)}
+.ico-b{background:var(--blue-bg);border:1px solid var(--blue-border)}
+.ico-gr{background:var(--green-bg);border:1px solid var(--green-border)}
+.fc-t{font-weight:700;font-size:.87rem;color:var(--navy);margin-bottom:5px}
+.fc-d{font-size:.76rem;color:var(--text2);line-height:1.65}
+@media(max-width:780px){.feat-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:460px){.feat-grid{grid-template-columns:1fr}}
+
+/* PLANS */
+.plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.pc{background:#fff;border:1.5px solid var(--border);border-radius:var(--r);overflow:hidden;transition:all .2s;position:relative}
+.pc:hover{box-shadow:var(--shadow-lg);border-color:rgba(10,31,68,.18);transform:translateY(-3px)}
+.pc.feat-plan{border-color:var(--gold);border-width:2px}
+.pc-ribbon{position:absolute;top:11px;right:11px;background:var(--gold);color:#fff;font-size:.58rem;font-weight:700;padding:2px 8px;border-radius:50px;letter-spacing:.05em;z-index:1}
+.pc-img{height:136px;position:relative;overflow:hidden}
+.pc-img svg{width:100%;height:100%;position:absolute;inset:0}
+.pc-roi{position:absolute;bottom:9px;left:11px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);border-radius:7px;padding:6px 11px;color:#fff;border:1px solid rgba(255,255,255,.12)}
+.pc-roi-n{font-family:var(--font-d);font-size:1.25rem;font-weight:800;color:#fbbf24;line-height:1}
+.pc-roi-t{font-size:.58rem;color:rgba(255,255,255,.65);text-transform:uppercase;letter-spacing:.07em}
+.pc-body{padding:14px 16px}
+.pc-name{font-family:var(--font-d);font-size:.9rem;font-weight:700;color:var(--navy);margin-bottom:3px}
+.pc-loc{font-size:.65rem;color:var(--text3);margin-bottom:11px}
+.pc-feats{display:flex;flex-direction:column;gap:5px;margin-bottom:13px}
+.pc-feat{display:flex;align-items:center;gap:6px;font-size:.73rem;color:var(--text2)}
+.pc-feat::before{content:'✓';color:var(--green);font-weight:700;font-size:.77rem;flex-shrink:0}
+.pc-foot{display:flex;align-items:center;justify-content:space-between;padding-top:11px;border-top:1px solid var(--border)}
+.pc-min{font-size:.7rem;color:var(--text3)}
+.pc-min strong{color:var(--navy);font-size:.8rem}
+@media(max-width:880px){.plan-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:540px){.plan-grid{grid-template-columns:1fr}}
+
+/* CALCULATOR */
+.calc-wrap{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.calc-controls{display:flex;flex-direction:column;gap:20px}
+.cg label{display:flex;justify-content:space-between;font-size:.78rem;font-weight:600;color:var(--text);margin-bottom:7px}
+.cg label span{color:var(--gold);font-weight:700}
+input[type=range]{width:100%;height:4px;border-radius:4px;appearance:none;background:var(--border);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:17px;height:17px;border-radius:50%;background:var(--navy);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.18);cursor:pointer}
+.cs{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r-sm);padding:9px 13px;font-size:.83rem;color:var(--text);font-family:var(--font);outline:none;cursor:pointer}
+.cs:focus{border-color:var(--navy)}
+.calc-result{background:var(--navy);border-radius:var(--r);padding:24px}
+.cr-title{font-size:.67rem;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.4);margin-bottom:14px;font-weight:600}
+.cr-rows{display:flex;flex-direction:column;gap:9px;margin-bottom:16px}
+.cr-row{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:rgba(255,255,255,.06);border-radius:var(--r-sm)}
+.crl{font-size:.76rem;color:rgba(255,255,255,.6)}
+.crv{font-size:.9rem;font-weight:700;color:#fff}
+.crv.y{color:#fbbf24}
+.crv.g{color:#34d399}
+.cr-total{background:rgba(212,160,23,.14);border:1px solid rgba(212,160,23,.28);border-radius:var(--r-sm);padding:13px;text-align:center;margin-bottom:14px}
+.crt-l{font-size:.7rem;color:rgba(255,255,255,.5);margin-bottom:3px}
+.crt-n{font-family:var(--font-d);font-size:1.7rem;font-weight:800;color:#fbbf24;line-height:1}
+.cr-dis{font-size:.63rem;color:rgba(255,255,255,.3);margin-top:12px;line-height:1.6}
+@media(max-width:780px){.calc-wrap{grid-template-columns:1fr;gap:24px}}
+
+/* PROJECTS */
+.pj-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.pj-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;transition:all .2s}
+.pj-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.pj-img{height:146px;position:relative;overflow:hidden}
+.pj-img svg{width:100%;height:100%}
+.pj-status{position:absolute;top:9px;right:9px;font-size:.58rem;font-weight:700;padding:2px 8px;border-radius:50px;text-transform:uppercase;letter-spacing:.05em}
+.ps-op{background:#d1fae5;color:#065f46}
+.ps-uc{background:#fef3c7;color:#92400e}
+.ps-ap{background:#dbeafe;color:#1e40af}
+.pj-type{position:absolute;top:9px;left:9px;background:rgba(0,0,0,.48);color:#fff;font-size:.58rem;font-weight:600;padding:2px 8px;border-radius:50px;backdrop-filter:blur(3px)}
+.pj-body{padding:14px 16px}
+.pj-name{font-weight:700;font-size:.85rem;color:var(--navy);margin-bottom:2px;line-height:1.35}
+.pj-loc{font-size:.66rem;color:var(--text3);margin-bottom:7px}
+.pj-roi{font-size:.77rem;font-weight:700;color:var(--green);margin-bottom:2px}
+.pj-val{font-size:.7rem;color:var(--text2);margin-bottom:8px}
+.pj-desc{font-size:.72rem;color:var(--text2);line-height:1.6;margin-bottom:11px}
+@media(max-width:880px){.pj-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.pj-grid{grid-template-columns:1fr}}
+
+/* REPORTS */
+.rep-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.rep-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:16px;text-align:center;transition:all .2s}
+.rep-card:hover{box-shadow:var(--shadow-md);border-color:rgba(10,31,68,.15)}
+.rep-ico{width:44px;height:44px;background:#fef2f2;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin:0 auto 11px}
+.rep-name{font-weight:700;font-size:.8rem;color:var(--navy);margin-bottom:3px;line-height:1.3}
+.rep-date{font-size:.65rem;color:var(--text3);margin-bottom:2px}
+.rep-size{font-size:.62rem;color:var(--text3);margin-bottom:12px}
+@media(max-width:780px){.rep-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:420px){.rep-grid{grid-template-columns:1fr}}
+
+/* VIDEOS */
+.vid-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.vc{background:#fff;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:all .2s}
+.vc:hover{box-shadow:var(--shadow-md)}
+.vc-thumb{height:132px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.vc-thumb svg{position:absolute;inset:0;width:100%;height:100%;opacity:.5}
+.play-btn{width:44px;height:44px;background:rgba(255,255,255,.92);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;position:relative;z-index:1;transition:transform .18s;padding-left:3px}
+.vc:hover .play-btn{transform:scale(1.1)}
+.vc-body{padding:11px 13px}
+.vc-cat{font-size:.6rem;text-transform:uppercase;letter-spacing:.07em;color:var(--blue);font-weight:700;margin-bottom:3px}
+.vc-title{font-size:.8rem;font-weight:600;color:var(--navy);line-height:1.4;margin-bottom:3px}
+.vc-meta{font-size:.65rem;color:var(--text3)}
+@media(max-width:680px){.vid-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:420px){.vid-grid{grid-template-columns:1fr}}
+
+/* HOW IT WORKS */
+.how-bg{background:var(--navy);position:relative;overflow:hidden}
+.how-bg::before{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.025) 1px,transparent 1px);background-size:28px 28px}
+.how-bg .sh,.how-bg .ss{color:#fff}
+.how-bg .ss{color:rgba(255,255,255,.58)}
+.how-bg .slabel-blue{background:rgba(212,160,23,.14);color:#fbbf24;border-color:rgba(212,160,23,.28)}
+.steps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;position:relative;z-index:1}
+.step-c{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:var(--r);padding:22px 16px;text-align:center;position:relative}
+.step-num{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold2));display:flex;align-items:center;justify-content:center;font-family:var(--font-d);font-size:1.15rem;font-weight:800;color:#fff;margin:0 auto 13px;box-shadow:0 3px 10px rgba(184,134,11,.3)}
+.step-ico{font-size:1.3rem;margin-bottom:9px}
+.step-t{font-weight:700;font-size:.85rem;color:#fff;margin-bottom:6px}
+.step-d{font-size:.73rem;color:rgba(255,255,255,.52);line-height:1.65}
+.step-arr{position:absolute;top:38px;right:-7px;font-size:.9rem;color:rgba(255,255,255,.18);z-index:2}
+@media(max-width:780px){.steps-grid{grid-template-columns:repeat(2,1fr)}.step-arr{display:none}}
+@media(max-width:440px){.steps-grid{grid-template-columns:1fr}}
+
+/* TESTIMONIALS */
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.testi-c{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:20px;position:relative}
+.testi-q{font-size:2.2rem;color:var(--gold-border);font-family:var(--font-d);line-height:.8;position:absolute;top:14px;right:16px}
+.testi-stars{color:#f59e0b;font-size:.8rem;letter-spacing:1px;margin-bottom:9px}
+.testi-txt{font-size:.8rem;color:var(--text2);line-height:1.75;margin-bottom:14px;font-style:italic}
+.testi-auth{display:flex;align-items:center;gap:10px}
+.testi-av{width:36px;height:36px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fbbf24;font-size:.77rem;flex-shrink:0}
+.testi-name{font-weight:700;font-size:.8rem;color:var(--navy)}
+.testi-meta{font-size:.66rem;color:var(--text3)}
+@media(max-width:780px){.testi-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:460px){.testi-grid{grid-template-columns:1fr}}
+
+/* FAQ */
+.faq-wrap{max-width:740px;margin:0 auto}
+.faq-item{border:1px solid var(--border);border-radius:var(--r-sm);margin-bottom:7px;overflow:hidden}
+.faq-q{display:flex;align-items:center;justify-content:space-between;padding:14px 17px;cursor:pointer;font-size:.83rem;font-weight:600;color:var(--navy);gap:11px;user-select:none;background:#fff;transition:background .15s}
+.faq-q:hover{background:var(--bg)}
+.faq-ico{width:22px;height:22px;border-radius:50%;background:var(--bg);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.77rem;flex-shrink:0;transition:all .2s;font-weight:700;color:var(--text2)}
+.faq-item.open .faq-ico{background:var(--navy);border-color:var(--navy);color:#fff;transform:rotate(45deg)}
+.faq-a{display:none;padding:0 17px 14px;font-size:.78rem;color:var(--text2);line-height:1.75}
+.faq-item.open .faq-a{display:block}
+
+/* CTA BANNER */
+.cta-banner{background:var(--navy);overflow:hidden;position:relative}
+.cta-banner::after{content:'';position:absolute;right:-60px;top:-60px;width:240px;height:240px;background:radial-gradient(circle,rgba(212,160,23,.15) 0%,transparent 70%);pointer-events:none}
+.cta-in{max-width:1320px;margin:0 auto;padding:52px 20px;display:flex;align-items:center;justify-content:space-between;gap:24px;position:relative;z-index:1;flex-wrap:wrap}
+.cta-in h2{font-family:var(--font-d);font-size:1.65rem;color:#fff;margin-bottom:7px}
+.cta-in p{font-size:.83rem;color:rgba(255,255,255,.58);max-width:420px}
+.cta-acts{display:flex;gap:9px;flex-shrink:0;flex-wrap:wrap}
+
+/* CONTACT */
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:start}
+.ci-info{display:flex;flex-direction:column;gap:16px}
+.ci-item{display:flex;align-items:flex-start;gap:12px}
+.ci-ico{width:40px;height:40px;border-radius:var(--r-sm);background:#fff;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.ci-lbl{font-size:.65rem;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);font-weight:600;margin-bottom:2px}
+.ci-val{font-size:.83rem;color:var(--navy);font-weight:500;line-height:1.5}
+.ci-chs{display:flex;gap:7px;margin-top:3px}
+.cf{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:22px}
+.cf-t{font-family:var(--font-d);font-size:.95rem;font-weight:700;color:var(--navy);margin-bottom:16px}
+.form-g{margin-bottom:12px}
+.form-lbl{display:block;font-size:.7rem;font-weight:600;color:var(--text2);margin-bottom:4px}
+.form-ctrl{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r-sm);padding:9px 12px;font-size:.82rem;color:var(--text);font-family:var(--font);outline:none;transition:border-color .15s}
+.form-ctrl:focus{border-color:var(--navy);background:#fff}
+textarea.form-ctrl{resize:vertical;min-height:85px}
+.f-row{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+@media(max-width:680px){.contact-grid{grid-template-columns:1fr}.f-row{grid-template-columns:1fr}}
+
+/* FOOTER */
+footer{background:var(--navy);padding:44px 0 18px}
+.ft-inner{max-width:1320px;margin:0 auto;padding:0 20px}
+.ft-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:36px;margin-bottom:32px}
+.ft-brand .logo-name{color:#fff;font-size:1rem}
+.ft-brand .logo-sub{color:rgba(255,255,255,.3)}
+.ft-brand .logo-mark{background:rgba(255,255,255,.07)}
+.ft-desc{font-size:.73rem;color:rgba(255,255,255,.38);line-height:1.75;margin-top:11px}
+.ft-badges{display:flex;gap:6px;margin-top:12px}
+.fbg{font-size:.6rem;padding:2px 8px;border-radius:50px;font-weight:600}
+.fbg-g{background:rgba(5,150,105,.18);color:#34d399;border:1px solid rgba(52,211,153,.2)}
+.fbg-y{background:rgba(212,160,23,.14);color:#fbbf24;border:1px solid rgba(251,191,36,.18)}
+.ft-col h4{font-size:.67rem;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.32);font-weight:600;margin-bottom:11px}
+.ft-col a,.ftl{display:block;font-size:.73rem;color:rgba(255,255,255,.48);margin-bottom:6px;cursor:pointer;transition:color .15s}
+.ft-col a:hover,.ftl:hover{color:rgba(255,255,255,.82)}
+.ft-bot{border-top:1px solid rgba(255,255,255,.07);padding-top:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ft-copy{font-size:.66rem;color:rgba(255,255,255,.28);line-height:1.6}
+@media(max-width:880px){.ft-top{grid-template-columns:1fr 1fr}}
+@media(max-width:460px){.ft-top{grid-template-columns:1fr}.ft-bot{flex-direction:column;text-align:center}}
+
+/* FLOATING */
+.wa-btn{position:fixed;bottom:22px;right:22px;z-index:900;width:50px;height:50px;background:#25d366;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.3rem;box-shadow:0 4px 14px rgba(37,211,102,.4);cursor:pointer;transition:all .2s;text-decoration:none}
+.wa-btn:hover{transform:scale(1.08)}
+.top-btn{position:fixed;bottom:80px;right:22px;z-index:900;width:38px;height:38px;background:#fff;border:1.5px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.82rem;cursor:pointer;opacity:0;transition:all .2s;box-shadow:var(--shadow)}
+.top-btn.show{opacity:1}
+.top-btn:hover{background:var(--navy);border-color:var(--navy);color:#fff}
+
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1200;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(2px)}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:var(--r);max-width:460px;width:100%;box-shadow:var(--shadow-lg);overflow:hidden;animation:mi .2s ease}
+@keyframes mi{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
+.m-head{background:var(--navy);padding:18px 22px;display:flex;align-items:center;justify-content:space-between}
+.m-title{font-family:var(--font-d);font-size:.95rem;font-weight:700;color:#fff}
+.m-close{background:rgba(255,255,255,.1);border:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:.85rem;display:flex;align-items:center;justify-content:center}
+.m-close:hover{background:rgba(255,255,255,.2)}
+.m-body{padding:20px}
+.m-tabs{display:flex;border-bottom:2px solid var(--border);margin-bottom:16px}
+.m-tab{flex:1;padding:8px;text-align:center;font-size:.8rem;font-weight:600;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s}
+.m-tab.active{color:var(--navy);border-bottom-color:var(--navy)}
+.m-pane{display:none}
+.m-pane.active{display:block}
+.otp-row{display:grid;grid-template-columns:1fr auto;gap:7px;align-items:end}
+.otp-row .form-g{margin:0}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .5s ease,transform .5s ease}
+.reveal.visible{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<!-- Admin: set logo, company name in Admin → Settings → Company -->
+<nav class="nav" id="mainNav">
+  <div class="nav-inner">
+    <div class="logo" onclick="goTop()">
+      <div class="logo-mark">V</div>
+      <div>
+        <div class="logo-name">Vanguard Group</div>
+        <div class="logo-sub">📍 Nagpur · Pan India</div>
+      </div>
+    </div>
+    <div class="nav-links" id="navLinks">
+      <span class="nav-a active" onclick="go('home')">Home</span>
+      <span class="nav-a" onclick="go('plans')">Plans</span>
+      <span class="nav-a" onclick="go('projects')">Projects</span>
+      <span class="nav-a" onclick="go('videos')">Videos <span class="nbadge">New</span></span>
+      <span class="nav-a" onclick="go('calculator')">Calculator</span>
+      <span class="nav-a" onclick="go('reports')">Reports</span>
+      <span class="nav-a" onclick="go('about')">About</span>
+      <span class="nav-a" onclick="go('contact')">Contact</span>
+    </div>
+    <div class="nav-ctas">
+      <button class="btn btn-outline btn-sm" onclick="openModal('login')">Login</button>
+      <button class="btn btn-navy btn-sm" onclick="openModal('register')">Register Free</button>
+    </div>
+    <button class="nav-tog" id="navTog" onclick="toggleMob()">☰</button>
+  </div>
+</nav>
+
+<!-- URGENCY BAR -->
+<div class="urg">
+  <span class="urg-dot"></span>
+  <span><strong>47 investors</strong> registered this week · MIHAN SEZ — only <strong>23 slots left</strong> this month</span>
+  <span class="urg-dot"></span>
+  <span>Next ROI payout: <strong>Jan 1, 2027</strong></span>
+</div>
+
+<!-- MOBILE MENU -->
+<div class="mob-menu" id="mobMenu">
+  <span class="nav-a" onclick="go('home');closeMob()">🏠 Home</span>
+  <span class="nav-a" onclick="go('plans');closeMob()">📈 Investment Plans</span>
+  <span class="nav-a" onclick="go('projects');closeMob()">🏗️ Featured Projects</span>
+  <span class="nav-a" onclick="go('videos');closeMob()">🎬 Video Gallery</span>
+  <span class="nav-a" onclick="go('calculator');closeMob()">🧮 ROI Calculator</span>
+  <span class="nav-a" onclick="go('reports');closeMob()">📄 Financial Reports</span>
+  <span class="nav-a" onclick="go('about');closeMob()">ℹ️ About Us</span>
+  <span class="nav-a" onclick="go('contact');closeMob()">📞 Contact</span>
+  <div class="nav-ctas">
+    <button class="btn btn-outline" onclick="openModal('login');closeMob()">Login</button>
+    <button class="btn btn-navy" onclick="openModal('register');closeMob()">Register Free — Start Earning</button>
+  </div>
+</div>
+
+<!-- HERO -->
+<section style="background:#fff;border-bottom:1px solid var(--border)" id="home">
+  <div class="hero-wrap">
+    <div>
+      <div class="hero-eye"><span class="dot"></span>Trusted by 4,000+ Investors — Nagpur & Pan India</div>
+      <h1 class="hero-h">India's Most Trusted<br><span class="hl">Investment Platform</span></h1>
+      <p class="hero-p">Earn <strong>12%–18% annual returns</strong> on structured investment plans backed by real infrastructure projects. KYC verified, OTP secured, Razorpay payments. Start with just ₹5,000.</p>
+      <div class="hero-acts">
+        <button class="btn btn-navy btn-lg" onclick="openModal('register')">Start Investing Today →</button>
+        <button class="btn btn-outline btn-lg" onclick="go('plans')">View All Plans</button>
+      </div>
+      <div class="trust-row">
+        <span class="tp">🔒 OTP + KYC Secured</span>
+        <span class="tp">💳 Razorpay Payments</span>
+        <span class="tp">📄 PDF Invoices</span>
+        <span class="tp">🔗 Direct Referral Income</span>
+        <span class="tp">🏛️ Registered Entity</span>
+      </div>
+    </div>
+    <div class="mockup reveal">
+      <div class="mk-hdr">
+        <span class="mk-title">My Portfolio</span>
+        <span class="mk-badge">● Live</span>
+      </div>
+      <div class="mk-bal">₹3,42,800</div>
+      <div class="mk-bal-lbl">Total Portfolio Value</div>
+      <div class="mk-grid">
+        <div class="mk-card"><div class="mkc-lbl">Monthly ROI</div><div class="mkc-val g">+₹5,142</div></div>
+        <div class="mk-card"><div class="mkc-lbl">Referral Earned</div><div class="mkc-val y">₹8,620</div></div>
+        <div class="mk-card"><div class="mkc-lbl">Active Plans</div><div class="mkc-val">3 Plans</div></div>
+        <div class="mk-card"><div class="mkc-lbl">Total Earned</div><div class="mkc-val g">₹41,350</div></div>
+      </div>
+      <div class="mk-plans">
+        <div class="mk-row"><span>MIHAN SEZ</span><div class="mk-bar"><div class="mk-fill" style="width:88%"></div></div><span>18% PA</span></div>
+        <div class="mk-row"><span>Fixed Return</span><div class="mk-bar"><div class="mk-fill" style="width:70%"></div></div><span>14% PA</span></div>
+        <div class="mk-row"><span>Samruddhi</span><div class="mk-bar"><div class="mk-fill" style="width:75%"></div></div><span>15% PA</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS STRIP -->
+<div class="stats-strip">
+  <div class="stats-inner">
+    <div class="stat-box">
+      <div class="stat-n" data-target="84" style="color:#fbbf24">0</div>
+      <div class="stat-l">₹ Crore+ Assets Under Management</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-n" id="liveCount" data-target="4281" style="color:#34d399">0</div>
+      <div class="stat-l" style="color:rgba(255,255,255,.55)">Active Investors Pan India <span style="display:inline-block;width:5px;height:5px;background:#34d399;border-radius:50%;margin-left:4px;vertical-align:middle;animation:blink 1.5s infinite"></span></div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-n" data-target="21" style="color:#60a5fa">0</div>
+      <div class="stat-l">₹ Crore+ Returns Paid Out</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-n" style="color:#a78bfa">99.8%</div>
+      <div class="stat-l">On-Time Payout Record</div>
+    </div>
+  </div>
+</div>
+
+<!-- SCROLLING TRUST MARQUEE -->
+<div style="background:#fff;border-bottom:1px solid var(--border);padding:10px 0;overflow:hidden;position:relative">
+  <div style="position:absolute;left:0;top:0;bottom:0;width:60px;background:linear-gradient(90deg,#fff,transparent);z-index:1"></div>
+  <div style="position:absolute;right:0;top:0;bottom:0;width:60px;background:linear-gradient(-90deg,#fff,transparent);z-index:1"></div>
+  <div class="marquee-track" style="display:flex;gap:0;white-space:nowrap;will-change:transform">
+    <span style="display:inline-flex;align-items:center;gap:32px;padding:0 24px;font-size:.75rem;color:var(--text3);font-weight:500">
+      <span>🏛️ Registered Entity</span><span style="color:var(--border)">|</span>
+      <span>🔒 OTP + KYC Secured</span><span style="color:var(--border)">|</span>
+      <span>💳 Razorpay Payments</span><span style="color:var(--border)">|</span>
+      <span>📄 Independently Audited</span><span style="color:var(--border)">|</span>
+      <span>🌍 Pan India — Nagpur · Mumbai · Pune · Delhi · Bangalore · Hyderabad</span><span style="color:var(--border)">|</span>
+      <span>📱 SMS + Email OTP</span><span style="color:var(--border)">|</span>
+      <span>🔗 Direct Referral 5% Commission</span><span style="color:var(--border)">|</span>
+      <span>📊 Monthly Payout Reports</span><span style="color:var(--border)">|</span>
+      <span>🏗️ Infrastructure-Backed Plans</span><span style="color:var(--border)">|</span>
+    </span>
+    <span style="display:inline-flex;align-items:center;gap:32px;padding:0 24px;font-size:.75rem;color:var(--text3);font-weight:500" aria-hidden="true">
+      <span>🏛️ Registered Entity</span><span style="color:var(--border)">|</span>
+      <span>🔒 OTP + KYC Secured</span><span style="color:var(--border)">|</span>
+      <span>💳 Razorpay Payments</span><span style="color:var(--border)">|</span>
+      <span>📄 Independently Audited</span><span style="color:var(--border)">|</span>
+      <span>🌍 Pan India — Nagpur · Mumbai · Pune · Delhi · Bangalore · Hyderabad</span><span style="color:var(--border)">|</span>
+      <span>📱 SMS + Email OTP</span><span style="color:var(--border)">|</span>
+      <span>🔗 Direct Referral 5% Commission</span><span style="color:var(--border)">|</span>
+      <span>📊 Monthly Payout Reports</span><span style="color:var(--border)">|</span>
+      <span>🏗️ Infrastructure-Backed Plans</span><span style="color:var(--border)">|</span>
+    </span>
+  </div>
+</div>
+
+<!-- SOCIAL PROOF TICKER -->
+<div style="background:var(--green-bg);border-top:1px solid var(--green-border);border-bottom:1px solid var(--green-border);padding:9px 20px;text-align:center;font-size:.77rem;color:var(--green);font-weight:600;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap">
+  <span>📍 Rajesh from Nagpur just invested ₹50,000 in MIHAN SEZ Plan</span>
+  <span style="color:var(--green-border)">•</span>
+  <span>📍 Priya from Mumbai completed KYC — 2 hrs ago</span>
+  <span style="color:var(--green-border)">•</span>
+  <span>📍 ₹14,200 ROI paid to Amit Kumar this month</span>
+  <span style="color:var(--green-border)">•</span>
+  <span>📍 47 new investors registered this week</span>
+</div>
+
+<!-- ABOUT / FEATURES -->
+<section style="background:#fff" id="about">
+  <div class="container">
+    <div class="hd reveal">
+      <div class="slabel slabel-blue">Why Choose Vanguard Group</div>
+      <div class="sh">Everything Built for Your Financial Growth</div>
+      <div class="ss">From KYC to automated ROI payouts — every feature protects and grows your money.</div>
+    </div>
+    <div class="feat-grid">
+      <div class="fc fl-gold reveal"><div class="fc-ico ico-g">📈</div><div class="fc-t">12%–18% Annual Returns</div><div class="fc-d">Structured plans backed by real infrastructure projects. High ROI, transparent calculations, monthly payouts.</div></div>
+      <div class="fc fl-blue reveal"><div class="fc-ico ico-b">🔒</div><div class="fc-t">OTP + KYC Security</div><div class="fc-d">Every transaction protected by OTP via SMS or Email. Full PAN + Bank KYC verification before investing.</div></div>
+      <div class="fc fl-green reveal"><div class="fc-ico ico-gr">💳</div><div class="fc-t">Razorpay Secure Payments</div><div class="fc-d">Pay via UPI, Debit/Credit Card, Net Banking, or USDT crypto. All payments verified with HMAC-SHA256.</div></div>
+      <div class="fc fl-gold reveal"><div class="fc-ico ico-g">🔗</div><div class="fc-t">Direct Referral Income</div><div class="fc-d">Earn 5% commission when someone you refer invests. Simple, transparent, credited instantly to your wallet.</div></div>
+      <div class="fc fl-blue reveal"><div class="fc-ico ico-b">💼</div><div class="fc-t">5-Wallet System</div><div class="fc-d">Separate wallets for Main, Deposit, Investment, Referral & Bonus. Full transparency on every transaction.</div></div>
+      <div class="fc fl-green reveal"><div class="fc-ico ico-gr">📄</div><div class="fc-t">Auto PDF Invoices</div><div class="fc-d">Every investment generates a PDF certificate. ROI credited monthly. Download statements anytime.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- INVESTMENT PLANS -->
+<section id="plans" style="background:var(--bg)">
+  <div class="container">
+    <div class="hd row reveal">
+      <div>
+        <div class="slabel slabel-gold">Investment Plans</div>
+        <div class="sh">Choose Your Plan, Start Earning</div>
+        <div class="ss">Admin-managed plans. ROI credited automatically. Min investment ₹5,000.</div>
+      </div>
+      <span class="view-all" onclick="openModal('register')">View All 6 Plans →</span>
+    </div>
+    <!-- ROI Quick Compare -->
+    <div style="display:flex;flex-wrap:wrap;gap:9px;margin-bottom:28px" class="reveal">
+      <div style="display:flex;align-items:center;gap:8px;background:var(--gold-bg);border:1px solid var(--gold-border);border-radius:var(--r-sm);padding:8px 14px;font-size:.77rem;font-weight:600">
+        <span style="font-size:1rem">🏆</span> <span style="color:var(--gold)">18% PA</span> <span style="color:var(--text2)">MIHAN SEZ · Min ₹50K</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;background:var(--blue-bg);border:1px solid var(--blue-border);border-radius:var(--r-sm);padding:8px 14px;font-size:.77rem;font-weight:600">
+        <span style="font-size:1rem">🚇</span> <span style="color:var(--blue)">16% PA</span> <span style="color:var(--text2)">Metro TOD · Min ₹1L</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;background:var(--green-bg);border:1px solid var(--green-border);border-radius:var(--r-sm);padding:8px 14px;font-size:.77rem;font-weight:600">
+        <span style="font-size:1rem">🛣️</span> <span style="color:var(--green)">15% PA</span> <span style="color:var(--text2)">Samruddhi · Min ₹25K</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:var(--r-sm);padding:8px 14px;font-size:.77rem;font-weight:600">
+        <span style="font-size:1rem">📊</span> <span style="color:#7c3aed">14% PA</span> <span style="color:var(--text2)">Fixed Return · Min ₹10K</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;background:#fff7ed;border:1px solid #fed7aa;border-radius:var(--r-sm);padding:8px 14px;font-size:.77rem;font-weight:600">
+        <span style="font-size:1rem">🏭</span> <span style="color:#ea580c">13% PA</span> <span style="color:var(--text2)">Butibori · Min ₹20K</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;background:#fdf4ff;border:1px solid #f5d0fe;border-radius:var(--r-sm);padding:8px 14px;font-size:.77rem;font-weight:600">
+        <span style="font-size:1rem">💰</span> <span style="color:#a21caf">12% PA</span> <span style="color:var(--text2)">Flexible · Min ₹5K</span>
+      </div>
+    </div>
+
+    <div class="plan-grid">
+
+      <!-- Plan 1: MIHAN SEZ 18% -->
+      <div class="pc feat-plan reveal">
+        <div class="pc-ribbon">⭐ Top Rated</div>
+        <div class="pc-img">
+          <!-- Admin: replace SVG with real image in Admin → Plans → Edit → Image -->
+          <svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0d47a1"/><stop offset="100%" stop-color="#00897b"/></linearGradient></defs>
+            <rect width="400" height="180" fill="url(#g1)"/>
+            <rect x="0" y="130" width="400" height="50" fill="rgba(0,0,0,.18)"/>
+            <rect x="40" y="70" width="45" height="80" rx="2" fill="rgba(255,255,255,.14)"/>
+            <rect x="95" y="52" width="55" height="98" rx="2" fill="rgba(255,255,255,.17)"/>
+            <rect x="160" y="82" width="38" height="68" rx="2" fill="rgba(255,255,255,.12)"/>
+            <rect x="208" y="44" width="62" height="106" rx="2" fill="rgba(255,255,255,.19)"/>
+            <rect x="97" y="62" width="9" height="7" rx="1" fill="rgba(255,255,220,.7)"/>
+            <rect x="112" y="62" width="9" height="7" rx="1" fill="rgba(255,255,220,.65)"/>
+            <rect x="97" y="75" width="9" height="7" rx="1" fill="rgba(255,255,220,.5)"/>
+            <rect x="112" y="75" width="9" height="7" rx="1" fill="rgba(255,255,220,.7)"/>
+            <rect x="215" y="56" width="11" height="9" rx="1" fill="rgba(255,255,220,.7)"/>
+            <rect x="233" y="56" width="11" height="9" rx="1" fill="rgba(255,255,220,.5)"/>
+            <rect x="215" y="71" width="11" height="9" rx="1" fill="rgba(255,255,220,.65)"/>
+            <rect x="285" y="78" width="22" height="52" rx="2" fill="rgba(255,255,255,.12)"/>
+            <rect x="318" y="92" width="26" height="38" rx="2" fill="rgba(255,255,255,.1)"/>
+            <rect x="355" y="84" width="20" height="46" rx="2" fill="rgba(255,255,255,.08)"/>
+            <path d="M140 90 L200 83 L208 90 L190 97 L140 94 Z" fill="#fbbf24"/>
+            <path d="M165 87 L173 73 L178 75 L170 90 Z" fill="#fbbf24" opacity=".8"/>
+            <path d="M165 94 L169 105 L173 105 L173 94 Z" fill="#fbbf24" opacity=".75"/>
+            <rect x="0" y="142" width="400" height="6" fill="rgba(255,255,255,.07)"/>
+            <line x1="50" y1="145" x2="350" y2="145" stroke="rgba(255,255,255,.18)" stroke-width="1" stroke-dasharray="18,10"/>
+          </svg>
+          <div class="pc-roi"><div class="pc-roi-n">18%</div><div class="pc-roi-t">Per Annum</div></div>
+        </div>
+        <div class="pc-body">
+          <div class="pc-name">MIHAN SEZ Development Plan</div>
+          <div class="pc-loc">📍 Nagpur Airport Zone, Maharashtra</div>
+          <div class="pc-feats">
+            <div class="pc-feat">24 months lock-in period</div>
+            <div class="pc-feat">Monthly ROI payout to wallet</div>
+            <div class="pc-feat">Backed by MIHAN SEZ project</div>
+            <div class="pc-feat">Auto PDF certificate generated</div>
+          </div>
+          <div class="pc-foot">
+            <div class="pc-min">Min <strong>₹50,000</strong></div>
+            <button class="btn btn-gold btn-sm" onclick="openModal('register')">Invest Now</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Plan 2: Metro TOD 16% -->
+      <div class="pc reveal">
+        <div class="pc-img">
+          <svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4527a0"/><stop offset="100%" stop-color="#1565c0"/></linearGradient></defs>
+            <rect width="400" height="180" fill="url(#g2)"/>
+            <rect x="0" y="128" width="400" height="10" fill="rgba(255,255,255,.2)"/>
+            <rect x="0" y="122" width="400" height="6" fill="rgba(255,255,255,.15)"/>
+            <rect x="55" y="138" width="9" height="42" rx="2" fill="rgba(255,255,255,.1)"/>
+            <rect x="135" y="138" width="9" height="42" rx="2" fill="rgba(255,255,255,.1)"/>
+            <rect x="215" y="138" width="9" height="42" rx="2" fill="rgba(255,255,255,.1)"/>
+            <rect x="295" y="138" width="9" height="42" rx="2" fill="rgba(255,255,255,.1)"/>
+            <rect x="70" y="82" width="195" height="40" rx="8" fill="rgba(255,255,255,.17)"/>
+            <rect x="70" y="82" width="195" height="12" rx="4" fill="rgba(99,102,241,.65)"/>
+            <rect x="85" y="96" width="20" height="14" rx="3" fill="rgba(147,197,253,.88)"/>
+            <rect x="113" y="96" width="20" height="14" rx="3" fill="rgba(147,197,253,.82)"/>
+            <rect x="141" y="96" width="20" height="14" rx="3" fill="rgba(147,197,253,.88)"/>
+            <rect x="169" y="96" width="20" height="14" rx="3" fill="rgba(147,197,253,.8)"/>
+            <rect x="197" y="96" width="20" height="14" rx="3" fill="rgba(147,197,253,.85)"/>
+            <rect x="225" y="96" width="20" height="14" rx="3" fill="rgba(147,197,253,.8)"/>
+            <path d="M70 88 Q58 102 70 116" fill="rgba(255,255,255,.17)"/>
+            <line x1="20" y1="94" x2="68" y2="94" stroke="rgba(255,255,255,.15)" stroke-width="2"/>
+            <line x1="20" y1="102" x2="68" y2="102" stroke="rgba(255,255,255,.1)" stroke-width="2"/>
+            <rect x="300" y="58" width="22" height="64" rx="1" fill="rgba(255,255,255,.08)"/>
+            <rect x="333" y="72" width="28" height="50" rx="1" fill="rgba(255,255,255,.07)"/>
+            <rect x="20" y="66" width="22" height="56" rx="1" fill="rgba(255,255,255,.07)"/>
+            <rect x="300" y="112" width="80" height="18" rx="3" fill="rgba(255,255,255,.1)"/>
+            <text x="307" y="125" fill="rgba(255,255,255,.65)" font-size="8" font-family="Inter,sans-serif" font-weight="600">NAGPUR METRO</text>
+          </svg>
+          <div class="pc-roi"><div class="pc-roi-n">16%</div><div class="pc-roi-t">Per Annum</div></div>
+        </div>
+        <div class="pc-body">
+          <div class="pc-name">Nagpur Metro TOD Plan</div>
+          <div class="pc-loc">📍 Nagpur City Metro Network</div>
+          <div class="pc-feats">
+            <div class="pc-feat">36 months lock-in period</div>
+            <div class="pc-feat">Quarterly ROI payout</div>
+            <div class="pc-feat">Transit-oriented development</div>
+          </div>
+          <div class="pc-foot">
+            <div class="pc-min">Min <strong>₹1,00,000</strong></div>
+            <button class="btn btn-gold btn-sm" onclick="openModal('register')">Invest Now</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Plan 3: Fixed Return 14% -->
+      <div class="pc reveal">
+        <div class="pc-img">
+          <svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1b5e20"/><stop offset="100%" stop-color="#e65100"/></linearGradient></defs>
+            <rect width="400" height="180" fill="url(#g3)"/>
+            <rect x="40" y="148" width="30" height="22" rx="3" fill="rgba(255,255,255,.13)"/>
+            <rect x="85" y="128" width="30" height="42" rx="3" fill="rgba(255,255,255,.16)"/>
+            <rect x="130" y="108" width="30" height="62" rx="3" fill="rgba(255,255,255,.19)"/>
+            <rect x="175" y="84" width="30" height="86" rx="3" fill="rgba(255,255,255,.22)"/>
+            <rect x="220" y="58" width="30" height="112" rx="3" fill="rgba(255,255,255,.26)"/>
+            <rect x="265" y="38" width="30" height="132" rx="3" fill="rgba(249,168,37,.55)"/>
+            <polyline points="55,148 100,128 145,108 190,84 235,58 280,38" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-dasharray="4,3"/>
+            <circle cx="55" cy="148" r="4" fill="#fbbf24"/>
+            <circle cx="100" cy="128" r="4" fill="#fbbf24"/>
+            <circle cx="145" cy="108" r="4" fill="#fbbf24"/>
+            <circle cx="190" cy="84" r="4" fill="#fbbf24"/>
+            <circle cx="235" cy="58" r="4" fill="#fbbf24"/>
+            <circle cx="280" cy="38" r="5" fill="#fbbf24"/>
+            <path d="M340 95 L350 72 L360 95" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="350" y1="72" x2="350" y2="142" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/>
+            <text x="324" y="58" fill="rgba(255,255,255,.75)" font-size="11" font-family="Inter,sans-serif" font-weight="700">+14%</text>
+            <text x="316" y="70" fill="rgba(255,255,255,.45)" font-size="8" font-family="Inter,sans-serif">Annual</text>
+          </svg>
+          <div class="pc-roi"><div class="pc-roi-n">14%</div><div class="pc-roi-t">Per Annum</div></div>
+        </div>
+        <div class="pc-body">
+          <div class="pc-name">Fixed Return Plan</div>
+          <div class="pc-loc">📍 Pan India — Stable & Safe</div>
+          <div class="pc-feats">
+            <div class="pc-feat">12 months lock-in period</div>
+            <div class="pc-feat">Monthly guaranteed payout</div>
+            <div class="pc-feat">Best for new investors</div>
+          </div>
+          <div class="pc-foot">
+            <div class="pc-min">Min <strong>₹10,000</strong></div>
+            <button class="btn btn-gold btn-sm" onclick="openModal('register')">Invest Now</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div style="text-align:center;margin-top:24px">
+      <button class="btn btn-outline" style="padding:10px 24px" onclick="openModal('register')">View All 6 Plans — Samruddhi, Butibori & Flexible Plans →</button>
+    </div>
+  </div>
+</section>
+
+<!-- CALCULATOR -->
+<section style="background:linear-gradient(180deg,#f0f9ff 0%,#fff 100%);border-top:1px solid #bae6fd;border-bottom:1px solid var(--border)" id="calculator">
+  <div class="container">
+    <div class="hd reveal">
+      <div class="slabel slabel-blue">ROI Calculator</div>
+      <div class="sh">Calculate Your Returns in Seconds</div>
+      <div class="ss">Move the slider, pick your plan — see exactly how much you'll earn.</div>
+    </div>
+    <div class="calc-wrap">
+      <div class="calc-controls reveal">
+        <div class="cg">
+          <label>Investment Amount <span id="calcAmt">₹1,00,000</span></label>
+          <input type="range" id="sliderAmt" min="5000" max="2500000" step="5000" value="100000" oninput="calcROI()">
+        </div>
+        <div class="cg">
+          <label>Select Plan</label>
+          <select class="cs" id="sliderPlan" onchange="calcROI()">
+            <option value="18">MIHAN SEZ Plan — 18% PA</option>
+            <option value="16">Nagpur Metro TOD — 16% PA</option>
+            <option value="15">Samruddhi Corridor — 15% PA</option>
+            <option value="14" selected>Fixed Return Plan — 14% PA</option>
+            <option value="13">Butibori Industrial — 13% PA</option>
+            <option value="12">Flexible Monthly — 12% PA</option>
+          </select>
+        </div>
+        <div class="cg">
+          <label>Duration <span id="calcDur">12 Months</span></label>
+          <input type="range" id="sliderDur" min="12" max="36" step="12" value="12" oninput="calcROI()">
+        </div>
+        <p style="font-size:.68rem;color:var(--text3);line-height:1.6">* Projected returns. Actual returns subject to plan terms. Past performance doesn't guarantee future results.</p>
+      </div>
+      <div class="calc-result reveal">
+        <div class="cr-title">Your Projected Returns</div>
+        <div class="cr-rows">
+          <div class="cr-row"><span class="crl">Principal Amount</span><span class="crv" id="rP">₹1,00,000</span></div>
+          <div class="cr-row"><span class="crl">Annual ROI Rate</span><span class="crv y" id="rR">14% PA</span></div>
+          <div class="cr-row"><span class="crl">Monthly Payout</span><span class="crv g" id="rM">₹1,167</span></div>
+          <div class="cr-row"><span class="crl">Total ROI Earned</span><span class="crv y" id="rE">₹14,000</span></div>
+        </div>
+        <div class="cr-total">
+          <div class="crt-l">Total Value at Maturity</div>
+          <div class="crt-n" id="rT">₹1,14,000</div>
+        </div>
+        <div class="cr-dis">Returns credited automatically to wallet monthly. Reinvest to compound earnings.</div>
+        <button class="btn btn-gold" style="width:100%;justify-content:center;margin-top:12px;padding:11px" onclick="openModal('register')">Invest This Amount Now →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED PROJECTS -->
+<section style="background:#fff;border-top:1px solid var(--border)" id="projects">
+  <div class="container">
+    <div class="hd row reveal">
+      <div>
+        <div class="slabel slabel-blue">Featured Projects</div>
+        <div class="sh">Real Projects. Real Growth. Pan India.</div>
+        <div class="ss">Your investments are linked to actual infrastructure projects — no speculation.</div>
+      </div>
+      <span class="view-all" onclick="openModal('register')">View All Projects →</span>
+    </div>
+    <div class="pj-grid">
+
+      <!-- Project 1: MIHAN -->
+      <div class="pj-card reveal">
+        <div class="pj-img">
+          <!-- Admin: upload project image in Admin → Featured Projects → Edit -->
+          <svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="p1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0d47a1"/><stop offset="100%" stop-color="#006064"/></linearGradient></defs>
+            <rect width="400" height="180" fill="url(#p1)"/>
+            <rect x="0" y="130" width="400" height="50" fill="rgba(0,0,0,.2)"/>
+            <rect x="40" y="68" width="44" height="82" rx="2" fill="rgba(255,255,255,.13)"/>
+            <rect x="94" y="50" width="54" height="100" rx="2" fill="rgba(255,255,255,.17)"/>
+            <rect x="158" y="80" width="37" height="70" rx="2" fill="rgba(255,255,255,.12)"/>
+            <rect x="206" y="42" width="60" height="108" rx="2" fill="rgba(255,255,255,.19)"/>
+            <rect x="96" y="60" width="8" height="7" rx="1" fill="rgba(255,255,220,.7)"/>
+            <rect x="110" y="60" width="8" height="7" rx="1" fill="rgba(255,255,220,.65)"/>
+            <rect x="96" y="73" width="8" height="7" rx="1" fill="rgba(255,255,220,.5)"/>
+            <rect x="110" y="73" width="8" height="7" rx="1" fill="rgba(255,255,220,.7)"/>
+            <rect x="213" y="54" width="10" height="8" rx="1" fill="rgba(255,255,220,.7)"/>
+            <rect x="230" y="54" width="10" height="8" rx="1" fill="rgba(255,255,220,.5)"/>
+            <rect x="213" y="68" width="10" height="8" rx="1" fill="rgba(255,255,220,.65)"/>
+            <rect x="295" y="76" width="20" height="54" rx="2" fill="rgba(255,255,255,.1)"/>
+            <path d="M140 86 L196 79 L204 86 L186 93 L140 90 Z" fill="#fbbf24"/>
+            <path d="M163 83 L171 69 L176 71 L168 86 Z" fill="#fbbf24" opacity=".8"/>
+            <rect x="285" y="78" width="22" height="52" rx="2" fill="rgba(255,255,255,.12)"/>
+            <rect x="318" y="88" width="25" height="42" rx="2" fill="rgba(255,255,255,.1)"/>
+          </svg>
+          <span class="pj-type">SEZ</span>
+          <span class="pj-status ps-op">● Operational</span>
+        </div>
+        <div class="pj-body">
+          <div class="pj-name">MIHAN SEZ — Multi-modal International Hub Airport</div>
+          <div class="pj-loc">📍 Nagpur Airport Zone, Maharashtra</div>
+          <div class="pj-roi">Expected ROI: 14%–22% annually</div>
+          <div class="pj-val">₹35,000 Cr | MIHAN India Ltd / AAI</div>
+          <div class="pj-desc">Asia's largest integrated airport city. 100+ companies operational. Aerospace, IT, pharma & logistics hub.</div>
+          <button class="btn btn-navy btn-sm" onclick="openModal('register')">Invest in This Project →</button>
+        </div>
+      </div>
+
+      <!-- Project 2: Samruddhi -->
+      <div class="pj-card reveal">
+        <div class="pj-img">
+          <svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="p2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1b5e20"/><stop offset="100%" stop-color="#bf360c"/></linearGradient></defs>
+            <rect width="400" height="180" fill="url(#p2)"/>
+            <ellipse cx="80" cy="150" rx="90" ry="45" fill="rgba(0,70,0,.35)"/>
+            <ellipse cx="320" cy="155" rx="100" ry="40" fill="rgba(0,60,0,.3)"/>
+            <polygon points="150,180 250,180 232,98 168,98" fill="rgba(0,0,0,.35)"/>
+            <polygon points="195,180 205,180 203,98 197,98" fill="rgba(255,255,255,.25)"/>
+            <line x1="175" y1="148" x2="175" y2="128" stroke="rgba(255,255,255,.28)" stroke-width="2"/>
+            <line x1="225" y1="148" x2="225" y2="128" stroke="rgba(255,255,255,.28)" stroke-width="2"/>
+            <line x1="168" y1="180" x2="200" y2="98" stroke="rgba(255,255,255,.18)" stroke-width="3"/>
+            <line x1="232" y1="180" x2="200" y2="98" stroke="rgba(255,255,255,.18)" stroke-width="3"/>
+            <rect x="285" y="108" width="22" height="52" rx="1" fill="rgba(255,255,255,.1)"/>
+            <rect x="316" y="92" width="26" height="68" rx="1" fill="rgba(255,255,255,.08)"/>
+            <rect x="350" y="104" width="18" height="56" rx="1" fill="rgba(255,255,255,.07)"/>
+            <circle cx="60" cy="48" r="22" fill="rgba(255,200,0,.18)"/>
+            <circle cx="60" cy="48" r="13" fill="rgba(255,200,0,.26)"/>
+            <text x="8" y="46" fill="rgba(255,255,255,.45)" font-size="8" font-family="Inter,sans-serif" font-weight="600">NAGPUR</text>
+            <text x="345" y="46" fill="rgba(255,255,255,.45)" font-size="8" font-family="Inter,sans-serif" font-weight="600">MUMBAI</text>
+            <line x1="50" y1="48" x2="344" y2="48" stroke="rgba(255,255,255,.12)" stroke-width="1" stroke-dasharray="8,6"/>
+          </svg>
+          <span class="pj-type">Corridor</span>
+          <span class="pj-status ps-op">● Operational</span>
+        </div>
+        <div class="pj-body">
+          <div class="pj-name">Samruddhi Mahamarg Expressway Zone</div>
+          <div class="pj-loc">📍 Nagpur–Mumbai, Maharashtra</div>
+          <div class="pj-roi">Expected ROI: 12%–18% annually</div>
+          <div class="pj-val">₹55,000 Cr | MSRDC</div>
+          <div class="pj-desc">701 km expressway with 24 Smart City nodes. Prime land appreciation along the entire corridor.</div>
+          <button class="btn btn-navy btn-sm" onclick="openModal('register')">Invest in This Project →</button>
+        </div>
+      </div>
+
+      <!-- Project 3: Nagpur Metro -->
+      <div class="pj-card reveal">
+        <div class="pj-img">
+          <svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="p3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#311b92"/><stop offset="100%" stop-color="#01579b"/></linearGradient></defs>
+            <rect width="400" height="180" fill="url(#p3)"/>
+            <rect x="0" y="122" width="400" height="10" fill="rgba(255,255,255,.18)"/>
+            <rect x="0" y="116" width="400" height="6" fill="rgba(255,255,255,.12)"/>
+            <rect x="55" y="132" width="9" height="48" rx="2" fill="rgba(255,255,255,.1)"/>
+            <rect x="135" y="132" width="9" height="48" rx="2" fill="rgba(255,255,255,.1)"/>
+            <rect x="215" y="132" width="9" height="48" rx="2" fill="rgba(255,255,255,.1)"/>
+            <rect x="295" y="132" width="9" height="48" rx="2" fill="rgba(255,255,255,.1)"/>
+            <rect x="68" y="76" width="188" height="40" rx="8" fill="rgba(255,255,255,.17)"/>
+            <rect x="68" y="76" width="188" height="11" rx="4" fill="rgba(99,102,241,.65)"/>
+            <rect x="82" y="90" width="19" height="13" rx="3" fill="rgba(147,197,253,.88)"/>
+            <rect x="109" y="90" width="19" height="13" rx="3" fill="rgba(147,197,253,.82)"/>
+            <rect x="136" y="90" width="19" height="13" rx="3" fill="rgba(147,197,253,.88)"/>
+            <rect x="163" y="90" width="19" height="13" rx="3" fill="rgba(147,197,253,.8)"/>
+            <rect x="190" y="90" width="19" height="13" rx="3" fill="rgba(147,197,253,.85)"/>
+            <rect x="217" y="90" width="19" height="13" rx="3" fill="rgba(147,197,253,.82)"/>
+            <path d="M68 82 Q56 96 68 110" fill="rgba(255,255,255,.17)"/>
+            <line x1="20" y1="88" x2="66" y2="88" stroke="rgba(255,255,255,.14)" stroke-width="2"/>
+            <line x1="20" y1="96" x2="66" y2="96" stroke="rgba(255,255,255,.1)" stroke-width="2"/>
+            <rect x="300" y="52" width="22" height="64" rx="1" fill="rgba(255,255,255,.08)"/>
+            <rect x="334" y="66" width="26" height="50" rx="1" fill="rgba(255,255,255,.07)"/>
+            <rect x="20" y="60" width="22" height="56" rx="1" fill="rgba(255,255,255,.07)"/>
+          </svg>
+          <span class="pj-type">Metro</span>
+          <span class="pj-status ps-uc">⚙ Under Construction</span>
+        </div>
+        <div class="pj-body">
+          <div class="pj-name">Nagpur Metro Rail Phase 2 Expansion</div>
+          <div class="pj-loc">📍 Nagpur City Network, Maharashtra</div>
+          <div class="pj-roi">Expected ROI: 15%–20% annually</div>
+          <div class="pj-val">₹8,000 Cr | Maharashtra Metro Rail Corp</div>
+          <div class="pj-desc">43.8 km Phase 2 with 32 new stations. Transit-oriented development investments.</div>
+          <button class="btn btn-navy btn-sm" onclick="openModal('register')">Invest in This Project →</button>
+        </div>
+      </div>
+
+    </div>
+    <div style="text-align:center;margin-top:24px">
+      <button class="btn btn-outline" style="padding:10px 24px" onclick="openModal('register')">View Butibori MIDC & Pune Hinjewadi IT Park Projects →</button>
+    </div>
+  </div>
+</section>
+
+<!-- FINANCIAL REPORTS -->
+<section style="background:var(--bg)" id="reports">
+  <div class="container">
+    <div class="hd row reveal">
+      <div>
+        <div class="slabel slabel-gold">Financial Reports</div>
+        <div class="sh">Complete Financial Transparency</div>
+        <div class="ss">We publish audited reports quarterly. Admin uploads PDFs via admin panel.</div>
+      </div>
+      <span class="view-all" onclick="openModal('register')">All Reports →</span>
+    </div>
+    <!-- Admin: Upload reports in Admin → Reports → Upload PDF -->
+    <div class="rep-grid reveal">
+      <div class="rep-card"><div class="rep-ico">📊</div><div class="rep-name">Annual Report 2025–26</div><div class="rep-date">Nov 30, 2026</div><div class="rep-size">PDF · 2.4 MB</div><button class="btn btn-gold btn-sm" style="width:100%;justify-content:center" onclick="openModal('register')">Download PDF</button></div>
+      <div class="rep-card"><div class="rep-ico">📈</div><div class="rep-name">Q4 2026 Investor Update</div><div class="rep-date">Dec 1, 2026</div><div class="rep-size">PDF · 1.1 MB</div><button class="btn btn-gold btn-sm" style="width:100%;justify-content:center" onclick="openModal('register')">Download PDF</button></div>
+      <div class="rep-card"><div class="rep-ico">🏛️</div><div class="rep-name">Independent Audit Certificate</div><div class="rep-date">Oct 15, 2026</div><div class="rep-size">PDF · 0.8 MB</div><button class="btn btn-gold btn-sm" style="width:100%;justify-content:center" onclick="openModal('register')">Download PDF</button></div>
+      <div class="rep-card"><div class="rep-ico">💰</div><div class="rep-name">Payout Summary Dec 2026</div><div class="rep-date">Dec 3, 2026</div><div class="rep-size">PDF · 0.5 MB</div><button class="btn btn-gold btn-sm" style="width:100%;justify-content:center" onclick="openModal('register')">Download PDF</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- VIDEOS -->
+<section style="background:#fff;border-top:1px solid var(--border)" id="videos">
+  <div class="container">
+    <div class="hd row reveal">
+      <div>
+        <div class="slabel slabel-blue">Video Gallery</div>
+        <div class="sh">Watch & Learn — Project Videos</div>
+        <div class="ss">Admin uploads project tours, investor stories, and platform tutorials. Login to watch all videos.</div>
+      </div>
+      <span class="view-all" onclick="openModal('register')">View All Videos →</span>
+    </div>
+    <div class="vid-grid reveal">
+      <div class="vc" onclick="openModal('register')">
+        <div class="vc-thumb" style="background:#0d47a1">
+          <svg viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="160" fill="#0d47a1"/><circle cx="200" cy="80" r="60" fill="rgba(255,255,255,.04)"/><circle cx="200" cy="80" r="40" fill="rgba(255,255,255,.03)"/></svg>
+          <div class="play-btn">▶</div>
+        </div>
+        <div class="vc-body">
+          <div class="vc-cat">Project Tour</div>
+          <div class="vc-title">MIHAN SEZ — Full Project Overview & Investment Opportunity</div>
+          <div class="vc-meta">👁 2,341 views · 8:24 min</div>
+        </div>
+      </div>
+      <div class="vc" onclick="openModal('register')">
+        <div class="vc-thumb" style="background:#1b5e20">
+          <svg viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="160" fill="#1b5e20"/><circle cx="200" cy="80" r="60" fill="rgba(255,255,255,.04)"/></svg>
+          <div class="play-btn">▶</div>
+        </div>
+        <div class="vc-body">
+          <div class="vc-cat">Platform Tutorial</div>
+          <div class="vc-title">How to Register, KYC & Start Investing — Step by Step Guide</div>
+          <div class="vc-meta">👁 5,102 views · 5:47 min</div>
+        </div>
+      </div>
+      <div class="vc" onclick="openModal('register')">
+        <div class="vc-thumb" style="background:#311b92">
+          <svg viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="160" fill="#311b92"/><circle cx="200" cy="80" r="60" fill="rgba(255,255,255,.04)"/></svg>
+          <div class="play-btn">▶</div>
+        </div>
+        <div class="vc-body">
+          <div class="vc-cat">Investor Story</div>
+          <div class="vc-title">How Rajesh Earned ₹41,000 in 8 Months — Real Investor Story</div>
+          <div class="vc-meta">👁 3,872 views · 4:12 min</div>
+        </div>
+      </div>
+    </div>
+    <p style="text-align:center;margin-top:16px;font-size:.72rem;color:var(--text3)">Admin uploads videos from <strong>Admin → Videos → Add New</strong>. KYC-required videos only visible after login.</p>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-bg" id="how">
+  <div class="container">
+    <div class="hd reveal" style="text-align:center">
+      <div class="slabel slabel-blue">How It Works</div>
+      <div class="sh" style="color:#fff">Start Investing in 4 Simple Steps</div>
+      <div class="ss" style="color:rgba(255,255,255,.58);margin:0 auto">From sign-up to your first ROI payout — entirely digital, 100% secure.</div>
+    </div>
+    <div class="steps-grid reveal" style="margin-top:36px">
+      <div class="step-c"><div class="step-num">1</div><div class="step-ico">📝</div><div class="step-t">Register Free</div><div class="step-d">Sign up with name, mobile, email. Verify with OTP. 2 minutes — no paperwork.</div><div class="step-arr">→</div></div>
+      <div class="step-c"><div class="step-num">2</div><div class="step-ico">🪪</div><div class="step-t">Complete KYC</div><div class="step-d">Submit PAN card + bank account. Admin verifies in 24–48 hrs. One-time process.</div><div class="step-arr">→</div></div>
+      <div class="step-c"><div class="step-num">3</div><div class="step-ico">💳</div><div class="step-t">Add Funds</div><div class="step-d">Deposit via Razorpay, UPI, Bank Transfer, or USDT. Funds credited after verification.</div><div class="step-arr">→</div></div>
+      <div class="step-c"><div class="step-num">4</div><div class="step-ico">💰</div><div class="step-t">Earn Returns</div><div class="step-d">Pick a plan, invest, receive automatic ROI payouts every month. Watch wealth grow.</div></div>
+    </div>
+    <div style="text-align:center;margin-top:32px;position:relative;z-index:1">
+      <button class="btn btn-gold btn-lg" onclick="openModal('register')">Get Started Now — It's Free</button>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section style="background:var(--bg)" id="testimonials">
+  <div class="container">
+    <div class="hd reveal" style="text-align:center">
+      <div class="slabel slabel-blue">Investor Stories</div>
+      <div class="sh">What Our Investors Say</div>
+    </div>
+    <div class="testi-grid reveal" style="margin-top:32px">
+      <div class="testi-c"><div class="testi-q">"</div><div class="testi-stars">★★★★★</div><div class="testi-txt">I invested ₹2 lakhs in the MIHAN SEZ plan 8 months ago. My monthly payouts arrive on the 1st — never a delay. The dashboard is very clear and the support team is responsive.</div><div class="testi-auth"><div class="testi-av">RS</div><div><div class="testi-name">Rajesh Sharma</div><div class="testi-meta">Nagpur · ₹2,00,000 invested</div></div></div></div>
+      <div class="testi-c"><div class="testi-q">"</div><div class="testi-stars">★★★★★</div><div class="testi-txt">The direct referral commission is incredible. I referred 12 people and earn 5% commission every time they invest. KYC was approved in just 24 hours. Highly recommend to everyone in Nagpur!</div><div class="testi-auth"><div class="testi-av">PD</div><div><div class="testi-name">Priya Deshmukh</div><div class="testi-meta">Nagpur · 12 active referrals</div></div></div></div>
+      <div class="testi-c"><div class="testi-q">"</div><div class="testi-stars">★★★★★</div><div class="testi-txt">OTP security and Razorpay payments gave me confidence. ROI credited automatically every month. I've invested across 3 plans now and earning ₹5,000+ monthly passively.</div><div class="testi-auth"><div class="testi-av">AK</div><div><div class="testi-name">Amit Kumar</div><div class="testi-meta">Wardha · ₹75,000 invested</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- INVESTOR ACTIVITY STRIP -->
+<div style="background:var(--navy);padding:18px 20px">
+  <div style="max-width:1320px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;text-align:center">
+    <div style="border-right:1px solid rgba(255,255,255,.1);padding:4px"><div style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:#fbbf24">₹41.2 L</div><div style="font-size:.68rem;color:rgba(255,255,255,.45);margin-top:2px">ROI paid this month</div></div>
+    <div style="border-right:1px solid rgba(255,255,255,.1);padding:4px"><div style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:#34d399">247</div><div style="font-size:.68rem;color:rgba(255,255,255,.45);margin-top:2px">New investors Dec 2026</div></div>
+    <div style="border-right:1px solid rgba(255,255,255,.1);padding:4px"><div style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:#60a5fa">18</div><div style="font-size:.68rem;color:rgba(255,255,255,.45);margin-top:2px">Cities with investors</div></div>
+    <div style="padding:4px"><div style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:#a78bfa">6</div><div style="font-size:.68rem;color:rgba(255,255,255,.45);margin-top:2px">Active investment plans</div></div>
+  </div>
+</div>
+
+<!-- FAQ -->
+<section style="background:#fff;border-top:1px solid var(--border)" id="faq">
+  <div class="container">
+    <div class="hd reveal" style="text-align:center">
+      <div class="slabel slabel-blue">FAQ</div>
+      <div class="sh">Frequently Asked Questions</div>
+    </div>
+    <div class="faq-wrap reveal" style="margin-top:32px">
+      <div class="faq-item open"><div class="faq-q" onclick="toggleFaq(this)"><span>What is the minimum investment amount?</span><span class="faq-ico">+</span></div><div class="faq-a">Our Flexible Monthly Income plan starts at ₹5,000. Other plans range from ₹10,000 to ₹50,000 minimum. No maximum limit — invest as much as you want.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>When and how are ROI payouts credited?</span><span class="faq-ico">+</span></div><div class="faq-a">ROI payouts are processed automatically on the 1st of every month for monthly plans. Quarterly plans credit every 3 months. You receive SMS + email notification on each payout. Funds go directly to your wallet.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>What security measures protect my investment?</span><span class="faq-ico">+</span></div><div class="faq-a">Every transaction requires OTP verification. Payments via Razorpay are verified with HMAC-SHA256 signatures. Full KYC verification for all investors. Audit logs for all activities. Admin must approve all deposits and withdrawals.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>How does the referral program work?</span><span class="faq-ico">+</span></div><div class="faq-a">Share your unique referral code. When someone invests using your code, you earn 5% commission — instantly credited to your Referral Wallet. Simple 1-level direct referral. Transparent and fair.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>How do I withdraw my earnings?</span><span class="faq-ico">+</span></div><div class="faq-a">Go to Dashboard → Withdrawal. Enter amount, confirm with OTP. Admin processes withdrawals on business days. Funds transferred to your registered bank account via NEFT/IMPS.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>Is Vanguard Group available outside Nagpur?</span><span class="faq-ico">+</span></div><div class="faq-a">Yes! Vanguard Group is available across all of India. We're headquartered in Nagpur but investors from Mumbai, Pune, Delhi, Bangalore, Hyderabad, and all major cities invest with us.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span>Can I invest in multiple plans simultaneously?</span><span class="faq-ico">+</span></div><div class="faq-a">Yes! You can invest in as many plans as you want simultaneously. Many investors diversify across 2–3 plans. Each plan maintains its own ROI schedule in your dashboard.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<div class="cta-banner">
+  <div class="cta-in">
+    <div><h2>Ready to Start Your Investment Journey?</h2><p>Join 4,000+ investors already earning passive income with Vanguard Group. Register free in 2 minutes.</p></div>
+    <div class="cta-acts">
+      <button class="btn btn-gold btn-lg" onclick="openModal('register')">Register Free Now</button>
+      <button class="btn btn-outline btn-lg" style="border-color:rgba(255,255,255,.22);color:#fff" onclick="go('contact')">Talk to Us</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT -->
+<section style="background:var(--bg)" id="contact">
+  <div class="container">
+    <div class="hd reveal">
+      <div class="slabel slabel-blue">Contact Us</div>
+      <div class="sh">We're Here to Help</div>
+      <div class="ss">Have questions? Our Nagpur team responds within 2 hours on business days.</div>
+    </div>
+    <div class="contact-grid reveal">
+      <div class="ci-info">
+        <!-- Admin: Set all contact details in Admin → Settings → Company Details -->
+        <div class="ci-item"><div class="ci-ico">📍</div><div><div class="ci-lbl">Office Address</div><div class="ci-val">Vanguard Group Pvt Ltd<br>MIHAN Road, Nagpur – 440025<br>Maharashtra, India</div></div></div>
+        <div class="ci-item"><div class="ci-ico">📞</div><div><div class="ci-lbl">Phone</div><div class="ci-val">+91-712-1234567</div></div></div>
+        <div class="ci-item"><div class="ci-ico">✉️</div><div><div class="ci-lbl">Email</div><div class="ci-val">info@vanguardgroup.in</div></div></div>
+        <div class="ci-item"><div class="ci-ico">🕒</div><div><div class="ci-lbl">Support Hours</div><div class="ci-val">Monday–Saturday · 9 AM–7 PM IST</div></div></div>
+        <div class="ci-chs">
+          <a href="https://wa.me/919876543210" class="btn btn-sm" style="background:#25d366;color:#fff">📱 WhatsApp</a>
+          <a href="#" class="btn btn-sm btn-navy">✈️ Telegram</a>
+          <a href="mailto:info@vanguardgroup.in" class="btn btn-sm btn-outline">✉️ Email</a>
+        </div>
+      </div>
+      <div class="cf">
+        <div class="cf-t">Send a Message</div>
+        <div class="f-row">
+          <div class="form-g"><label class="form-lbl">Your Name *</label><input class="form-ctrl" placeholder="Rahul Sharma"></div>
+          <div class="form-g"><label class="form-lbl">Mobile *</label><input class="form-ctrl" placeholder="9876543210" maxlength="10"></div>
+        </div>
+        <div class="form-g"><label class="form-lbl">Email</label><input class="form-ctrl" type="email" placeholder="rahul@email.com"></div>
+        <div class="form-g"><label class="form-lbl">Message *</label><textarea class="form-ctrl" placeholder="I want to know more about investment plans..."></textarea></div>
+        <button class="btn btn-navy" style="width:100%;justify-content:center;padding:10px">Send Message</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft-inner">
+    <div class="ft-top">
+      <div class="ft-brand">
+        <div class="logo" style="margin-bottom:9px">
+          <div class="logo-mark">V</div>
+          <div><div class="logo-name">Vanguard Group</div><div class="logo-sub">Invest Smart. Grow Together.</div></div>
+        </div>
+        <div class="ft-desc">India's trusted investment platform headquartered in Nagpur. Structured plans backed by real infrastructure projects. Transparent, secure, automated.</div>
+        <div class="ft-badges"><span class="fbg fbg-g">✓ KYC Secured</span><span class="fbg fbg-y">★ 4.9/5 Rated</span></div>
+      </div>
+      <div class="ft-col">
+        <h4>Invest</h4>
+        <span class="ftl" onclick="go('plans')">All Plans</span>
+        <span class="ftl" onclick="go('projects')">Featured Projects</span>
+        <span class="ftl" onclick="go('calculator')">ROI Calculator</span>
+        <span class="ftl" onclick="openModal('register')">Register Now</span>
+      </div>
+      <div class="ft-col">
+        <h4>Platform</h4>
+        <span class="ftl" onclick="go('videos')">Video Gallery</span>
+        <span class="ftl" onclick="go('reports')">Financial Reports</span>
+        <span class="ftl" onclick="openModal('login')">My Dashboard</span>
+        <span class="ftl" onclick="go('faq')">FAQ</span>
+      </div>
+      <div class="ft-col">
+        <h4>Company</h4>
+        <span class="ftl" onclick="go('about')">About Us</span>
+        <span class="ftl" onclick="go('contact')">Contact</span>
+        <a href="#" class="ftl">Terms & Conditions</a>
+        <a href="#" class="ftl">Privacy Policy</a>
+        <a href="#" class="ftl">Refund Policy</a>
+      </div>
+    </div>
+    <div class="ft-bot">
+      <div class="ft-copy">© 2026 Vanguard Group Pvt Ltd. All rights reserved. Nagpur, Maharashtra, India.<br>CIN: U65990MH2024PTC123456 | Investment plans are subject to market risks. Read all documents carefully before investing.</div>
+      <div class="ft-badges"><span class="fbg fbg-g">🔒 SSL</span><span class="fbg fbg-y">💳 Razorpay</span><span class="fbg fbg-g">📄 Audited</span></div>
+    </div>
+  </div>
+</footer>
+
+<!-- FLOATING -->
+<!-- Admin: set WhatsApp number in Admin → Settings → Company → whatsapp_number -->
+<a class="wa-btn" href="https://wa.me/919876543210" target="_blank" title="WhatsApp Us">📱</a>
+<div class="top-btn" id="topBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</div>
+
+<!-- AUTH MODAL -->
+<div class="overlay" id="authModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="m-head">
+      <div class="m-title">🏦 Vanguard Group — Investor Portal</div>
+      <button class="m-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="m-body">
+      <div class="m-tabs">
+        <div class="m-tab active" id="tab-register" onclick="switchTab('register')">Register Free</div>
+        <div class="m-tab" id="tab-login" onclick="switchTab('login')">Login</div>
+      </div>
+      <div class="m-pane active" id="pane-register">
+        <div class="f-row">
+          <div class="form-g"><label class="form-lbl">Full Name *</label><input class="form-ctrl" placeholder="Rahul Sharma"></div>
+          <div class="form-g"><label class="form-lbl">Mobile *</label><input class="form-ctrl" placeholder="9876543210" maxlength="10"></div>
+        </div>
+        <div class="form-g"><label class="form-lbl">Email *</label><input class="form-ctrl" type="email" placeholder="rahul@email.com"></div>
+        <div class="form-g"><label class="form-lbl">Referral Code (Optional)</label><input class="form-ctrl" placeholder="Enter code if referred by someone"></div>
+        <div class="otp-row">
+          <div class="form-g"><label class="form-lbl">OTP (sent to mobile/email)</label><input class="form-ctrl" placeholder="6-digit OTP" maxlength="6"></div>
+          <button class="btn btn-navy" style="margin-top:21px;font-size:.72rem;padding:8px 12px;white-space:nowrap" onclick="sendOtp(this)">Send OTP</button>
+        </div>
+        <div class="form-g"><label class="form-lbl">Password *</label><input class="form-ctrl" type="password" placeholder="Min 8 chars, 1 uppercase, 1 number"></div>
+        <div style="display:flex;align-items:center;gap:7px;margin-bottom:13px;font-size:.74rem;color:var(--text2)"><input type="checkbox" id="termsChk"><label for="termsChk">I agree to the <a href="#" style="color:var(--blue)">Terms & Conditions</a> and <a href="#" style="color:var(--blue)">Privacy Policy</a></label></div>
+        <button class="btn btn-navy" style="width:100%;justify-content:center;padding:11px;font-size:.85rem">Create My Account & Start Investing</button>
+        <p style="text-align:center;font-size:.7rem;color:var(--text3);margin-top:9px">Already have an account? <a href="#" onclick="switchTab('login')" style="color:var(--blue);font-weight:600">Login here</a></p>
+      </div>
+      <div class="m-pane" id="pane-login">
+        <div class="form-g"><label class="form-lbl">Email or Mobile *</label><input class="form-ctrl" placeholder="email@example.com or 9876543210"></div>
+        <div class="form-g"><label class="form-lbl">Password *</label><input class="form-ctrl" type="password" placeholder="Enter your password"></div>
+        <div style="text-align:right;margin-bottom:13px"><a href="#" style="font-size:.73rem;color:var(--blue)">Forgot Password?</a></div>
+        <button class="btn btn-navy" style="width:100%;justify-content:center;padding:11px;font-size:.85rem">Login to My Dashboard</button>
+        <p style="text-align:center;font-size:.7rem;color:var(--text3);margin-top:9px">New investor? <a href="#" onclick="switchTab('register')" style="color:var(--blue);font-weight:600">Register free</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Nav scroll
+window.addEventListener('scroll',function(){
+  document.getElementById('mainNav').classList.toggle('scrolled',window.scrollY>20);
+  document.getElementById('topBtn').classList.toggle('show',window.scrollY>400);
+});
+
+// Nav helpers
+function goTop(){window.scrollTo({top:0,behavior:'smooth'})}
+function go(id){
+  closeMob();
+  const el=document.getElementById(id);
+  if(el){window.scrollTo({top:el.getBoundingClientRect().top+window.pageYOffset-100,behavior:'smooth'});}
+}
+function toggleMob(){document.getElementById('mobMenu').classList.toggle('open')}
+function closeMob(){document.getElementById('mobMenu').classList.remove('open')}
+
+// Modal
+function openModal(tab){
+  document.getElementById('authModal').classList.add('open');
+  switchTab(tab||'register');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){
+  document.getElementById('authModal').classList.remove('open');
+  document.body.style.overflow='';
+}
+function switchTab(t){
+  document.querySelectorAll('.m-tab,.m-pane').forEach(el=>el.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+  document.getElementById('pane-'+t).classList.add('active');
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+function sendOtp(btn){btn.textContent='Sending...';btn.disabled=true;setTimeout(()=>{btn.textContent='Resend OTP';btn.disabled=false;},2000);}
+
+// FAQ
+function toggleFaq(el){
+  const item=el.closest('.faq-item');
+  const wasOpen=item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+  if(!wasOpen)item.classList.add('open');
+}
+
+// ── COUNTER ANIMATION ──
+function animateNum(el){
+  if(el._animated) return;
+  el._animated = true;
+  const target = parseInt(el.dataset.target);
+  if(!target) return;
+  const suffix = el.dataset.suffix || '';
+  const prefix = el.dataset.prefix || '';
+  let start = 0;
+  const duration = 2000;
+  const startTime = performance.now();
+  function update(now){
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    // Ease out cubic
+    const ease = 1 - Math.pow(1 - progress, 3);
+    const current = Math.floor(ease * target);
+    el.textContent = prefix + current.toLocaleString('en-IN') + suffix;
+    if(progress < 1) requestAnimationFrame(update);
+    else el.textContent = prefix + target.toLocaleString('en-IN') + suffix;
+  }
+  requestAnimationFrame(update);
+}
+// Observe stats strip — trigger counters when visible
+const stripEl = document.querySelector('.stats-strip');
+if(stripEl){
+  const statObs = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        e.target.querySelectorAll('[data-target]').forEach(animateNum);
+        statObs.unobserve(e.target);
+      }
+    });
+  }, {threshold: 0.3});
+  statObs.observe(stripEl);
+}
+
+// ── SCROLL REVEAL ──
+const ro = new IntersectionObserver(function(entries){
+  entries.forEach(function(e){
+    if(e.isIntersecting){
+      e.target.classList.add('visible');
+      ro.unobserve(e.target);
+    }
+  });
+}, {threshold: 0.08, rootMargin: '0px 0px -30px 0px'});
+document.querySelectorAll('.reveal').forEach(function(el){ ro.observe(el); });
+
+// ── CALCULATOR ──
+function fmt(n){ return '₹' + Math.round(n).toLocaleString('en-IN'); }
+function calcROI(){
+  const amt = parseInt(document.getElementById('sliderAmt').value);
+  const rate = parseInt(document.getElementById('sliderPlan').value) / 100;
+  const dur = parseInt(document.getElementById('sliderDur').value);
+  document.getElementById('calcAmt').textContent = fmt(amt);
+  document.getElementById('calcDur').textContent = dur + ' Months';
+  const monthly = amt * rate / 12;
+  const earned = monthly * dur;
+  document.getElementById('rP').textContent = fmt(amt);
+  document.getElementById('rR').textContent = parseFloat((rate * 100).toFixed(2)) + '% PA';
+  document.getElementById('rM').textContent = fmt(monthly);
+  document.getElementById('rE').textContent = fmt(earned);
+  document.getElementById('rT').textContent = fmt(amt + earned);
+}
+calcROI();
+
+// ── TESTIMONIAL AUTO-SCROLL ──
+(function(){
+  const grid = document.querySelector('.testi-grid');
+  if(!grid || window.innerWidth > 780) return;
+  // On mobile, enable horizontal scroll snap
+  grid.style.display = 'flex';
+  grid.style.overflowX = 'auto';
+  grid.style.scrollSnapType = 'x mandatory';
+  grid.style.gap = '14px';
+  grid.style.paddingBottom = '8px';
+  grid.querySelectorAll('.testi-c').forEach(function(c){
+    c.style.minWidth = '82vw';
+    c.style.scrollSnapAlign = 'start';
+    c.style.flex = '0 0 auto';
+  });
+  // Auto-scroll every 4 seconds
+  let idx = 0;
+  const cards = grid.querySelectorAll('.testi-c');
+  setInterval(function(){
+    idx = (idx + 1) % cards.length;
+    cards[idx].scrollIntoView({behavior:'smooth', block:'nearest', inline:'start'});
+  }, 4000);
+})();
+
+// ── MARQUEE SCROLL — trust strip ──
+(function(){
+  const marquee = document.querySelector('.marquee-track');
+  if(!marquee) return;
+  let pos = 0;
+  function tick(){
+    pos -= 0.5;
+    const half = marquee.scrollWidth / 2;
+    if(Math.abs(pos) >= half) pos = 0;
+    marquee.style.transform = 'translateX(' + pos + 'px)';
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+
+// ── LIVE COUNTER — new investors ──
+(function(){
+  const el = document.getElementById('liveCount');
+  if(!el) return;
+  let base = 4281;
+  setInterval(function(){
+    if(Math.random() > 0.7){
+      base++;
+      el.textContent = base.toLocaleString('en-IN');
+    }
+  }, 8000);
+})();
+</script>
+</body>
+</html>
