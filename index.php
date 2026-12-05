@@ -8,7 +8,7 @@ $routes=[
  '/dashboard'=>'user/dashboard.php','/admin'=>'admin/index.php','/plans'=>'public/plans.php',
  '/dashboard/investments'=>'user/section.php','/dashboard/wallet'=>'user/section.php',
  '/dashboard/referral'=>'user/section.php','/dashboard/support'=>'user/section.php',
- '/dashboard/kyc'=>'user/kyc.php','/dashboard/deposit'=>'user/section.php',
+ '/dashboard/kyc'=>'user/kyc.php','/dashboard/deposit'=>'user/deposit.php',
  '/dashboard/withdrawal'=>'user/withdrawal.php','/dashboard/profile'=>'user/profile.php',
  '/dashboard/notifications'=>'user/notifications.php','/dashboard/videos'=>'user/videos.php','/videos'=>'user/videos.php','/notifications'=>'user/notifications.php'
 ];
