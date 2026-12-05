@@ -124,3 +124,14 @@ input::placeholder,textarea::placeholder{color:#94a3b8!important}
 .plan-disclaimer{font-size:10px;line-height:1.5;color:#94a3b8;margin:10px 0 0}
 @media(max-width:900px){.plan-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.top nav{max-width:calc(100vw - 130px);gap:2px!important}.top nav a{font-size:10px!important;padding:7px 8px!important}.plans-hub{padding:16px 13px;border-radius:15px}.plans-hub-head{align-items:flex-start;flex-direction:column}.plans-hub-head h2{font-size:21px}.plan-cards{grid-template-columns:1fr}.plan-card{padding:15px}.plan-description{min-height:0}.plan-facts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+
+/* Full catalogue cards aligned with public homepage */
+.plan-card{overflow:hidden;padding:0!important}
+.plan-card-image{height:142px;overflow:hidden;background:#e2e8f0}
+.plan-card-image img{width:100%;height:100%;display:block;object-fit:cover}
+.plan-card-top,.plan-card>h3,.plan-card>.plan-description,.plan-card>.plan-rate,.plan-card>.plan-facts,.plan-card>.plan-view-link{margin-left:15px;margin-right:15px}
+.plan-card-top{margin-top:13px}
+.plan-card>.plan-view-link{margin-bottom:14px}
+.plan-card h3{margin-top:10px}
+.plan-category-nav a{scroll-margin-top:100px}

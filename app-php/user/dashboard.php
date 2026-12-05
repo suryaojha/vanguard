@@ -17,12 +17,31 @@ $q->execute([$u['id']]);
 $stats['referrals'] = (int)$q->fetchColumn();
 
 $categories = $pdo->query("SELECT id,name,slug FROM investment_plan_categories WHERE is_active=1 ORDER BY sort_order,id")->fetchAll();
-$plans = $pdo->query("SELECT p.id,p.name,p.slug,p.short_description,p.description,p.roi_percentage,p.roi_type,p.payout_frequency,p.min_amount,p.max_amount,p.min_duration_months,p.max_duration_months,p.risk_level,p.target_city,p.is_featured,p.category_id,c.name category_name FROM investment_plans p LEFT JOIN investment_plan_categories c ON c.id=p.category_id WHERE p.is_active=1 AND p.deleted_at IS NULL ORDER BY p.is_featured DESC,p.sort_order,p.id DESC")->fetchAll();
-$plansByCategory = [];
-foreach ($plans as $plan) {
-    $key = $plan['category_id'] ? (string)$plan['category_id'] : 'other';
-    $plansByCategory[$key][] = $plan;
+$plans = $pdo->query("SELECT p.id,p.name,p.slug,p.short_description,p.description,p.roi_percentage,p.roi_type,p.payout_frequency,p.min_amount,p.max_amount,p.min_duration_months,p.max_duration_months,p.risk_level,p.target_city,p.is_featured,p.category_id,p.banner_image,c.name category_name FROM investment_plans p LEFT JOIN investment_plan_categories c ON c.id=p.category_id WHERE p.is_active=1 AND p.deleted_at IS NULL ORDER BY p.is_featured DESC,p.sort_order,p.id DESC")->fetchAll();
+
+$catalogGroups = [];
+if ($plans) {
+    foreach ($plans as $plan) {
+        $group = $plan['category_name'] ?: 'Other plans';
+        $catalogGroups[$group][] = $plan;
+    }
+} else {
+    // Same six catalogue entries shown on the public homepage. These are display-only
+    // fallbacks until the administrator publishes the corresponding database records.
+    $catalogGroups = [
+      'Nagpur Infrastructure' => [
+        ['name'=>'MIHAN SEZ Development Plan','slug'=>'mihan-sez-development-plan','short_description'=>'Infrastructure-linked development opportunity around the MIHAN SEZ zone in Nagpur. Review the offering documents and project status before proceeding.','roi_percentage'=>18,'roi_type'=>'projected','payout_frequency'=>'monthly','min_amount'=>50000,'min_duration_months'=>24,'max_duration_months'=>24,'risk_level'=>'high','target_city'=>'Nagpur Airport Zone, Maharashtra','is_featured'=>1,'banner_image'=>'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=900&q=80&auto=format&fit=crop'],
+        ['name'=>'Nagpur Metro TOD Plan','slug'=>'nagpur-metro-tod-plan','short_description'=>'Transit-oriented development concept around Nagpur Metro corridors. Review project documentation, eligibility and risks.','roi_percentage'=>16,'roi_type'=>'projected','payout_frequency'=>'quarterly','min_amount'=>100000,'min_duration_months'=>36,'max_duration_months'=>36,'risk_level'=>'high','target_city'=>'Nagpur City Metro Corridors','is_featured'=>0,'banner_image'=>'https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=900&q=80&auto=format&fit=crop'],
+        ['name'=>'Samruddhi Corridor Plan','slug'=>'samruddhi-corridor-plan','short_description'=>'Corridor-linked development concept along the Samruddhi Mahamarg. Returns and project exposure require independent verification.','roi_percentage'=>15,'roi_type'=>'projected','payout_frequency'=>'monthly','min_amount'=>25000,'min_duration_months'=>24,'max_duration_months'=>36,'risk_level'=>'high','target_city'=>'Nagpur–Mumbai Corridor','is_featured'=>0,'banner_image'=>'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=900&q=80&auto=format&fit=crop'],
+        ['name'=>'Butibori Industrial Plan','slug'=>'butibori-industrial-plan','short_description'=>'Industrial development concept in the Butibori MIDC area. Read the full risk and legal disclosures before considering it.','roi_percentage'=>13,'roi_type'=>'projected','payout_frequency'=>'quarterly','min_amount'=>20000,'min_duration_months'=>24,'max_duration_months'=>36,'risk_level'=>'high','target_city'=>'Butibori, Nagpur','is_featured'=>0,'banner_image'=>'https://images.unsplash.com/photo-1560520653-9e0e4c89eb11?w=900&q=80&auto=format&fit=crop']
+      ],
+      'Income & Flexible Plans' => [
+        ['name'=>'Fixed Return Plan','slug'=>'fixed-return-plan','short_description'=>'Entry-level fixed-return concept. The stated rate is not guaranteed; check the contract, issuer and regulatory status.','roi_percentage'=>14,'roi_type'=>'projected','payout_frequency'=>'monthly','min_amount'=>10000,'min_duration_months'=>12,'max_duration_months'=>12,'risk_level'=>'high','target_city'=>'Pan India','is_featured'=>0,'banner_image'=>'https://images.unsplash.com/photo-1560520653-9e0e4c89eb11?w=900&q=80&auto=format&fit=crop'],
+        ['name'=>'Flexible Monthly Plan','slug'=>'flexible-monthly-plan','short_description'=>'Flexible entry-level plan concept. Review withdrawal rules, fees, counterparty risk and complete offering documents.','roi_percentage'=>12,'roi_type'=>'projected','payout_frequency'=>'monthly','min_amount'=>5000,'min_duration_months'=>12,'max_duration_months'=>36,'risk_level'=>'high','target_city'=>'Pan India','is_featured'=>0,'banner_image'=>'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=900&q=80&auto=format&fit=crop']
+      ]
+    ];
 }
+$planCount = array_sum(array_map('count', $catalogGroups));
 
 $q = $pdo->prepare("SELECT i.*, p.name AS plan_name FROM investments i LEFT JOIN investment_plans p ON p.id=i.plan_id WHERE i.user_id=? ORDER BY i.created_at DESC LIMIT 5");
 $q->execute([$u['id']]);
@@ -53,17 +72,20 @@ page_start('My Dashboard');
 </section>
 
 <section class="plans-hub" id="available-plans">
- <div class="plans-hub-head"><div><div class="dash-eyebrow">DISCOVER OPPORTUNITIES</div><h2>Explore investment plans</h2><p>Browse every currently published plan, grouped by category.</p></div><span class="plans-count"><?=count($plans)?> plans available</span></div>
- <?php if($categories): ?><nav class="plan-category-nav" aria-label="Plan categories"><?php foreach($categories as $cat): $key=(string)$cat['id']; if(empty($plansByCategory[$key]))continue; ?><a href="#category-<?=e($key)?>"><?=e($cat['name'])?> <span><?=count($plansByCategory[$key])?></span></a><?php endforeach; ?><?php if(!empty($plansByCategory['other'])): ?><a href="#category-other">Other <span><?=count($plansByCategory['other'])?></span></a><?php endif; ?></nav><?php endif; ?>
- <?php foreach($categories as $cat): $key=(string)$cat['id']; if(empty($plansByCategory[$key]))continue; ?>
- <div class="plan-category-block" id="category-<?=e($key)?>">
-  <div class="plan-category-title"><h3><?=e($cat['name'])?></h3><span><?=count($plansByCategory[$key])?> available</span></div>
+ <div class="plans-hub-head"><div><div class="dash-eyebrow">DISCOVER OPPORTUNITIES</div><h2>Investment plans</h2><p>Explore the same six plans featured on our public homepage.</p></div><span class="plans-count"><?=number_format($planCount)?> plans</span></div>
+ <nav class="plan-category-nav" aria-label="Plan categories">
+ <?php foreach($catalogGroups as $groupName=>$groupPlans): $groupId='plan-group-'.substr(sha1($groupName),0,8); ?><a href="#<?=e($groupId)?>"><?=e($groupName)?> <span><?=count($groupPlans)?></span></a><?php endforeach; ?>
+ </nav>
+ <?php foreach($catalogGroups as $groupName=>$groupPlans): $groupId='plan-group-'.substr(sha1($groupName),0,8); ?>
+ <div class="plan-category-block" id="<?=e($groupId)?>">
+  <div class="plan-category-title"><h3><?=e($groupName)?></h3><span><?=count($groupPlans)?> plans</span></div>
   <div class="plan-cards">
-  <?php foreach($plansByCategory[$key] as $p): ?>
+  <?php foreach($groupPlans as $p): ?>
    <article class="plan-card">
-    <div class="plan-card-top"><span class="plan-location"><?=e($p['target_city']?:'India')?></span><?php if($p['is_featured']): ?><span class="plan-featured">Featured</span><?php endif; ?></div>
-    <h3><?=e($p['name'])?></h3><p class="plan-description"><?=e($p['short_description']?:$p['description'])?></p>
-    <div class="plan-rate"><strong><?=e(rtrim(rtrim(number_format((float)$p['roi_percentage'],2,'.',''),'0'),'.'))?>%</strong><span><?=e($p['roi_type'])?> rate · <?=e($p['payout_frequency'])?> payout</span></div>
+    <?php if(!empty($p['banner_image'])): ?><div class="plan-card-image"><img src="<?=e($p['banner_image'])?>" alt="<?=e($p['name'])?>" loading="lazy"></div><?php endif; ?>
+    <div class="plan-card-top"><span class="plan-location"><?=e($p['target_city']?:'India')?></span><?php if(!empty($p['is_featured'])): ?><span class="plan-featured">Featured</span><?php endif; ?></div>
+    <h3><?=e($p['name'])?></h3><p class="plan-description"><?=e($p['short_description']?:$p['description']??'')?></p>
+    <div class="plan-rate"><strong><?=e(rtrim(rtrim(number_format((float)$p['roi_percentage'],2,'.',''),'0'),'.'))?>%</strong><span>Advertised rate · <?=e($p['payout_frequency'])?> payout</span></div>
     <div class="plan-facts"><div><small>Minimum</small><b>₹<?=number_format((float)$p['min_amount'],0)?></b></div><div><small>Duration</small><b><?=e($p['min_duration_months'])?>–<?=e($p['max_duration_months']??'—')?> months</b></div><div><small>Risk label</small><b><?=e(ucfirst($p['risk_level']))?></b></div></div>
     <a class="plan-view-link" href="/plans/<?=rawurlencode($p['slug'])?>">View plan details <span>→</span></a>
    </article>
@@ -71,9 +93,7 @@ page_start('My Dashboard');
   </div>
  </div>
  <?php endforeach; ?>
- <?php if(!empty($plansByCategory['other'])): ?><div class="plan-category-block" id="category-other"><div class="plan-category-title"><h3>Other plans</h3><span><?=count($plansByCategory['other'])?> available</span></div><div class="plan-cards"><?php foreach($plansByCategory['other'] as $p): ?><article class="plan-card"><div class="plan-card-top"><span class="plan-location"><?=e($p['target_city']?:'India')?></span></div><h3><?=e($p['name'])?></h3><p class="plan-description"><?=e($p['short_description']?:$p['description'])?></p><div class="plan-rate"><strong><?=e(rtrim(rtrim(number_format((float)$p['roi_percentage'],2,'.',''),'0'),'.'))?>%</strong><span><?=e($p['roi_type'])?> rate · <?=e($p['payout_frequency'])?> payout</span></div><div class="plan-facts"><div><small>Minimum</small><b>₹<?=number_format((float)$p['min_amount'],0)?></b></div><div><small>Duration</small><b><?=e($p['min_duration_months'])?>–<?=e($p['max_duration_months']??'—')?> months</b></div><div><small>Risk label</small><b><?=e(ucfirst($p['risk_level']))?></b></div></div><a class="plan-view-link" href="/plans/<?=rawurlencode($p['slug'])?>">View plan details <span>→</span></a></article><?php endforeach; ?></div></div><?php endif; ?>
- <?php if(!$plans): ?><div class="plans-empty">No active plans have been published yet. Please check again later.</div><?php endif; ?>
- <p class="plan-disclaimer">Rates and descriptions are informational, not guarantees. Review the official offering documents, fees, eligibility and risk disclosures before making any investment decision.</p>
+ <p class="plan-disclaimer">Important: The rates displayed on the public homepage are promotional figures, not guaranteed returns. The six fallback cards are for catalogue display only until verified database records and official offering documents are published. Do not transfer funds based on these figures alone.</p>
 </section>
 
 <section class="dash-section">
