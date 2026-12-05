@@ -29,7 +29,7 @@ function verify_csrf():void { if($_SERVER['REQUEST_METHOD']==='POST'&&!hash_equa
 function flash(string $message,string $type='info'):void { $_SESSION['_flash']=['message'=>$message,'type'=>$type]; }
 function take_flash():?array { $f=$_SESSION['_flash']??null;unset($_SESSION['_flash']);return $f; }
 function redirect(string $url):never { if(str_starts_with($url,'/')&&!str_starts_with($url,'//'))$url=app_url($url);header('Location: '.$url);exit; }
-function current_user():?array { if(empty($_SESSION['user_id']))return null;$q=db()->prepare("SELECT id,name,email,mobile,city,state,address,pincode,referral_code,kyc_status,status FROM users WHERE id=? AND deleted_at IS NULL LIMIT 1");$q->execute([$_SESSION['user_id']]);$u=$q->fetch();return $u?:null; }
+function current_user():?array { if(empty($_SESSION['user_id']))return null;$q=db()->prepare("SELECT id,name,email,mobile,pan_number,aadhaar_number,date_of_birth,gender,city,state,address,pincode,referral_code,kyc_status,status FROM users WHERE id=? AND deleted_at IS NULL LIMIT 1");$q->execute([$_SESSION['user_id']]);$u=$q->fetch();return $u?:null; }
 function require_login():array { $u=current_user();if(!$u){flash('Please sign in to continue.','warning');redirect('/login');}return $u; }
 function is_admin(array $u):bool { $q=db()->prepare("SELECT 1 FROM user_roles ur JOIN roles r ON r.id=ur.role_id WHERE ur.user_id=? AND (r.name IN ('super-admin','admin') OR r.slug IN ('super-admin','admin')) LIMIT 1");$q->execute([$u['id']]);return(bool)$q->fetchColumn(); }
 function page_start(string $title):void {
