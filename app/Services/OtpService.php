@@ -20,7 +20,7 @@ class OtpService
     public function sendSignupOtp(string $mobile, string $email, string $name = ''): array
     {
         // Check if admin requires OTP at signup
-        if (!setting('otp.signup_otp_required', true)) {
+        if (!setting('otp.signup_otp_required', false)) {
             return ['required' => false, 'message' => 'OTP not required for signup'];
         }
 

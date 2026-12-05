@@ -19,7 +19,7 @@ class RegisterController extends Controller
 
     public function showRegister()
     {
-        $otpRequired = (bool) setting('otp.signup_otp_required', true);
+        $otpRequired = (bool) setting('otp.signup_otp_required', false);
         $otpChannel  = setting('otp.signup_otp_channel', 'sms');
 
         return view('auth.register', compact('otpRequired', 'otpChannel'));
@@ -65,7 +65,7 @@ class RegisterController extends Controller
      */
     public function register(Request $request)
     {
-        $otpRequired = (bool) setting('otp.signup_otp_required', true);
+        $otpRequired = (bool) setting('otp.signup_otp_required', false);
 
         $rules = [
             'name'            => 'required|string|min:3|max:150',
