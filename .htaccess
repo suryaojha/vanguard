@@ -1,13 +1,13 @@
 Options -Indexes
 DirectoryIndex index.php index.html
 <IfModule mod_authz_core.c>
-  <FilesMatch "^\.(env|git)">
+  <FilesMatch "^(config\.php|\.env.*|.*\.(?:sql|md|log|bak|zip))$">
     Require all denied
   </FilesMatch>
 </IfModule>
 <IfModule mod_rewrite.c>
 RewriteEngine On
-RewriteRule ^(?:\.env[^/]*|\.git(?:/|$)|app-php/|app/|bootstrap/|config/|database/|docs/|resources/|routes/|storage/|vendor/|.*\.(?:sql|md|log|bak|zip))$ - [F,L,NC]
+RewriteRule ^(?:\.git(?:/|$)|app-php/|app/|bootstrap/|config/|database/|docs/|resources/|routes/|storage/|vendor/|.*\.(?:sql|md|log|bak|zip))$ - [F,L,NC]
 RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^ - [L]

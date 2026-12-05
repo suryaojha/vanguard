@@ -1,30 +1,28 @@
-# Vanguard — Core PHP edition for DVHosting
+# Vanguard — Core PHP edition
 
-This branch is an incremental Core PHP migration targeting PHP 8.3 + MariaDB/MySQL on cPanel shared hosting. It does not require Laravel, Composer, Node, Redis, SSH, or a build step.
+This is a partial Core PHP migration, not a completed production application. It targets PHP 8.x with PDO MySQL and MariaDB on ordinary Apache/LiteSpeed shared hosting. It does not need Laravel, Composer, Node.js, Redis or SSH for the currently ported pages.
 
-## Install
-1. Create a MySQL/MariaDB database and database user in cPanel; grant all privileges.
-2. Import `database/complete-schema.sql` through phpMyAdmin.
-3. Copy `.env.example.php` to `.env` and set DB_HOST, DB_DATABASE, DB_USERNAME, DB_PASSWORD.
-4. Upload repository contents to the domain document root. Protect .env, SQL and app-php using the supplied .htaccess.
-5. Set PHP 8.3 and enable PDO MySQL.
-6. Open the domain and test public landing page, registration and login.
+## Setup
+1. Create a MariaDB/MySQL database and database user in your hosting panel.
+2. Import `database/complete-schema.sql` once into the empty database using phpMyAdmin.
+3. Edit the root `config.php` and enter the database host, database name, username and password.
+4. Upload the branch contents to your hosting document root, keeping folder structure intact.
+5. Select a supported PHP 8.x version and enable PDO MySQL, Fileinfo, OpenSSL, Mbstring and JSON.
+6. Enable HTTPS and test the site.
 
-## Implemented so far
-- Public landing page retained from existing HTML.
-- Sticky/fixed public navigation with mobile overflow handling.
-- Core PHP router, PDO connection, CSRF, secure sessions and escaped output.
-- Registration, login and logout.
-- User dashboard with live wallet, investment, ROI, referral and transaction totals.
-- Plan listing from active database plans.
-- Read-only investment, wallet, deposit, withdrawal and referral histories.
-- KYC status page (document upload intentionally disabled).
-- User support ticket creation and listing.
-- Read-only admin dashboard and registration overview.
-- No payment, wallet credit, investment creation, withdrawal approval or ROI payout actions enabled.
+## Present implementation
+- Static public landing page and Core PHP route front controller.
+- Shared PDO connection, session handling, CSRF helpers and escaped output.
+- Basic registration, login and logout.
+- User dashboard, plan listing, profile updates, notification list and video gallery.
+- Read-only wallet/investment/deposit/withdrawal/referral histories.
+- Support ticket creation.
+- Limited admin dashboard, user list, KYC review UI, plan create/toggle and ticket status updates.
 
-## Still to port and test
-OTP delivery/verification, password reset, 2FA, KYC document upload/review, profile management, investment creation and invoice, deposit initiation and Razorpay callback/webhook verification, withdrawal requests/approvals, wallet transfers, referral commissions, ROI schedules, notification system, video gallery/admin, blogs/projects CRUD, settings, SMS/email/Telegram, reports and full audit trail.
+## Not implemented or not proven end-to-end
+OTP delivery and verification, password reset, 2FA, KYC file uploads, complete user/admin CRUD, payment initiation and verified webhook handling, deposit approval and wallet credit, investment creation, wallet transfers, withdrawal requests and payouts, ROI scheduler, referral commission engine, invoice/PDF generation, full email/SMS/Telegram integration, complete content management, exports, complete audit trail, and full authorization coverage.
 
-## Security and launch
-Do not enable live deposits or withdrawals until payment signature verification, idempotency, wallet ledger transaction locking, admin authorization, CSRF coverage, file-upload isolation and end-to-end tests are complete. Investment/return claims and any public solicitation of funds require qualified Indian legal/regulatory review before launch.
+Do not accept deposits, process withdrawals, or invite real investors using this branch. Financial flows and investment-related claims need legal/regulatory review and independent security testing before any live use.
+
+## Database
+The SQL schema is provided for import, but a clean MariaDB import and every query used by the Core PHP code still need compatibility testing. A successful import alone does not prove the application is operational.
