@@ -51,7 +51,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  redirect('/admin/'.$module);
 }
 page_start('Admin · '.ucfirst($module));
-echo '<div class="card"><h1>Admin control panel</h1><nav class="grid"><a class="btn" href="/admin/users">Users</a><a class="btn" href="/admin/kyc">KYC review</a><a class="btn" href="/admin/plans">Investment plans</a><a class="btn" href="/admin/deposits">Deposits</a><a class="btn" href="/admin/withdrawals">Withdrawals</a><a class="btn" href="/admin/tickets">Support</a><a class="btn" href="/admin/leads">Leads</a><a class="btn" href="/admin/projects">Projects</a><a class="btn" href="/admin/videos">Videos</a><a class="btn" href="/admin/settings">Settings</a></nav></div>';
+
 if($module==='dashboard'){
  $safeCount=static function(string $sql):int{try{return (int)db()->query($sql)->fetchColumn();}catch(Throwable $e){return 0;}};
  $safeRows=static function(string $sql):array{try{return db()->query($sql)->fetchAll();}catch(Throwable $e){return [];}};
