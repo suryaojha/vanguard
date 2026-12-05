@@ -101,8 +101,8 @@ function page_end(): void { echo '</main><footer class="foot">© ' . date('Y') .
 if (app_base_path() !== '') {
     ob_start(static function (string $html): string {
         $base = app_base_path();
-        return preg_replace_callback('/\\b(href|action|src)=(["\\'])\\/(?!\\/)([^"\\']*)\\2/i', static function (array $m) use ($base): string {
-            return $m[1] . '=' . $m[2] . $base . '/' . $m[3] . $m[2];
+        return preg_replace_callback('/\\b(href|action|src)="\\/(?!\\/)([^"]*)"/i', static function (array $m) use ($base): string {
+            return $m[1] . '="' . $base . '/' . $m[2] . '"';
         }, $html) ?? $html;
     });
 }
