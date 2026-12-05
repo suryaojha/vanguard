@@ -63,7 +63,7 @@ if($module==='dashboard'){
  $pendingDeposits=$safeCount("SELECT COUNT(*) FROM deposits WHERE status IN ('pending','processing')");
  $pendingWithdrawals=$safeCount("SELECT COUNT(*) FROM withdrawals WHERE status IN ('pending','processing')");
  $openTickets=$safeCount("SELECT COUNT(*) FROM support_tickets WHERE status IN ('open','in_progress')");
- $walletTotal=$safeCount("SELECT COALESCE(SUM(balance),0) FROM wallets WHERE is_active=1");
+ $walletTotal=0.0;try{$walletTotal=(float)$pdo->query("SELECT COALESCE(SUM(balance),0) FROM wallets WHERE is_active=1")->fetchColumn();}catch(Throwable $e){}
  $depositTotal=0.0;$withdrawalTotal=0.0;
  try{$depositTotal=(float)$pdo->query("SELECT COALESCE(SUM(amount),0) FROM deposits WHERE status='completed'")->fetchColumn();}catch(Throwable $e){}
  try{$withdrawalTotal=(float)$pdo->query("SELECT COALESCE(SUM(net_amount),0) FROM withdrawals WHERE status='completed'")->fetchColumn();}catch(Throwable $e){}
