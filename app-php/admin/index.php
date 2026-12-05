@@ -33,7 +33,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
      $q->execute([$id]);$existing=$q->fetch();
      $filePath=$existing['file_path']??null;$url=$existing['video_url']??'';
     }
-    if($url===''||!filter_var($url,FILTER_VALIDATE_URL))throw new RuntimeException('Choose a video file from your device gallery.');
+    if($url===''||(!filter_var($url,FILTER_VALIDATE_URL)&&!str_starts_with($url,'/')))throw new RuntimeException('Choose a video file from your device gallery.');
     $videoId='';
    }else{
     if($url!==''&&!filter_var($url,FILTER_VALIDATE_URL))throw new RuntimeException('Video URL must be a valid URL.');
