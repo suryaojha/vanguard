@@ -8,7 +8,7 @@ $pdo=db();
 if($slug==='contact' && $_SERVER['REQUEST_METHOD']==='POST'){
  verify_csrf();$name=trim((string)($_POST['name']??''));$mobile=preg_replace('/\\D+/','',(string)($_POST['mobile']??''));$email=trim((string)($_POST['email']??''));$message=trim((string)($_POST['message']??''));
  if($name===''||!preg_match('/^[0-9]{10,15}$/',$mobile)||strlen($message)<5){flash('Enter your name, valid mobile and message.','error');redirect('/contact');}
- $q=$pdo->prepare("INSERT INTO leads(name,email,mobile,city,type,message,created_at,updated_at) VALUES(?,?,?,?, 'inquiry',?,NOW(),NOW())");$q->execute([$name,filter_var($email,FILTER_VALIDATE_EMAIL)?$email:null,'+'.$mobile,'Nagpur',$message]);flash('Your enquiry has been submitted.','success');redirect('/contact');
+ $q=$pdo->prepare("INSERT INTO leads(name,email,mobile,city,type,message,created_at,updated_at) VALUES(?,?,?,?, 'inquiry',?,NOW(),NOW())");$q->execute([$name,filter_var($email,FILTER_VALIDATE_EMAIL)?$email:null,$mobile,'Nagpur',$message]);flash('Your enquiry has been submitted.','success');redirect('/contact');
 }
 page_start($title);
 if($slug==='blog'){

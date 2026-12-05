@@ -12,7 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     session_regenerate_id(true); $_SESSION['user_id']=(int)$row['id'];
     db()->prepare("UPDATE users SET last_login_at=NOW(),last_login_ip=? WHERE id=?")->execute([$_SERVER['REMOTE_ADDR']??null,$row['id']]);
-    $q=db()->prepare("SELECT 1 FROM user_roles ur JOIN roles r ON r.id=ur.role_id WHERE ur.user_id=? AND r.slug IN ('admin','super-admin') LIMIT 1");
+    $q=db()->prepare("SELECT 1 FROM user_roles ur JOIN roles r ON r.id=ur.role_id WHERE ur.user_id=? AND (r.name IN ('Admin','Super Admin','admin','super-admin') OR r.slug IN ('admin','super-admin')) LIMIT 1");
     $q->execute([$row['id']]); redirect($q->fetchColumn()?'/admin':'/dashboard');
 }
 page_start('Sign in');

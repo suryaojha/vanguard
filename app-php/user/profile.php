@@ -20,8 +20,10 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  }elseif($action==='nominee'){
   $n=trim((string)($_POST['nominee_name']??''));$rel=trim((string)($_POST['relationship']??''));$pct=(float)($_POST['percentage']??100);
   if($n===''||$rel===''||$pct<=0||$pct>100)throw new RuntimeException('Check nominee details and percentage.');
+  $sumQ=$pdo->prepare("SELECT COALESCE(SUM(percentage),0) FROM user_nominees WHERE user_id=?");$sumQ->execute([$u['id']]);$allocated=(float)$sumQ->fetchColumn();
+  if($allocated+$pct>100.0001)throw new RuntimeException('Total nominee allocation cannot exceed 100%.');
   $pdo->prepare("INSERT INTO user_nominees(user_id,nominee_name,relationship,percentage,created_at,updated_at) VALUES(?,?,?,?,NOW(),NOW())")->execute([$u['id'],$n,$rel,$pct]);flash('Nominee details saved.','success');
- }
+ }else{throw new RuntimeException('Unknown profile action.');}
  }catch(Throwable $e){flash($e->getMessage(),'error');}
  redirect('/dashboard/profile');
 }
