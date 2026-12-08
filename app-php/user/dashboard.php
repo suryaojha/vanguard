@@ -17,7 +17,7 @@ $q->execute([$u['id']]);
 $stats['referrals'] = (int)$q->fetchColumn();
 
 $categories = $pdo->query("SELECT id,name,slug FROM investment_plan_categories WHERE is_active=1 ORDER BY sort_order,id")->fetchAll();
-$plans = $pdo->query("SELECT p.id,p.name,p.slug,p.short_description,p.description,p.roi_percentage,p.roi_type,p.payout_frequency,p.min_amount,p.max_amount,p.min_duration_months,p.max_duration_months,p.risk_level,p.target_city,p.is_featured,p.category_id,p.banner_image,c.name category_name FROM investment_plans p LEFT JOIN investment_plan_categories c ON c.id=p.category_id WHERE p.is_active=1 AND p.deleted_at IS NULL ORDER BY p.is_featured DESC,p.sort_order,p.id DESC")->fetchAll();
+$plans = $pdo->query("SELECT p.id,p.name,p.slug,p.short_description,p.description,p.roi_percentage,p.payout_frequency,p.min_amount,p.max_amount,p.min_duration_months,p.max_duration_months,p.risk_level,p.target_city,p.is_featured,p.category_id,p.banner_image,c.name category_name FROM investment_plans p LEFT JOIN investment_plan_categories c ON c.id=p.category_id WHERE p.is_active=1 AND p.deleted_at IS NULL ORDER BY p.is_featured DESC,p.sort_order,p.id DESC")->fetchAll();
 
 $catalogGroups = [];
 if ($plans) {
