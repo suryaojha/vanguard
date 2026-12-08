@@ -224,7 +224,8 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     $before=(float)$wallet['balance'];$after=round($before+$payAmt,2);
     $pdo->prepare("UPDATE wallets SET balance=?,total_credited=total_credited+?,updated_at=NOW() WHERE id=?")->execute([number_format($after,2,'.',''),number_format($payAmt,2,'.',''),$wallet['id']]);
     $txn='VG-TXN-'.strtoupper(bin2hex(random_bytes(5)));
-    $pdo->prepare("INSERT INTO wallet_transactions(txn_id,user_id,wallet_id,wallet_type,type,category,amount,balance_before,balance_after,reference_type,reference_id,description,status,performed_by,created_at,updated_at) VALUES(?,?,?,'main','credit','roi_payout',?,?,?,'investment',?,'ROI payout — '.$inv['investment_id'].' · '.ucfirst($inv['payout_frequency']),'completed',?,NOW(),NOW())")->execute([$txn,$inv['user_id'],$wallet['id'],number_format($payAmt,2,'.',''),number_format($before,2,'.',''),number_format($after,2,'.',''),$invId,$u['id']]);
+    $description='ROI payout — '.$inv['investment_id'].' · '.ucfirst($inv['payout_frequency']);
+    $pdo->prepare("INSERT INTO wallet_transactions(txn_id,user_id,wallet_id,wallet_type,type,category,amount,balance_before,balance_after,reference_type,reference_id,description,status,performed_by,created_at,updated_at) VALUES(?,?,?,'main','credit','roi_payout',?,?,?,'investment',?,?,'completed',?,NOW(),NOW())")->execute([$txn,$inv['user_id'],$wallet['id'],number_format($payAmt,2,'.',''),number_format($before,2,'.',''),number_format($after,2,'.',''),$invId,$description,$u['id']]);
     /* Record in investment_payouts */
     $pno=(int)($inv['payouts_count']??0)+1;
     $pdo->prepare("INSERT INTO investment_payouts(investment_id,user_id,payout_number,scheduled_date,amount,net_amount,status,paid_at,wallet_credited,created_at,updated_at) VALUES(?,?,?,CURDATE(),?,?,'paid',NOW(),1,NOW(),NOW())")->execute([$invId,$inv['user_id'],$pno,number_format($payAmt,2,'.',''),number_format($payAmt,2,'.','')]);;
