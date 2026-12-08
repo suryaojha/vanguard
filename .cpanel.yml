@@ -1,0 +1,8 @@
+---
+deployment:
+  tasks:
+    - /bin/test -f /home/vang228684/public_html/config.php
+    - /bin/mkdir -p /home/vang228684/public_html/app-php
+    - /bin/cp -f index.php /home/vang228684/public_html/index.php
+    - /bin/cp -f .htaccess /home/vang228684/public_html/.htaccess
+    - /bin/cp -R app-php/. /home/vang228684/public_html/app-php/
