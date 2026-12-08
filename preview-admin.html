@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Dashboard — Vanguard Group</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#060b17;--sidebar:#080e1e;--panel:#0e1a2d;--card:#111c30;
+  --text:#f1f5ff;--text2:#c8d5ef;--muted:#7a8fa8;--subtle:#3d5068;
+  --border:rgba(255,255,255,.07);--border2:rgba(255,255,255,.04);
+  --gold:#f0c66b;--gold-light:rgba(240,198,107,.1);--gold-border:rgba(240,198,107,.25);
+  --success:#10b981;--error:#f87171;--warn:#f59e0b;--blue:#3b82f6;
+  --shadow:0 2px 16px rgba(0,0,0,.35)
+}
+[data-theme="light"]{
+  --bg:#f4f7fb;--sidebar:#fff;--panel:#f1f5fb;--card:#fff;
+  --text:#0f172a;--text2:#334155;--muted:#5a6a85;--subtle:#cbd5e1;
+  --border:rgba(0,0,0,.09);--border2:rgba(0,0,0,.04);
+  --gold:#c8973a;--gold-light:rgba(200,151,58,.08);--gold-border:rgba(200,151,58,.25);
+  --shadow:0 2px 12px rgba(0,0,0,.08)
+}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;transition:background .3s,color .3s;font-size:14px;line-height:1.5}
+a{color:inherit;text-decoration:none}
+
+/* SIDEBAR */
+.sidebar{width:220px;min-height:100vh;background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;flex-shrink:0;box-shadow:var(--shadow)}
+.sb-brand{padding:1.25rem 1rem 1rem;border-bottom:1px solid var(--border)}
+.sb-brand .logo{font-size:17px;font-weight:900;letter-spacing:-.5px;color:var(--text)}
+.sb-brand .logo em{color:var(--gold);font-style:normal;font-size:7px;letter-spacing:2px}
+.sb-brand .role{font-size:.65rem;color:var(--muted);margin-top:.2rem;letter-spacing:.06em;text-transform:uppercase}
+.sb-nav{flex:1;padding:.75rem 0;overflow-y:auto}
+.sb-label{font-size:.6rem;font-weight:800;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;padding:.75rem 1rem .3rem}
+.sb-link{display:flex;align-items:center;gap:.7rem;padding:.6rem 1rem;font-size:.8rem;font-weight:600;color:var(--muted);border-left:3px solid transparent;transition:.15s;cursor:pointer}
+.sb-link:hover{background:var(--gold-light);color:var(--text)}
+.sb-link.active{background:var(--gold-light);color:var(--gold);border-left-color:var(--gold)}
+.sb-link .ic{font-size:.9rem;width:16px;text-align:center}
+.sb-badge{margin-left:auto;background:var(--error);color:#fff;font-size:.6rem;font-weight:800;padding:.15rem .4rem;border-radius:10px;min-width:18px;text-align:center}
+.sb-badge.green{background:var(--success)}
+.sb-footer{padding:1rem;border-top:1px solid var(--border)}
+.sb-user{display:flex;align-items:center;gap:.7rem}
+.sb-av{width:34px;height:34px;border-radius:50%;background:var(--gold-light);border:2px solid var(--gold-border);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--gold);font-size:.85rem;flex-shrink:0}
+.sb-name{font-size:.78rem;font-weight:700;line-height:1.2;color:var(--text)}
+.sb-email{font-size:.63rem;color:var(--muted)}
+.sb-logout{margin-top:.6rem;width:100%;padding:.5rem;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.15);border-radius:8px;color:var(--error);font:.6rem/1 inherit;cursor:pointer;font-weight:700;text-align:center;letter-spacing:.04em;display:block}
+.sb-logout:hover{background:rgba(248,113,113,.14)}
+
+/* MAIN */
+.main{flex:1;min-height:100vh;overflow:auto;display:flex;flex-direction:column}
+
+/* TOPBAR */
+.topbar{background:var(--sidebar);border-bottom:1px solid var(--border);padding:.85rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;position:sticky;top:0;z-index:100;box-shadow:var(--shadow)}
+.topbar h1{font-size:1.1rem;font-weight:800;letter-spacing:-.03em;color:var(--text)}
+.topbar-right{display:flex;align-items:center;gap:.75rem}
+.icon-btn{width:36px;height:36px;border-radius:9px;background:var(--panel);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.9rem;cursor:pointer;transition:.2s;color:var(--muted)}
+.icon-btn:hover{border-color:var(--gold-border);color:var(--gold)}
+.topbar .btn{display:inline-flex;align-items:center;gap:.4rem;padding:.55rem 1rem;border-radius:8px;font-size:.78rem;font-weight:700;cursor:pointer;border:1px solid var(--border);transition:.2s;background:var(--panel);color:var(--text)}
+.btn-gold{background:var(--gold);color:#0a0a0a;border-color:var(--gold)}
+[data-theme="light"] .btn-gold{color:#0a0a0a}
+.btn-gold:hover{opacity:.88}
+.btn-outline:hover{border-color:var(--gold-border);color:var(--gold)}
+
+/* CONTENT */
+.content{padding:1.5rem;flex:1}
+
+/* STAT CARDS */
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.25rem;box-shadow:var(--shadow)}
+.stat-card .label{font-size:.65rem;font-weight:700;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;margin-bottom:.6rem;display:flex;align-items:center;justify-content:space-between}
+.stat-card .label .ico{font-size:1rem}
+.stat-card .value{font-size:1.8rem;font-weight:900;line-height:1;letter-spacing:-.03em;color:var(--text)}
+.stat-card .change{font-size:.7rem;margin-top:.4rem;display:flex;align-items:center;gap:.25rem}
+.change.up{color:var(--success)}.change.down{color:var(--error)}.change.muted{color:var(--muted)}
+.stat-card.gold-border{border-color:var(--gold-border)}
+.stat-card .value.gold{color:var(--gold)}
+.stat-card .value.green{color:var(--success)}
+
+/* GRID */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem}
+.grid-3{display:grid;grid-template-columns:2fr 1fr;gap:1.25rem;margin-bottom:1.25rem}
+
+/* PANEL */
+.panel{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.panel-head{padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.panel-head h3{font-size:.88rem;font-weight:800;color:var(--text)}
+.panel-head .view-all{font-size:.72rem;color:var(--gold);font-weight:700;cursor:pointer}
+.panel-body{padding:1.25rem}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:.62rem;font-weight:800;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;padding:.5rem .75rem;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
+.tbl td{padding:.7rem .75rem;font-size:.8rem;border-bottom:1px solid var(--border2);vertical-align:middle;color:var(--text)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--panel)}
+.badge{display:inline-block;padding:.2rem .6rem;border-radius:5px;font-size:.65rem;font-weight:700;letter-spacing:.04em}
+.badge-green{background:rgba(16,185,129,.12);color:var(--success)}
+.badge-warn{background:rgba(245,158,11,.12);color:var(--warn)}
+.badge-blue{background:rgba(59,130,246,.12);color:var(--blue)}
+.badge-red{background:rgba(248,113,113,.12);color:var(--error)}
+.badge-muted{background:var(--panel);color:var(--muted)}
+.user-cell{display:flex;align-items:center;gap:.6rem}
+.mini-av{width:28px;height:28px;border-radius:50%;background:var(--gold-light);border:1px solid var(--gold-border);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--gold);font-size:.7rem;flex-shrink:0}
+.action-btn{padding:.25rem .6rem;border-radius:5px;font-size:.68rem;font-weight:700;cursor:pointer;border:1px solid;transition:.15s;line-height:1.3}
+.action-approve{background:rgba(16,185,129,.1);border-color:rgba(16,185,129,.25);color:var(--success)}
+.action-approve:hover{background:rgba(16,185,129,.2)}
+.action-reject{background:rgba(248,113,113,.08);border-color:rgba(248,113,113,.2);color:var(--error)}
+.action-reject:hover{background:rgba(248,113,113,.15)}
+.action-view{background:var(--panel);border-color:var(--border);color:var(--muted)}
+.action-view:hover{color:var(--gold);border-color:var(--gold-border)}
+.action-disable{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.22);color:var(--warn)}
+.action-disable:hover{background:rgba(245,158,11,.18)}
+.action-enable{background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.22);color:var(--success)}
+.action-enable:hover{background:rgba(16,185,129,.18)}
+
+/* QUICK ACTIONS */
+.quick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.7rem}
+.quick-btn{background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:.9rem 1rem;display:flex;align-items:center;gap:.7rem;cursor:pointer;transition:.2s;font-size:.8rem;font-weight:600;text-align:left;color:var(--text)}
+.quick-btn:hover{background:var(--gold-light);border-color:var(--gold-border);color:var(--gold)}
+.quick-btn .qi{font-size:1.2rem;width:36px;height:36px;border-radius:9px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* KPI ROW */
+.kpi-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-bottom:1.25rem}
+.kpi-m{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:.9rem;text-align:center;box-shadow:var(--shadow)}
+.kpi-m .n{font-size:1.4rem;font-weight:900;color:var(--gold);line-height:1}
+.kpi-m .l{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:.25rem}
+
+/* ALERTS */
+.alert-list{display:flex;flex-direction:column;gap:.6rem}
+.alert-item{display:flex;align-items:center;gap:.75rem;padding:.75rem;background:var(--panel);border-radius:9px;border-left:3px solid var(--warn)}
+.alert-item.green{border-left-color:var(--success)}
+.alert-item.red{border-left-color:var(--error)}
+.alert-item .at{font-size:.78rem;font-weight:600;flex:1;color:var(--text)}
+.alert-item .at span{display:block;font-size:.7rem;color:var(--muted);margin-top:.1rem}
+
+/* MODULE */
+.module-page{display:none}.module-page.active{display:block}
+
+/* FORM */
+.admin-form .fg{margin-bottom:1rem}
+.admin-form label{display:block;font-size:.68rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.35rem}
+.admin-form input,.admin-form select,.admin-form textarea{width:100%;padding:.7rem .9rem;background:var(--panel);border:1px solid var(--border);border-radius:9px;color:var(--text);font:inherit;font-size:.85rem;outline:none;transition:border .2s}
+.admin-form input:focus,.admin-form select:focus,.admin-form textarea:focus{border-color:var(--gold)}
+.admin-form select option{background:var(--card)}
+.admin-form textarea{min-height:80px;resize:vertical}
+.admin-form .row2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.admin-form .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.75rem}
+.section-title{font-size:.7rem;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:.1em;border-bottom:1px solid var(--gold-border);padding-bottom:.5rem;margin-bottom:1rem;margin-top:1.5rem}
+.section-title:first-child{margin-top:0}
+
+/* UPLOAD ZONE */
+.upload-zone{border:2px dashed var(--border);border-radius:11px;padding:1.5rem;text-align:center;cursor:pointer;transition:.2s;background:var(--panel);position:relative}
+.upload-zone:hover{border-color:var(--gold-border);background:var(--gold-light)}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-zone .uz-ic{font-size:2rem;margin-bottom:.4rem}
+.upload-zone .uz-label{font-size:.82rem;font-weight:700;color:var(--text);margin-bottom:.2rem}
+.upload-zone .uz-sub{font-size:.7rem;color:var(--muted)}
+.img-preview{width:100%;max-height:160px;object-fit:cover;border-radius:9px;margin-top:.75rem;display:none;border:1px solid var(--border)}
+
+/* Flash */
+.flash{padding:.75rem 1rem;border-radius:9px;font-size:.82rem;margin-bottom:1.25rem;display:flex;align-items:center;gap:.5rem}
+.flash.success{background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);color:var(--success)}
+.flash.error{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2);color:var(--error)}
+
+/* TOGGLE SWITCH */
+.toggle-sw{position:relative;display:inline-block;width:36px;height:20px}
+.toggle-sw input{opacity:0;width:0;height:0}
+.toggle-sw .slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:rgba(248,113,113,.2);border:1px solid rgba(248,113,113,.3);border-radius:20px;transition:.3s}
+.toggle-sw .slider::before{content:'';position:absolute;height:14px;width:14px;left:2px;bottom:2px;background:#f87171;border-radius:50%;transition:.3s}
+.toggle-sw input:checked+.slider{background:rgba(16,185,129,.2);border-color:rgba(16,185,129,.3)}
+.toggle-sw input:checked+.slider::before{transform:translateX(16px);background:#10b981}
+
+@media(max-width:900px){.sidebar{display:none}.stat-row{grid-template-columns:1fr 1fr}.grid-2,.grid-3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-brand">
+    <div class="logo">Vanguard<em>GROUP</em></div>
+    <div class="role">Super Admin Panel</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-label">Main</div>
+    <a class="sb-link active" onclick="showModule('dashboard')"><span class="ic">▦</span> Overview</a>
+    <a class="sb-link" onclick="showModule('homepage')"><span class="ic">⊞</span> Homepage</a>
+
+    <div class="sb-label">Investors</div>
+    <a class="sb-link" onclick="showModule('users')"><span class="ic">♙</span> Users <span class="sb-badge green">48</span></a>
+    <a class="sb-link" onclick="showModule('kyc')"><span class="ic">✓</span> KYC Review <span class="sb-badge">7</span></a>
+
+    <div class="sb-label">Finance</div>
+    <a class="sb-link" onclick="showModule('deposits')"><span class="ic">↓</span> Deposits <span class="sb-badge">3</span></a>
+    <a class="sb-link" onclick="showModule('withdrawals')"><span class="ic">↑</span> Withdrawals <span class="sb-badge">5</span></a>
+
+    <div class="sb-label">Content</div>
+    <a class="sb-link" onclick="showModule('plans')"><span class="ic">◈</span> Plans</a>
+    <a class="sb-link" onclick="showModule('projects')"><span class="ic">▤</span> Projects</a>
+    <a class="sb-link" onclick="showModule('testimonials')"><span class="ic">★</span> Testimonials</a>
+    <a class="sb-link" onclick="showModule('faqs')"><span class="ic">?</span> FAQs</a>
+    <a class="sb-link" onclick="showModule('videos')"><span class="ic">▷</span> Videos</a>
+
+    <div class="sb-label">Support</div>
+    <a class="sb-link" onclick="showModule('tickets')"><span class="ic">✉</span> Tickets <span class="sb-badge">12</span></a>
+    <a class="sb-link" onclick="showModule('leads')"><span class="ic">⌁</span> Leads <span class="sb-badge green">9</span></a>
+    <a class="sb-link" onclick="showModule('settings')"><span class="ic">⚙</span> Settings</a>
+  </nav>
+  <div class="sb-footer">
+    <div class="sb-user">
+      <div class="sb-av">SA</div>
+      <div>
+        <div class="sb-name">Super Admin</div>
+        <div class="sb-email">admin@vanguardgroup.in</div>
+      </div>
+    </div>
+    <a href="preview-login.html" class="sb-logout">← Logout</a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <h1 id="pageTitle">Overview</h1>
+    <div class="topbar-right">
+      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Toggle theme">🌙</button>
+      <div class="icon-btn" title="Notifications">🔔</div>
+      <a href="preview-home.html" class="btn btn-outline" target="_blank">🌐 View Site</a>
+      <a href="preview-user-dashboard.html" class="btn btn-outline" target="_blank">👤 User View</a>
+      <button class="btn btn-gold" onclick="showModule('homepage')">✏ Edit Homepage</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ── DASHBOARD ── -->
+    <div id="mod-dashboard" class="module-page active">
+      <div class="stat-row">
+        <div class="stat-card gold-border">
+          <div class="label">Total AUM <span class="ico">💰</span></div>
+          <div class="value gold">₹84.2Cr</div>
+          <div class="change up">▲ +₹3.1Cr this month</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Active Investors <span class="ico">👥</span></div>
+          <div class="value">4,812</div>
+          <div class="change up">▲ +48 this month</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Pending Payouts <span class="ico">📤</span></div>
+          <div class="value" style="color:var(--warn)">₹12.4L</div>
+          <div class="change muted">Due 1st Dec</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">This Month Revenue <span class="ico">📈</span></div>
+          <div class="value green">₹9.8L</div>
+          <div class="change up">▲ +12% vs last month</div>
+        </div>
+      </div>
+
+      <div class="kpi-mini">
+        <div class="kpi-m"><div class="n">7</div><div class="l">KYC Pending</div></div>
+        <div class="kpi-m"><div class="n">3</div><div class="l">Deposits Pending</div></div>
+        <div class="kpi-m"><div class="n">5</div><div class="l">Withdrawals Pending</div></div>
+      </div>
+
+      <div class="grid-3">
+        <div class="panel">
+          <div class="panel-head"><h3>Recent Deposits</h3><span class="view-all" onclick="showModule('deposits')">View All →</span></div>
+          <table class="tbl">
+            <thead><tr><th>Investor</th><th>Amount</th><th>Method</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td><div class="user-cell"><div class="mini-av">R</div>Rahul D.</div></td><td>₹2,00,000</td><td>NEFT</td><td><span class="badge badge-warn">Pending</span></td><td><button class="action-btn action-approve">Approve</button></td></tr>
+              <tr><td><div class="user-cell"><div class="mini-av">S</div>Sunita K.</div></td><td>₹50,000</td><td>UPI</td><td><span class="badge badge-warn">Pending</span></td><td><button class="action-btn action-approve">Approve</button></td></tr>
+              <tr><td><div class="user-cell"><div class="mini-av">M</div>Manoj P.</div></td><td>₹5,00,000</td><td>NEFT</td><td><span class="badge badge-green">Approved</span></td><td><button class="action-btn action-view">View</button></td></tr>
+              <tr><td><div class="user-cell"><div class="mini-av">A</div>Anita S.</div></td><td>₹1,00,000</td><td>UPI</td><td><span class="badge badge-green">Approved</span></td><td><button class="action-btn action-view">View</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:1.25rem">
+          <div class="panel">
+            <div class="panel-head"><h3>Quick Actions</h3></div>
+            <div class="panel-body">
+              <div class="quick-grid">
+                <div class="quick-btn" onclick="showModule('kyc')"><div class="qi">✓</div> Review KYC (7)</div>
+                <div class="quick-btn" onclick="showModule('deposits')"><div class="qi">↓</div> Deposits (3)</div>
+                <div class="quick-btn" onclick="showModule('homepage')"><div class="qi">✏</div> Edit Homepage</div>
+                <div class="quick-btn" onclick="showModule('withdrawals')"><div class="qi">↑</div> Withdrawals (5)</div>
+                <div class="quick-btn" onclick="showModule('projects')"><div class="qi">▤</div> Add Project</div>
+                <div class="quick-btn" onclick="showModule('leads')"><div class="qi">⌁</div> New Leads (9)</div>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Alerts</h3></div>
+            <div class="panel-body">
+              <div class="alert-list">
+                <div class="alert-item"><div class="at">7 KYC submissions awaiting review<span>Investors cannot invest until approved</span></div></div>
+                <div class="alert-item red"><div class="at">5 withdrawals pending approval<span>Oldest: 2 days ago</span></div></div>
+                <div class="alert-item green"><div class="at">Monthly ROI payout due Dec 1<span>₹12.4L across 312 investments</span></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:1.25rem">
+        <div class="panel-head"><h3>Recent Registrations</h3><span class="view-all" onclick="showModule('users')">View All →</span></div>
+        <table class="tbl">
+          <thead><tr><th>Name</th><th>Mobile</th><th>City</th><th>KYC</th><th>Joined</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td><div class="user-cell"><div class="mini-av">V</div>Vikram Desai</div></td><td>98230 11111</td><td>Nagpur</td><td><span class="badge badge-warn">Pending</span></td><td>Today</td><td><span class="badge badge-green">Active</span></td><td><button class="action-btn action-view">View</button></td></tr>
+            <tr><td><div class="user-cell"><div class="mini-av">P</div>Pooja Nair</div></td><td>97654 22222</td><td>Pune</td><td><span class="badge badge-blue">Submitted</span></td><td>Yesterday</td><td><span class="badge badge-green">Active</span></td><td><button class="action-btn action-approve">Approve KYC</button></td></tr>
+            <tr><td><div class="user-cell"><div class="mini-av">S</div>Suresh Bhatt</div></td><td>90000 33333</td><td>Nagpur</td><td><span class="badge badge-green">Approved</span></td><td>2 days ago</td><td><span class="badge badge-green">Active</span></td><td><button class="action-btn action-view">View</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div><!-- /dashboard -->
+
+    <!-- ── HOMEPAGE EDITOR ── -->
+    <div id="mod-homepage" class="module-page">
+      <div class="flash success" id="hpFlash" style="display:none">✓ Homepage content saved. Changes are live immediately.</div>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><h3>Hero Section</h3></div>
+          <div class="panel-body admin-form">
+            <div class="section-title">Company Info</div>
+            <div class="fg"><label>Company Name</label><input type="text" value="Vanguard Group"></div>
+            <div class="row2">
+              <div class="fg"><label>Phone</label><input value="+91 98230 00000"></div>
+              <div class="fg"><label>WhatsApp</label><input value="919823000000"></div>
+            </div>
+            <div class="fg"><label>Email</label><input type="email" value="invest@vanguardgroup.in"></div>
+            <div class="fg"><label>Address</label><input value="Dharampeth, Nagpur 440010"></div>
+            <div class="section-title">Hero Text</div>
+            <div class="fg"><label>Hero Badge</label><input value="🏛 Nagpur's #1 Investment Platform · Est. 2019"></div>
+            <div class="fg"><label>Hero Title Line 1</label><input value="Your Money."></div>
+            <div class="fg"><label>Hero Title Line 2</label><input value="Real Projects."></div>
+            <div class="fg"><label>Hero Title Line 3 (Gold)</label><input value="Guaranteed Growth."></div>
+            <div class="fg"><label>Hero Subtitle</label><textarea>Vanguard Group pools retail investment into government-backed infrastructure &amp; real estate across India — starting with Nagpur. Earn up to 18% per annum, paid monthly, with zero hidden charges.</textarea></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:1rem">
+          <div class="panel">
+            <div class="panel-head"><h3>Key Stats (KPIs)</h3></div>
+            <div class="panel-body admin-form">
+              <div class="row2">
+                <div class="fg"><label>Active Investors</label><input value="4,800+"></div>
+                <div class="fg"><label>Assets Managed</label><input value="₹84Cr+"></div>
+                <div class="fg"><label>Max Annual Return</label><input value="18%"></div>
+                <div class="fg"><label>On-time Payouts</label><input value="99.8%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Investment Philosophy Message</h3></div>
+            <div class="panel-body admin-form">
+              <div class="fg"><label>Main Tagline</label><input value="Genuine Investment Takes Time."></div>
+              <div class="fg"><label>Body Text</label><textarea style="min-height:65px">Real wealth is built on patience, not promises. We invest in solid, government-approved assets that grow steadily — not overnight schemes that vanish.</textarea></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>City Growth Message</h3></div>
+            <div class="panel-body admin-form">
+              <div class="fg"><label>Main Tagline</label><input value="Your City Is Growing. Now It's Your Turn To Grow With It."></div>
+              <div class="fg"><label>Body Text</label><textarea style="min-height:65px">Nagpur is transforming into one of India's fastest-growing cities. MIHAN, Metro Phase 2, Samruddhi Corridor, Smart City Mission — ₹1 lakh crore+ in infrastructure is being invested right here.</textarea></div>
+            </div>
+          </div>
+          <button class="btn btn-gold" style="width:100%;padding:1rem;border:none;font-size:.9rem;cursor:pointer;border-radius:11px" onclick="document.getElementById('hpFlash').style.display='flex'">💾 Save All Homepage Changes</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── USERS ── -->
+    <div id="mod-users" class="module-page">
+      <div class="flash success" id="usersFlash" style="display:none">✓ User account status updated.</div>
+      <div class="panel">
+        <div class="panel-head">
+          <h3>All Investors (4,812)</h3>
+          <div style="display:flex;gap:.6rem">
+            <input type="text" placeholder="Search by name / mobile..." style="padding:.5rem .85rem;background:var(--panel);border:1px solid var(--border);border-radius:8px;color:var(--text);font:inherit;font-size:.8rem;outline:none;min-width:220px">
+            <button class="btn btn-gold" style="border:none;padding:.5rem 1rem;border-radius:7px;cursor:pointer;font-size:.75rem">+ Add User</button>
+          </div>
+        </div>
+        <table class="tbl">
+          <thead><tr><th>Name</th><th>Mobile</th><th>City</th><th>Total Invested</th><th>Referrals</th><th>KYC</th><th>Joined</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><div class="user-cell"><div class="mini-av">R</div><div><div style="font-weight:700">Rajesh Kulkarni</div><div style="font-size:.68rem;color:var(--muted)">rajesh@email.com</div></div></div></td>
+              <td>98230 00001</td><td>Nagpur</td><td>₹5,50,000</td><td>7</td>
+              <td><span class="badge badge-green">Approved</span></td><td>Sep 2024</td>
+              <td><span class="badge badge-green">Active</span></td>
+              <td style="white-space:nowrap">
+                <button class="action-btn action-view" style="margin-right:4px">Edit</button>
+                <label class="toggle-sw" title="Disable/Enable account"><input type="checkbox" checked onchange="toggleUser(this,'Rajesh Kulkarni')"><span class="slider"></span></label>
+              </td>
+            </tr>
+            <tr>
+              <td><div class="user-cell"><div class="mini-av">P</div><div><div style="font-weight:700">Dr. Priya Mahajan</div><div style="font-size:.68rem;color:var(--muted)">priya@email.com</div></div></div></td>
+              <td>97000 11111</td><td>Nagpur</td><td>₹15,00,000</td><td>12</td>
+              <td><span class="badge badge-green">Approved</span></td><td>Jun 2024</td>
+              <td><span class="badge badge-green">Active</span></td>
+              <td style="white-space:nowrap">
+                <button class="action-btn action-view" style="margin-right:4px">Edit</button>
+                <label class="toggle-sw" title="Disable/Enable account"><input type="checkbox" checked onchange="toggleUser(this,'Dr. Priya Mahajan')"><span class="slider"></span></label>
+              </td>
+            </tr>
+            <tr>
+              <td><div class="user-cell"><div class="mini-av">A</div><div><div style="font-weight:700">Amit Sharma</div><div style="font-size:.68rem;color:var(--muted)">amit@email.com</div></div></div></td>
+              <td>90000 22222</td><td>Pune</td><td>₹3,00,000</td><td>3</td>
+              <td><span class="badge badge-green">Approved</span></td><td>Aug 2024</td>
+              <td><span class="badge badge-warn">Disabled</span></td>
+              <td style="white-space:nowrap">
+                <button class="action-btn action-view" style="margin-right:4px">Edit</button>
+                <label class="toggle-sw" title="Disable/Enable account"><input type="checkbox" onchange="toggleUser(this,'Amit Sharma')"><span class="slider"></span></label>
+              </td>
+            </tr>
+            <tr>
+              <td><div class="user-cell"><div class="mini-av">V</div><div><div style="font-weight:700">Vikram Desai</div><div style="font-size:.68rem;color:var(--muted)">vikram@email.com</div></div></div></td>
+              <td>98230 11111</td><td>Nagpur</td><td>—</td><td>0</td>
+              <td><span class="badge badge-warn">Pending</span></td><td>Today</td>
+              <td><span class="badge badge-green">Active</span></td>
+              <td style="white-space:nowrap">
+                <button class="action-btn action-view" style="margin-right:4px">Edit</button>
+                <label class="toggle-sw" title="Disable/Enable account"><input type="checkbox" checked onchange="toggleUser(this,'Vikram Desai')"><span class="slider"></span></label>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="padding:.85rem 1.25rem;font-size:.72rem;color:var(--muted);border-top:1px solid var(--border)">Toggle switch = Enable/Disable user account instantly. Disabled users cannot login or invest.</div>
+      </div>
+    </div>
+
+    <!-- ── KYC ── -->
+    <div id="mod-kyc" class="module-page">
+      <div class="panel">
+        <div class="panel-head"><h3>KYC Submissions — Pending Review (7)</h3></div>
+        <table class="tbl">
+          <thead><tr><th>Investor</th><th>Mobile</th><th>Documents</th><th>Submitted</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td><div class="user-cell"><div class="mini-av">V</div>Vikram Desai</div></td><td>98230 11111</td><td>PAN ✓ · Aadhaar ✓</td><td>Today 9:14am</td><td><span class="badge badge-blue">Submitted</span></td><td><button class="action-btn action-approve">Approve</button> <button class="action-btn action-reject">Reject</button></td></tr>
+            <tr><td><div class="user-cell"><div class="mini-av">P</div>Pooja Nair</div></td><td>97654 22222</td><td>PAN ✓ · Aadhaar ✓</td><td>Yesterday</td><td><span class="badge badge-blue">Submitted</span></td><td><button class="action-btn action-approve">Approve</button> <button class="action-btn action-reject">Reject</button></td></tr>
+            <tr><td><div class="user-cell"><div class="mini-av">K</div>Kiran Rao</div></td><td>91234 55555</td><td>PAN ✓ · Aadhaar ✓</td><td>2 days ago</td><td><span class="badge badge-blue">Submitted</span></td><td><button class="action-btn action-approve">Approve</button> <button class="action-btn action-reject">Reject</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── PLANS ── -->
+    <div id="mod-plans" class="module-page">
+      <div class="flash success" id="planFlash" style="display:none">✓ Plan saved successfully.</div>
+      <div class="grid-2">
+        <!-- ADD / EDIT PLAN FORM -->
+        <div class="panel">
+          <div class="panel-head"><h3 id="planFormTitle">Add New Plan</h3></div>
+          <div class="panel-body admin-form">
+            <div class="section-title">Plan Details</div>
+            <div class="fg"><label>Plan Name *</label><input type="text" placeholder="e.g. Premium Plan 12M" id="planName"></div>
+            <div class="row3">
+              <div class="fg"><label>ROI % p.a. *</label><input type="number" placeholder="15" step="0.5" min="1" max="30"></div>
+              <div class="fg"><label>Min Amount (₹)</label><input type="number" placeholder="200000" step="1000"></div>
+              <div class="fg"><label>Duration (Months)</label><input type="number" placeholder="12" min="1"></div>
+            </div>
+            <div class="row2">
+              <div class="fg"><label>Payout Type</label>
+                <select><option>Monthly</option><option>Quarterly</option><option>At Maturity</option></select>
+              </div>
+              <div class="fg"><label>TDS % (deducted)</label><input type="number" value="10"></div>
+            </div>
+            <div class="fg"><label>Short Description</label><textarea placeholder="Who is this plan for? Key benefits." style="min-height:65px"></textarea></div>
+            <div class="fg"><label>Features (one per line)</label><textarea placeholder="Monthly ROI paid on 1st&#10;Dedicated relationship manager&#10;Priority withdrawal processing" style="min-height:85px"></textarea></div>
+
+            <div class="section-title">Plan Image / Banner</div>
+            <div class="upload-zone" id="planImgZone">
+              <input type="file" accept="image/jpeg,image/png,image/webp" onchange="previewImg(this,'planImgPreview','planImgZone')">
+              <div class="uz-ic">🖼</div>
+              <div class="uz-label">Click or drag an image here</div>
+              <div class="uz-sub">JPG / PNG / WebP · Max 5MB · Saved to uploads/plans/ on server</div>
+              <img id="planImgPreview" class="img-preview" alt="Preview">
+            </div>
+
+            <div class="section-title">Visibility</div>
+            <div style="display:flex;gap:1.5rem;flex-wrap:wrap">
+              <label style="display:flex;align-items:center;gap:.45rem;font-size:.82rem;color:var(--muted);cursor:pointer"><input type="checkbox" checked> Active (visible to investors)</label>
+              <label style="display:flex;align-items:center;gap:.45rem;font-size:.82rem;color:var(--muted);cursor:pointer"><input type="checkbox"> Featured (highlighted on homepage)</label>
+              <label style="display:flex;align-items:center;gap:.45rem;font-size:.82rem;color:var(--muted);cursor:pointer"><input type="checkbox"> Requires KYC</label>
+            </div>
+
+            <div style="display:flex;gap:.75rem;margin-top:1.25rem">
+              <button class="btn btn-gold" style="flex:1;padding:.85rem;border:none;border-radius:9px;font-size:.88rem;cursor:pointer" onclick="document.getElementById('planFlash').style.display='flex'">💾 Save Plan</button>
+              <button class="btn" style="padding:.85rem 1.2rem;border-radius:9px;cursor:pointer" onclick="resetPlanForm()">✕ Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PLANS LIST -->
+        <div class="panel">
+          <div class="panel-head"><h3>All Plans (5)</h3></div>
+          <table class="tbl">
+            <thead><tr><th>Plan</th><th>ROI</th><th>Min</th><th>Duration</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>Starter</strong><div style="font-size:.68rem;color:var(--muted)">From ₹5,000</div></td>
+                <td style="color:var(--gold)">10%</td><td>₹5,000</td><td>3M</td>
+                <td><span class="badge badge-green">Active</span></td>
+                <td><button class="action-btn action-view" onclick="editPlan('Starter')">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>Growth</strong><div style="font-size:.68rem;color:var(--muted)">Most Popular</div></td>
+                <td style="color:var(--gold)">12%</td><td>₹50,000</td><td>6M</td>
+                <td><span class="badge badge-green">Active</span></td>
+                <td><button class="action-btn action-view" onclick="editPlan('Growth')">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>Premium</strong><div style="font-size:.68rem;color:var(--muted)">High return</div></td>
+                <td style="color:var(--gold)">15%</td><td>₹2,00,000</td><td>12M</td>
+                <td><span class="badge badge-green">Active</span></td>
+                <td><button class="action-btn action-view" onclick="editPlan('Premium')">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>Elite 24M</strong><div style="font-size:.68rem;color:var(--muted)">Long-term</div></td>
+                <td style="color:var(--gold)">17%</td><td>₹5,00,000</td><td>24M</td>
+                <td><span class="badge badge-green">Active</span></td>
+                <td><button class="action-btn action-view" onclick="editPlan('Elite 24M')">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>Ultra 36M</strong><div style="font-size:.68rem;color:var(--muted)">Premium tier</div></td>
+                <td style="color:var(--gold)">18%</td><td>₹10,00,000</td><td>36M</td>
+                <td><span class="badge badge-green">Active</span></td>
+                <td><button class="action-btn action-view" onclick="editPlan('Ultra 36M')">Edit</button></td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="padding:.9rem 1.25rem;border-top:1px solid var(--border);font-size:.7rem;color:var(--muted)">
+            💡 Images are uploaded to <code style="background:var(--panel);padding:.1rem .4rem;border-radius:4px;font-size:.72rem">uploads/plans/</code> on the server. Only the file path is saved to database.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PROJECTS ── -->
+    <div id="mod-projects" class="module-page">
+      <div class="flash success" id="projFlash" style="display:none">✓ Project saved successfully.</div>
+      <div class="grid-2">
+        <!-- ADD / EDIT PROJECT FORM -->
+        <div class="panel">
+          <div class="panel-head"><h3 id="projFormTitle">Add New Project</h3></div>
+          <div class="panel-body admin-form">
+            <div class="section-title">Project Info</div>
+            <div class="fg"><label>Project Name *</label><input type="text" placeholder="e.g. MIHAN SEZ Phase 3 — Nagpur"></div>
+            <div class="row2">
+              <div class="fg"><label>City</label>
+                <select><option>Nagpur</option><option>Mumbai</option><option>Pune</option><option>Delhi</option><option>Other</option></select>
+              </div>
+              <div class="fg"><label>Project Type</label>
+                <select><option>SEZ</option><option>Metro</option><option>Expressway</option><option>Industrial MIDC</option><option>Smart City</option><option>Residential</option><option>Commercial</option><option>Other</option></select>
+              </div>
+            </div>
+            <div class="row2">
+              <div class="fg"><label>ROI Min % p.a.</label><input type="number" placeholder="12" step="0.5"></div>
+              <div class="fg"><label>ROI Max % p.a.</label><input type="number" placeholder="18" step="0.5"></div>
+            </div>
+            <div class="fg"><label>Project Status</label>
+              <select>
+                <option>Operational</option>
+                <option>Under Construction</option>
+                <option>Planning Phase</option>
+                <option>Completed</option>
+              </select>
+            </div>
+            <div class="fg"><label>Description / Summary</label><textarea placeholder="Brief overview of the project, its purpose, and why it makes a good investment..." style="min-height:90px"></textarea></div>
+            <div class="fg"><label>Government Backing / Authority</label><input placeholder="e.g. MIHAN India Ltd., Ministry of Commerce"></div>
+
+            <div class="section-title">Project Images</div>
+            <div class="fg">
+              <label>Banner / Cover Image *</label>
+              <div class="upload-zone" id="projBannerZone">
+                <input type="file" accept="image/jpeg,image/png,image/webp" onchange="previewImg(this,'projBannerPreview','projBannerZone')">
+                <div class="uz-ic">🏗</div>
+                <div class="uz-label">Upload Banner Image</div>
+                <div class="uz-sub">JPG / PNG / WebP · Max 5MB · 1200×600px recommended</div>
+                <img id="projBannerPreview" class="img-preview" alt="Banner Preview">
+              </div>
+            </div>
+            <div class="fg">
+              <label>Gallery Photos (up to 5)</label>
+              <div class="upload-zone">
+                <input type="file" accept="image/jpeg,image/png,image/webp" multiple>
+                <div class="uz-ic">📷</div>
+                <div class="uz-label">Upload Gallery Photos</div>
+                <div class="uz-sub">Select multiple photos · Saved to uploads/projects/ on server</div>
+              </div>
+            </div>
+
+            <div class="section-title">Visibility &amp; Ordering</div>
+            <div class="row2">
+              <div class="fg"><label>Sort Order</label><input type="number" value="0" min="0"></div>
+              <div style="display:flex;flex-direction:column;gap:.5rem;padding-top:.8rem">
+                <label style="display:flex;align-items:center;gap:.45rem;font-size:.82rem;color:var(--muted);cursor:pointer"><input type="checkbox" checked> Active</label>
+                <label style="display:flex;align-items:center;gap:.45rem;font-size:.82rem;color:var(--muted);cursor:pointer"><input type="checkbox"> Featured on Homepage</label>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:.75rem;margin-top:1.25rem">
+              <button class="btn btn-gold" style="flex:1;padding:.85rem;border:none;border-radius:9px;font-size:.88rem;cursor:pointer" onclick="document.getElementById('projFlash').style.display='flex'">💾 Save Project</button>
+              <button class="btn" style="padding:.85rem 1.2rem;border-radius:9px;cursor:pointer">✕ Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROJECTS LIST -->
+        <div class="panel">
+          <div class="panel-head"><h3>All Projects (6)</h3></div>
+          <table class="tbl">
+            <thead><tr><th>Project</th><th>City</th><th>ROI</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>MIHAN SEZ</strong><div style="font-size:.68rem;color:var(--muted)">Multi-modal Hub · Featured</div></td>
+                <td>Nagpur</td><td style="color:var(--gold)">14–22%</td>
+                <td><span class="badge badge-green">Operational</span></td>
+                <td><button class="action-btn action-view" onclick="editProject('MIHAN SEZ')">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>Samruddhi Corridor</strong><div style="font-size:.68rem;color:var(--muted)">Expressway · Featured</div></td>
+                <td>Nagpur</td><td style="color:var(--gold)">12–18%</td>
+                <td><span class="badge badge-green">Operational</span></td>
+                <td><button class="action-btn action-view" onclick="editProject('Samruddhi Corridor')">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>Nagpur Metro Ph.2</strong><div style="font-size:.68rem;color:var(--muted)">Metro</div></td>
+                <td>Nagpur</td><td style="color:var(--gold)">15–20%</td>
+                <td><span class="badge badge-warn">Under Construction</span></td>
+                <td><button class="action-btn action-view" onclick="editProject('Nagpur Metro Ph.2')">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>Butibori MIDC</strong><div style="font-size:.68rem;color:var(--muted)">Industrial</div></td>
+                <td>Nagpur</td><td style="color:var(--gold)">13–17%</td>
+                <td><span class="badge badge-green">Operational</span></td>
+                <td><button class="action-btn action-view">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>Wardha Road Corridor</strong><div style="font-size:.68rem;color:var(--muted)">Commercial</div></td>
+                <td>Nagpur</td><td style="color:var(--gold)">12–16%</td>
+                <td><span class="badge badge-green">Operational</span></td>
+                <td><button class="action-btn action-view">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>Hingna Smart City</strong><div style="font-size:.68rem;color:var(--muted)">Smart City</div></td>
+                <td>Nagpur</td><td style="color:var(--gold)">14–19%</td>
+                <td><span class="badge badge-warn">Planning</span></td>
+                <td><button class="action-btn action-view">Edit</button></td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="padding:.9rem 1.25rem;border-top:1px solid var(--border);font-size:.7rem;color:var(--muted)">
+            💡 Project images saved to <code style="background:var(--panel);padding:.1rem .4rem;border-radius:4px;font-size:.72rem">uploads/projects/</code>. Only file path stored in DB.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── VIDEOS ── -->
+    <div id="mod-videos" class="module-page">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><h3>Add Video</h3></div>
+          <div class="panel-body admin-form">
+            <div class="fg"><label>Title</label><input type="text" placeholder="e.g. MIHAN Project Update — Dec 2025"></div>
+            <div class="fg"><label>Video Type</label>
+              <select id="vtype" onchange="toggleVType()">
+                <option value="youtube">YouTube URL</option>
+                <option value="vimeo">Vimeo URL</option>
+                <option value="upload">Upload from Device Gallery</option>
+              </select>
+            </div>
+            <div class="fg" id="urlField"><label>Video URL</label><input type="url" placeholder="https://youtube.com/watch?v=..."></div>
+            <div class="fg" id="uploadField" style="display:none">
+              <label>Upload Video File (MP4 / WebM, max 200MB)</label>
+              <div class="upload-zone" style="padding:1.2rem">
+                <input type="file" accept="video/mp4,video/webm">
+                <div class="uz-ic">📹</div>
+                <div class="uz-label">Select video from gallery</div>
+                <div class="uz-sub">📱 On mobile: picks from camera roll or gallery<br>Saved to uploads/videos/ on server</div>
+              </div>
+            </div>
+            <div class="fg"><label>Description</label><textarea placeholder="Brief description..."></textarea></div>
+            <div class="row2">
+              <div class="fg"><label>Category</label>
+                <select><option>Investment Education</option><option>Project Updates</option><option>Investor Testimonials</option><option>KYC & Onboarding</option></select>
+              </div>
+              <div class="fg"><label>Sort Order</label><input type="number" value="0"></div>
+            </div>
+            <div style="display:flex;gap:1rem">
+              <label style="display:flex;align-items:center;gap:.4rem;font-size:.8rem;color:var(--muted);cursor:pointer"><input type="checkbox" checked> Active</label>
+              <label style="display:flex;align-items:center;gap:.4rem;font-size:.8rem;color:var(--muted);cursor:pointer"><input type="checkbox"> Featured</label>
+            </div>
+            <button class="btn btn-gold" style="width:100%;padding:.9rem;border:none;border-radius:9px;font-size:.88rem;margin-top:1rem;cursor:pointer">💾 Save Video</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Video Library (4)</h3></div>
+          <table class="tbl">
+            <thead><tr><th>Title</th><th>Type</th><th>Category</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td>MIHAN Project Overview</td><td>YouTube</td><td>Project Updates</td><td><span class="badge badge-green">Active</span></td><td><button class="action-btn action-view">Edit</button></td></tr>
+              <tr><td>How to Invest — Guide</td><td>Upload</td><td>Education</td><td><span class="badge badge-green">Active</span></td><td><button class="action-btn action-view">Edit</button></td></tr>
+              <tr><td>Investor Testimonial — Raj</td><td>Upload</td><td>Testimonials</td><td><span class="badge badge-green">Active</span></td><td><button class="action-btn action-view">Edit</button></td></tr>
+              <tr><td>KYC Tutorial</td><td>YouTube</td><td>KYC</td><td><span class="badge badge-muted">Inactive</span></td><td><button class="action-btn action-view">Edit</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── DEPOSITS ── -->
+    <div id="mod-deposits" class="module-page">
+      <div class="panel">
+        <div class="panel-head"><h3>Deposits — Pending (3)</h3></div>
+        <table class="tbl">
+          <thead><tr><th>Investor</th><th>Amount</th><th>Method</th><th>UTR/Reference</th><th>Proof</th><th>Submitted</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td><div class="user-cell"><div class="mini-av">R</div>Rahul D.</div></td><td>₹2,00,000</td><td>NEFT</td><td>UTR123456789</td><td><button class="action-btn action-view">View</button></td><td>Today</td><td><button class="action-btn action-approve">Approve</button> <button class="action-btn action-reject">Reject</button></td></tr>
+            <tr><td><div class="user-cell"><div class="mini-av">S</div>Sunita K.</div></td><td>₹50,000</td><td>UPI</td><td>UPI987654321</td><td><button class="action-btn action-view">View</button></td><td>Today</td><td><button class="action-btn action-approve">Approve</button> <button class="action-btn action-reject">Reject</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── WITHDRAWALS ── -->
+    <div id="mod-withdrawals" class="module-page">
+      <div class="panel">
+        <div class="panel-head"><h3>Withdrawals — Pending (5)</h3></div>
+        <table class="tbl">
+          <thead><tr><th>Investor</th><th>Amount</th><th>Net (after TDS)</th><th>Bank</th><th>Requested</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td><div class="user-cell"><div class="mini-av">R</div>Rajesh Kulkarni</div></td><td>₹10,000</td><td>₹9,000</td><td>SBI ****1234</td><td>Yesterday</td><td><button class="action-btn action-approve">Approve</button> <button class="action-btn action-reject">Reject</button></td></tr>
+            <tr><td><div class="user-cell"><div class="mini-av">P</div>Dr. Priya Mahajan</div></td><td>₹18,000</td><td>₹16,200</td><td>HDFC ****5678</td><td>2 days ago</td><td><button class="action-btn action-approve">Approve</button> <button class="action-btn action-reject">Reject</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── TESTIMONIALS ── -->
+    <div id="mod-testimonials" class="module-page">
+      <div class="panel">
+        <div class="panel-head"><h3>Testimonials</h3><button class="btn btn-gold" style="border:none;padding:.5rem 1rem;border-radius:7px;cursor:pointer;font-size:.75rem">+ Add Testimonial</button></div>
+        <table class="tbl">
+          <thead><tr><th>Name</th><th>City</th><th>Rating</th><th>Review</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td>Rajesh Kulkarni</td><td>Nagpur</td><td>★★★★★</td><td>I invested ₹5 Lakh...</td><td><span class="badge badge-green">Approved</span></td><td><button class="action-btn action-view">Edit</button></td></tr>
+            <tr><td>Dr. Priya Mahajan</td><td>Nagpur</td><td>★★★★★</td><td>As a doctor I wanted...</td><td><span class="badge badge-green">Approved</span></td><td><button class="action-btn action-view">Edit</button></td></tr>
+            <tr><td>Amit Sharma</td><td>Pune</td><td>★★★★★</td><td>I referred 12 friends...</td><td><span class="badge badge-green">Approved</span></td><td><button class="action-btn action-view">Edit</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── FAQs ── -->
+    <div id="mod-faqs" class="module-page">
+      <div class="panel">
+        <div class="panel-head"><h3>FAQs</h3><button class="btn btn-gold" style="border:none;padding:.5rem 1rem;border-radius:7px;cursor:pointer;font-size:.75rem">+ Add FAQ</button></div>
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Category</th><th>Order</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td>Is my money safe with Vanguard Group?</td><td>General</td><td>1</td><td><span class="badge badge-green">Active</span></td><td><button class="action-btn action-view">Edit</button></td></tr>
+            <tr><td>What is the minimum investment amount?</td><td>Investment</td><td>2</td><td><span class="badge badge-green">Active</span></td><td><button class="action-btn action-view">Edit</button></td></tr>
+            <tr><td>How is my monthly ROI paid?</td><td>Returns</td><td>3</td><td><span class="badge badge-green">Active</span></td><td><button class="action-btn action-view">Edit</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── TICKETS ── -->
+    <div id="mod-tickets" class="module-page">
+      <div class="panel">
+        <div class="panel-head"><h3>Support Tickets (12 open)</h3></div>
+        <table class="tbl">
+          <thead><tr><th>Ticket #</th><th>Investor</th><th>Subject</th><th>Priority</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td>#TKT-0012</td><td>Rohit V.</td><td>Withdrawal not received</td><td><span class="badge badge-red">High</span></td><td><span class="badge badge-warn">Open</span></td><td><button class="action-btn action-view">Reply</button></td></tr>
+            <tr><td>#TKT-0011</td><td>Seema D.</td><td>KYC document rejected</td><td><span class="badge badge-warn">Medium</span></td><td><span class="badge badge-warn">Open</span></td><td><button class="action-btn action-view">Reply</button></td></tr>
+            <tr><td>#TKT-0010</td><td>Anil R.</td><td>ROI calculation query</td><td><span class="badge badge-muted">Low</span></td><td><span class="badge badge-blue">In Progress</span></td><td><button class="action-btn action-view">Reply</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── LEADS ── -->
+    <div id="mod-leads" class="module-page">
+      <div class="panel">
+        <div class="panel-head"><h3>Contact Form Leads (9 New)</h3></div>
+        <table class="tbl">
+          <thead><tr><th>Name</th><th>Mobile</th><th>Message</th><th>Received</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td>Rohit Verma</td><td>98230 77777</td><td>Interested in Elite Plan</td><td>1h ago</td><td><span class="badge badge-warn">New</span></td><td><button class="action-btn action-approve">Mark Contacted</button></td></tr>
+            <tr><td>Meena Kulkarni</td><td>97765 88888</td><td>Minimum investment amount?</td><td>3h ago</td><td><span class="badge badge-warn">New</span></td><td><button class="action-btn action-approve">Mark Contacted</button></td></tr>
+            <tr><td>Anil Thakur</td><td>90001 99999</td><td>Looking for safe investment options</td><td>Yesterday</td><td><span class="badge badge-blue">Contacted</span></td><td><button class="action-btn action-view">View</button></td></tr>
+            <tr><td>Preethi Reddy</td><td>88765 11111</td><td>ROI query for 5 lakh investment</td><td>2 days ago</td><td><span class="badge badge-green">Converted</span></td><td><button class="action-btn action-view">View</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── SETTINGS ── -->
+    <div id="mod-settings" class="module-page">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><h3>Payment Settings</h3></div>
+          <div class="panel-body admin-form">
+            <div class="section-title">Razorpay</div>
+            <div class="fg"><label>Key ID</label><input type="text" placeholder="rzp_live_xxxxxxxxxxxx"></div>
+            <div class="fg"><label>Key Secret</label><input type="password" placeholder="Enter secret key"></div>
+            <div class="section-title">Withdrawal Rules</div>
+            <div class="row2">
+              <div class="fg"><label>Min Withdrawal (₹)</label><input type="number" value="500"></div>
+              <div class="fg"><label>TDS %</label><input type="number" value="10"></div>
+            </div>
+            <div class="fg"><label>Withdrawal Processing Days</label><input type="number" value="2" min="1"></div>
+            <button class="btn btn-gold" style="border:none;padding:.8rem 1.5rem;border-radius:8px;cursor:pointer">Save Payment Settings</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>SMS / Email Settings</h3></div>
+          <div class="panel-body admin-form">
+            <div class="section-title">SMS (DV Hosting)</div>
+            <div class="fg"><label>Username</label><input type="text" placeholder="dvhosting username"></div>
+            <div class="fg"><label>Password</label><input type="password" placeholder="SMS API password"></div>
+            <div class="fg"><label>Sender ID</label><input value="VNGRDG"></div>
+            <div class="section-title">SMTP Email</div>
+            <div class="row2">
+              <div class="fg"><label>SMTP Host</label><input placeholder="mail.yourdomain.com"></div>
+              <div class="fg"><label>Port</label><input value="587"></div>
+            </div>
+            <div class="fg"><label>Username</label><input type="email" placeholder="no-reply@vanguardgroup.in"></div>
+            <div class="fg"><label>Password</label><input type="password" placeholder="SMTP password"></div>
+            <button class="btn btn-gold" style="border:none;padding:.8rem 1.5rem;border-radius:8px;cursor:pointer">Save SMTP Settings</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+// Theme
+const root=document.documentElement;
+function toggleTheme(){
+  const isDark=root.getAttribute('data-theme')==='dark';
+  root.setAttribute('data-theme',isDark?'light':'dark');
+  document.getElementById('themeBtn').textContent=isDark?'🌙':'☀️';
+  localStorage.setItem('vg-admin-theme',isDark?'light':'dark');
+}
+const savedTheme=localStorage.getItem('vg-admin-theme')||'dark';
+root.setAttribute('data-theme',savedTheme);
+document.getElementById('themeBtn').textContent=savedTheme==='dark'?'🌙':'☀️';
+
+// Module nav
+const modules=['dashboard','homepage','kyc','videos','leads','settings','users','deposits','withdrawals','plans','projects','testimonials','faqs','tickets'];
+const titles={dashboard:'Overview',homepage:'Homepage Editor',kyc:'KYC Review',videos:'Video Management',leads:'Contact Leads',settings:'Site Settings',users:'All Investors',deposits:'Deposits',withdrawals:'Withdrawals',plans:'Investment Plans',projects:'Featured Projects',testimonials:'Testimonials',faqs:'FAQs',tickets:'Support Tickets'};
+function showModule(name){
+  modules.forEach(m=>{
+    const el=document.getElementById('mod-'+m);
+    if(el)el.classList.toggle('active',m===name);
+  });
+  document.querySelectorAll('.sb-link').forEach(a=>{
+    a.classList.toggle('active',a.getAttribute('onclick')&&a.getAttribute('onclick').includes("'"+name+"'"));
+  });
+  document.getElementById('pageTitle').textContent=titles[name]||name;
+}
+
+// Video type toggle
+function toggleVType(){
+  const v=document.getElementById('vtype').value;
+  document.getElementById('urlField').style.display=v==='upload'?'none':'block';
+  document.getElementById('uploadField').style.display=v==='upload'?'block':'none';
+}
+
+// Image preview
+function previewImg(input,previewId,zoneId){
+  const file=input.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const img=document.getElementById(previewId);
+    if(img){img.src=e.target.result;img.style.display='block';}
+    const zone=document.getElementById(zoneId);
+    if(zone){
+      zone.querySelector('.uz-ic').textContent='✓';
+      zone.querySelector('.uz-label').textContent=file.name;
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+// User account toggle
+function toggleUser(checkbox,name){
+  const enabled=checkbox.checked;
+  const statusCell=checkbox.closest('tr').querySelector('.badge');
+  if(statusCell){
+    statusCell.textContent=enabled?'Active':'Disabled';
+    statusCell.className='badge '+(enabled?'badge-green':'badge-warn');
+  }
+  const flash=document.getElementById('usersFlash');
+  flash.style.display='flex';
+  flash.textContent='✓ '+name+' account '+(enabled?'enabled':'disabled')+' successfully.';
+  setTimeout(()=>flash.style.display='none',3000);
+}
+
+// Plan/Project "edit" demo
+function editPlan(name){
+  document.getElementById('planFormTitle').textContent='Edit Plan: '+name;
+  document.getElementById('planName').value=name;
+  document.getElementById('planName').focus();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function editProject(name){
+  document.getElementById('projFormTitle').textContent='Edit Project: '+name;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function resetPlanForm(){
+  document.getElementById('planFormTitle').textContent='Add New Plan';
+  document.getElementById('planName').value='';
+}
+
+// Action button demo feedback
+document.querySelectorAll('.action-btn').forEach(btn=>{
+  btn.addEventListener('click',function(){
+    if(this.classList.contains('action-approve')){this.textContent='✓ Done';this.style.background='rgba(16,185,129,.2)';this.style.color='#10b981';}
+    else if(this.classList.contains('action-reject')){this.textContent='✗ Rejected';this.style.background='rgba(248,113,113,.2)';}
+  });
+});
+</script>
+</body>
+</html>

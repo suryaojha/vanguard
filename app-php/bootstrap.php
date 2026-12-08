@@ -35,7 +35,7 @@ function is_admin(array $u):bool { $q=db()->prepare("SELECT 1 FROM user_roles ur
 function page_start(string $title):void {
     $f=take_flash();$u=current_user();$css=APP_ROOT.'/app-php/ui.css';$adminArea=str_starts_with(trim(app_request_path(),'/'),'admin');
     if($adminArea && $u && is_admin($u)){
-      $items=[['dashboard','Overview','▦'],['users','Users','♙'],['kyc','KYC review','✓'],['deposits','Deposits','↓'],['withdrawals','Withdrawals','↑'],['plans','Investment plans','◈'],['tickets','Support tickets','✉'],['leads','Leads','⌁'],['projects','Projects','▤'],['videos','Videos','▷'],['settings','Settings','⚙']];
+      $items=[['dashboard','Overview','▦'],['homepage','Homepage','⊞'],['users','Users','♙'],['kyc','KYC review','✓'],['deposits','Deposits','↓'],['withdrawals','Withdrawals','↑'],['plans','Plans','◈'],['projects','Projects','▤'],['testimonials','Testimonials','★'],['faqs','FAQs','?'],['videos','Videos','▷'],['tickets','Support','✉'],['leads','Leads','⌁'],['settings','Settings','⚙']];
       $active=basename(trim(app_request_path(),'/'));if($active==='admin'||$active==='')$active='dashboard';
       $nav='<aside class="admin-sidebar"><a class="admin-brand" href="/admin"><span>V</span><b>Vanguard<small>ADMIN CONSOLE</small></b></a><div class="admin-side-label">WORKSPACE</div>';
       foreach($items as $it){$nav.='<a class="admin-side-link'.($active===$it[0]?' active':'').'" href="/admin/'.$it[0].'"><i>'.$it[2].'</i><span>'.e($it[1]).'</span></a>';}

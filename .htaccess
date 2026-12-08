@@ -1,15 +1,44 @@
 Options -Indexes
-DirectoryIndex index.php index.html
-<IfModule mod_authz_core.c>
-  <FilesMatch "^(config\.php|\.env.*|.*\.(?:sql|md|log|bak|zip))$">
-    Require all denied
-  </FilesMatch>
-</IfModule>
-<IfModule mod_rewrite.c>
+Options -MultiViews
+
+# Security headers
+Header always set X-Frame-Options "SAMEORIGIN"
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-XSS-Protection "1; mode=block"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+# PHP settings for cPanel
+php_value upload_max_filesize 64M
+php_value post_max_size 64M
+php_value memory_limit 256M
+php_value max_execution_time 120
+
+# Block access to sensitive directories
+RewriteRule ^app-php/ - [F,L]
+RewriteRule ^database/ - [F,L]
+RewriteRule ^\.env - [F,L]
+RewriteRule ^composer\.(json|lock) - [F,L]
+RewriteRule ^package\.json - [F,L]
+
+# Block direct PHP execution in uploads
+RewriteRule ^uploads/.*\.(php|php3|php4|php5|phtml|pl|py|cgi)$ - [F,L]
+
 RewriteEngine On
-RewriteRule ^(?:\.git(?:/|$)|app-php/|app/|bootstrap/|config/|database/|docs/|resources/|routes/|storage/|vendor/|.*\.(?:sql|md|log|bak|zip))$ - [F,L,NC]
+
+# Serve existing files and directories directly (CSS, JS, images, etc.)
 RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^ - [L]
-RewriteRule ^ index.php [QSA,L]
+
+# Route everything else through index.php (front controller)
+RewriteRule ^ index.php [L]
+
+# Cache static assets
+<FilesMatch "\.(jpg|jpeg|png|gif|webp|ico|css|js|woff|woff2|ttf|svg)$">
+    Header set Cache-Control "public, max-age=86400"
+</FilesMatch>
+
+# Compress responses
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json
 </IfModule>
