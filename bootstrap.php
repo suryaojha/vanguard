@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-define('APP_ROOT', dirname(__DIR__));
+define('APP_ROOT', __DIR__);
 $configFile = APP_ROOT . '/config.php';
 if (!is_file($configFile)) { http_response_code(500); exit('Application setup incomplete: create config.php from the provided template and enter database details.'); }
 $config = require $configFile;
@@ -47,7 +47,7 @@ function current_user():?array { if(empty($_SESSION['user_id']))return null;$q=d
 function require_login():array { $u=current_user();if(!$u){flash('Please sign in to continue.','warning');redirect('/login');}return $u; }
 function is_admin(array $u):bool { $q=db()->prepare("SELECT 1 FROM user_roles ur JOIN roles r ON r.id=ur.role_id WHERE ur.user_id=? AND (r.name IN ('super-admin','admin') OR r.slug IN ('super-admin','admin')) LIMIT 1");$q->execute([$u['id']]);return(bool)$q->fetchColumn(); }
 function page_start(string $title):void {
-    $f=take_flash();$u=current_user();$css=APP_ROOT.'/app-php/ui.css';$adminArea=str_starts_with(trim(app_request_path(),'/'),'admin');
+    $f=take_flash();$u=current_user();$css=APP_ROOT.'/ui.css';$adminArea=str_starts_with(trim(app_request_path(),'/'),'admin');
     if($adminArea && $u && is_admin($u)){
       $items=[['dashboard','Overview','#'],['homepage','Homepage','H'],['users','Users','U'],['kyc','KYC','K'],['deposits','Deposits','D'],['withdrawals','Withdrawals','W'],['payouts','ROI Payouts','P'],['plans','Plans','PL'],['projects','Projects','PR'],['testimonials','Reviews','T'],['faqs','FAQs','F'],['videos','Videos','V'],['tickets','Support','S'],['leads','Leads','L'],['settings','Settings','G']];
       $active=basename(trim(app_request_path(),'/'));if($active==='admin'||$active==='')$active='dashboard';

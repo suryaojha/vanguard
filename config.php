@@ -16,16 +16,16 @@ declare(strict_types=1);
  */
 return [
     'app' => [
-        'debug'    => true,          // ← set false on production
-        'base_url' => 'http://localhost/vanguard',  // ← set your domain on production
+        'debug'    => false,          // ← set false on production
+        'base_url' => 'https://vanguardgroup.site/',  // ← set your domain on production
         'timezone' => 'Asia/Kolkata',
     ],
     'database' => [
         'host'     => 'localhost',
         'port'     => 3306,
-        'name'     => 'vanguard',    // ← cPanel: CPANELUSER_vanguard
-        'username' => 'root',        // ← cPanel: CPANELUSER_vanguard
-        'password' => '',            // ← cPanel: your DB password
+        'name'     => 'vang228684_vanguard_db',    // ← cPanel: CPANELUSER_vanguard
+        'username' => 'vang228684_vanguard_db',        // ← cPanel: CPANELUSER_vanguard
+        'password' => 'vang228684_vanguard_db',            // ← cPanel: your DB password
         'charset'  => 'utf8mb4',
     ],
 ];

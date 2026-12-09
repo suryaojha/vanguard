@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-if (!function_exists('db')) { require dirname(__DIR__, 2) . '/app-php/bootstrap.php'; }
+if (!function_exists('db')) { require __DIR__ . '/bootstrap.php'; }
 
 /* ── Settings loader ───────────────────────────────────────── */
 function hs(string $key, string $default = ''): string {
