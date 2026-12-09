@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
-$path=trim(parse_url($_SERVER['REQUEST_URI']??'/',PHP_URL_PATH)??'','/');
-$slug=$path===''?'home':$path;
+$slug=ltrim(app_request_path(),'/');
+if($slug===''||$slug==='home')$slug='home';
 $titleMap=['about'=>'About Vanguard','nagpur'=>'Nagpur growth','featured-projects'=>'Featured projects','blog'=>'News and articles','contact'=>'Contact Vanguard','faq'=>'Frequently asked questions'];
 $title=$titleMap[$slug]??'Vanguard';
-$pdo=db();
+try{$pdo=db();}catch(Throwable){page_start($title);echo '<div class="card"><p>Service temporarily unavailable. Please try again shortly.</p><p><a href="/">Go home</a></p></div>';page_end();exit;}
 if($slug==='contact' && $_SERVER['REQUEST_METHOD']==='POST'){
  verify_csrf();$name=trim((string)($_POST['name']??''));$mobile=preg_replace('/\\D+/','',(string)($_POST['mobile']??''));$email=trim((string)($_POST['email']??''));$message=trim((string)($_POST['message']??''));
  if($name===''||!preg_match('/^[0-9]{10,15}$/',$mobile)||strlen($message)<5){flash('Enter your name, valid mobile and message.','error');redirect('/contact');}

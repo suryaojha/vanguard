@@ -81,6 +81,7 @@ if (!$testimonials) $testimonials = [
 ];
 
 $faqs = dbRows("SELECT question,answer FROM faqs WHERE is_active=1 ORDER BY sort_order,id LIMIT 8");
+$homeVideos = dbRows("SELECT title,description,video_type,video_id,thumbnail_url FROM videos WHERE is_active=1 AND deleted_at IS NULL AND requires_kyc=0 ORDER BY is_featured DESC,sort_order,id LIMIT 6");
 /* ── Contact-form lead capture ── */
 if($_SERVER['REQUEST_METHOD']==='POST'&&!empty($_POST['lead_name'])){
  verify_csrf();
@@ -309,6 +310,24 @@ button{font-family:inherit;cursor:pointer}
 .footer-links{display:flex;flex-direction:column;gap:.5rem}
 .footer-links a{font-size:.82rem;color:var(--muted);transition:color .2s}
 .footer-links a:hover{color:var(--gold)}
+/* ── VIDEO GRID ── */
+.vid-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem}
+.vid-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.vid-card:hover{transform:translateY(-3px);box-shadow:0 8px 28px rgba(0,0,0,.3)}
+.vid-thumb{position:relative;aspect-ratio:16/9;overflow:hidden;background:#0a1020}
+.vid-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.vid-ph{display:flex;align-items:center;justify-content:center;height:100%;font-size:2rem;color:var(--muted)}
+.vid-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.4rem;color:#fff;background:rgba(0,0,0,.35);transition:background .2s;pointer-events:none}
+.vid-card:hover .vid-play{background:rgba(240,198,107,.4)}
+.vid-info{padding:1rem}
+.vid-title{font-weight:700;font-size:.88rem;margin-bottom:.35rem;line-height:1.4;color:var(--text)}
+.vid-desc{font-size:.78rem;color:var(--muted);line-height:1.5}
+.vid-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9100;align-items:center;justify-content:center;padding:1rem}
+.vid-modal.open{display:flex}
+.vid-modal-inner{position:relative;width:100%;max-width:900px;background:#000;border-radius:14px;overflow:hidden}
+.vid-close{position:absolute;top:.5rem;right:.5rem;z-index:10;background:rgba(0,0,0,.7);color:#fff;border:none;border-radius:50%;width:36px;height:36px;font-size:1.1rem;cursor:pointer;line-height:1}
+.vid-frame{aspect-ratio:16/9}
+.vid-frame iframe{width:100%;height:100%;border:0}
 .footer-contact{display:flex;flex-direction:column;gap:.6rem}
 .footer-contact a{font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:.5rem;transition:color .2s}
 .footer-contact a:hover{color:var(--gold)}
@@ -353,6 +372,7 @@ button{font-family:inherit;cursor:pointer}
   .testi-grid{grid-template-columns:repeat(2,1fr)}
   .msg-city-grid{grid-template-columns:1fr;gap:2rem}
   .plans-grid{grid-template-columns:repeat(2,1fr)}
+  .vid-grid{grid-template-columns:repeat(2,1fr)}
   .footer-grid{grid-template-columns:1fr 1fr;gap:2rem}
   .calc-grid{grid-template-columns:1fr}
 }
@@ -361,6 +381,7 @@ button{font-family:inherit;cursor:pointer}
   .mob-toggle{display:flex}
   .mob-menu{display:none;flex-direction:column;padding:1rem 0;border-top:1px solid var(--border)}
   .mob-menu.open{display:flex}
+  .nav-ctas .btn{display:none!important}
   .mob-menu a{padding:12px 20px;color:var(--muted);font-size:14px;font-weight:600;border-bottom:1px solid var(--border)}
   .mob-menu a:hover{color:var(--gold)}
   .mob-menu .btn{margin:12px 20px;text-align:center}
@@ -370,7 +391,7 @@ button{font-family:inherit;cursor:pointer}
   .kpi-cell:nth-child(4){border-top:1px solid var(--border);border-right:none}
   .kpi-cell:nth-child(5){border-top:1px solid var(--border);grid-column:span 2}
   .steps-row{grid-template-columns:repeat(2,1fr)}
-  .projects-grid,.trust-grid,.testi-grid,.plans-grid{grid-template-columns:1fr}
+  .projects-grid,.trust-grid,.testi-grid,.plans-grid,.vid-grid{grid-template-columns:1fr}
   .hero{padding:60px 0 50px}
   .section{padding:3.5rem 0}
   .section-sm{padding:2.5rem 0}
@@ -424,9 +445,53 @@ html.light .calc-grid input,html.light .calc-grid select{background:rgba(0,0,0,.
 html.light .calc-result{background:rgba(0,0,0,.02);border-color:rgba(0,0,0,.09)}
 html.light .calc-line{border-bottom-color:rgba(0,0,0,.07)}
 html.light .testi-card .testi-quote{color:#0f172a}
+html.light .vid-card{background:#fff;border-color:rgba(0,0,0,.09)}
+html.light .vid-title{color:#0f172a}
+html.light .vid-desc{color:#4b5a73}
 html.light .proj-body h3{color:#0f172a}
 html.light .trust-card h4{color:#0f172a}
 html.light .msg-city-right{background:transparent!important;border:none!important}
+/* hardcoded-white text overrides */
+html.light .msg-p-quote{color:#0f172a}
+html.light .nav-brand{color:#0f172a}
+html.light .hero h1{color:#0f172a}
+html.light .sh{color:#0f172a}
+html.light .chip{background:rgba(200,151,58,.13);border-color:rgba(200,151,58,.35);color:var(--gold)}
+html.light .msg-p-highlight{color:#059669}
+html.light .plan-name{color:#0f172a}
+html.light .testi-name{color:#0f172a}
+html.light .step-box h4{color:#0f172a}
+html.light .step-box p{color:#4b5a73}
+html.light .trust-card p{color:#4b5a73}
+html.light .plan-desc{color:#4b5a73}
+html.light .plan-dur{color:#4b5a73}
+html.light .marquee-track span{color:#4b5a73}
+html.light .city-why{color:#4b5a73}
+html.light .kpi-num{color:var(--gold)}
+html.light .footer-tagline{color:#4b5a73}
+html.light .form-group input,html.light .form-group select,html.light .form-group textarea{background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.12);color:#0f172a}
+html.light .proj-body p{color:#4b5a73}
+html.light .proj-footer small{color:#4b5a73}
+html.light .wa-fab{box-shadow:0 4px 20px rgba(37,211,102,.25)}
+html.light .calc-note{background:rgba(5,150,105,.07);border-color:rgba(5,150,105,.2);color:#059669}
+html.light .section-sm,html.light .section,html.light .msg-patience,html.light .msg-city{color:#0f172a}
+html.light .cta-banner h2{color:#0f172a}
+html.light .cta-banner p{color:#4b5a73}
+html.light .trust-row{color:#4b5a73}
+html.light .plan-btn-out{border-color:rgba(200,151,58,.4);color:var(--gold)}
+html.light .testi-av{background:rgba(200,151,58,.12);border-color:rgba(200,151,58,.3)}
+html.light .city-active-dot{box-shadow:0 0 0 2px rgba(0,0,0,.08)}
+/* modal overlay in light */
+html.light .auth-modal{background:rgba(0,0,0,.45)}
+html.light .am-brand{color:#0f172a}
+html.light .am-eye-btn{color:#4b5a73}
+/* loading overlay */
+.am-loading{display:none;position:absolute;inset:0;background:rgba(255,255,255,.92);border-radius:20px;align-items:center;justify-content:center;flex-direction:column;gap:.75rem;z-index:10}
+html:not(.light) .am-loading{background:rgba(17,28,48,.95)}
+.am-loading.show{display:flex}
+.am-spin{width:36px;height:36px;border:3px solid rgba(240,198,107,.2);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite}
+.am-loading p{color:var(--muted);font-size:.88rem;font-weight:600}
+@keyframes spin{to{transform:rotate(360deg)}}
 
 /* ── Theme Toggle Button ── */
 .theme-tog{width:36px;height:36px;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,.05);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;transition:all .2s;padding:0;line-height:1;font-family:inherit;flex-shrink:0}
@@ -532,7 +597,8 @@ html.light .theme-tog{background:rgba(0,0,0,.04);color:#4b5a73}
     <?php if ($loggedIn): ?>
       <a href="<?= u('/dashboard') ?>" class="btn btn-gold">My Dashboard</a>
     <?php else: ?>
-      <a href="<?= u('/register') ?>" class="btn btn-gold" onclick="openAuthModal('register');return false;">Register Free →</a>
+      <a href="<?= u('/login') ?>" onclick="closeMobMenu();openAuthModal('login');return false;">Login</a>
+      <a href="<?= u('/register') ?>" class="btn btn-gold" onclick="closeMobMenu();openAuthModal('register');return false;">Register Free →</a>
     <?php endif; ?>
   </nav>
 </header>
@@ -918,6 +984,41 @@ html.light .theme-tog{background:rgba(0,0,0,.04);color:#4b5a73}
   </div>
 </section>
 
+<!-- ── INVESTOR VIDEOS ────────────────────────────────────── -->
+<?php if ($homeVideos): ?>
+<section class="section" style="border-top:1px solid var(--border)">
+  <div class="wrap">
+    <div class="section-head" style="text-align:center">
+      <div class="sh">Hear From Our Investors</div>
+      <div class="sh-sub">Real stories from real investors across India</div>
+    </div>
+    <div class="vid-grid">
+      <?php foreach ($homeVideos as $v):
+        $ytId = ($v['video_type']==='youtube') ? (string)($v['video_id']??'') : '';
+        $thumb = !empty($v['thumbnail_url']) ? $v['thumbnail_url'] : ($ytId ? "https://img.youtube.com/vi/{$ytId}/hqdefault.jpg" : '');
+      ?>
+      <div class="vid-card"<?= $ytId ? ' onclick="openVid(\''.htmlspecialchars($ytId,ENT_QUOTES).'\',\''.htmlspecialchars($v['title']??'',ENT_QUOTES).'\')" style="cursor:pointer"' : '' ?>>
+        <div class="vid-thumb">
+          <?php if ($thumb): ?><img src="<?= e($thumb) ?>" alt="<?= e($v['title']??'') ?>" loading="lazy"><?php else: ?><div class="vid-ph">▶</div><?php endif; ?>
+          <?php if ($ytId): ?><div class="vid-play">▶</div><?php endif; ?>
+        </div>
+        <div class="vid-info">
+          <div class="vid-title"><?= e($v['title']??'') ?></div>
+          <?php if (!empty($v['description'])): ?><div class="vid-desc"><?= e(mb_substr((string)$v['description'],0,80)) ?>…</div><?php endif; ?>
+        </div>
+      </div>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</section>
+<div class="vid-modal" id="vidModal" onclick="closeVid(event)">
+  <div class="vid-modal-inner">
+    <button class="vid-close" onclick="closeVid()">✕</button>
+    <div class="vid-frame" id="vidFrame"></div>
+  </div>
+</div>
+<?php endif; ?>
+
 <!-- ── FAQ ───────────────────────────────────────────────── -->
 <section class="section bg-panel" style="border-top:1px solid var(--border)">
   <div class="wrap">
@@ -1065,7 +1166,11 @@ html.light .theme-tog{background:rgba(0,0,0,.04);color:#4b5a73}
 <?php if (!$loggedIn): ?>
 <!-- ── AUTH MODAL ─────────────────────────────────────────── -->
 <div class="auth-modal" id="authModal" onclick="authModalBg(event)">
-  <div class="auth-modal-inner">
+  <div class="auth-modal-inner" style="position:relative">
+    <div class="am-loading" id="amLoading">
+      <div class="am-spin"></div>
+      <p id="amLoadingMsg">Please wait...</p>
+    </div>
     <button class="am-close" onclick="closeAuthModal()" aria-label="Close">&times;</button>
     <div class="am-logo">
       <div class="am-brand"><?= e($siteName) ?><em>GROUP</em></div>
@@ -1262,10 +1367,43 @@ function amCheckMatch() {
   btn.disabled = !ok;
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAuthModal(); });
+// Form submit — show loading overlay
+function amShowLoading(msg) {
+  document.getElementById('amLoadingMsg').textContent = msg;
+  document.getElementById('amLoading').classList.add('show');
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const lf = document.querySelector('#amLoginForm form');
+  const rf = document.querySelector('#amRegisterForm form');
+  if (lf) lf.addEventListener('submit', function() {
+    amShowLoading('Signing in… redirecting to dashboard');
+  });
+  if (rf) rf.addEventListener('submit', function() {
+    const p1 = document.getElementById('amRPwd')?.value;
+    const p2 = document.getElementById('amRPwd2')?.value;
+    if (p1 && p2 && p1 !== p2) return;
+    amShowLoading('Creating your account… please wait');
+  });
+});
 // Auto-open modal if redirected back after login/register error
 <?php if ($autoModal): ?>openAuthModal('<?= $autoModal ?>');<?php endif; ?>
 
 // FAQ accordion
+function closeMobMenu() {
+  const m = document.getElementById('mobMenu');
+  if (m) m.classList.remove('open');
+}
+function openVid(ytId, title) {
+  document.getElementById('vidFrame').innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(ytId)+'?autoplay=1&rel=0" allow="autoplay;encrypted-media" allowfullscreen title="'+title.replace(/"/g,'&quot;')+'"></iframe>';
+  document.getElementById('vidModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeVid(e) {
+  if (e && e.target !== document.getElementById('vidModal') && !e.target.classList.contains('vid-close')) return;
+  document.getElementById('vidFrame').innerHTML = '';
+  document.getElementById('vidModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
 function toggleFaq(i) {
   const item = document.getElementById('faq' + i);
   const ans  = document.getElementById('fa' + i);

@@ -4,15 +4,20 @@ require __DIR__.'/app-php/bootstrap.php';
 $path=app_request_path();
 $path=rtrim($path,'/') ?: '/';
 $routes=[
- '/login'=>'auth/login.php','/login.php'=>'auth/login.php','/signin'=>'auth/login.php',
- '/register'=>'auth/login.php','/signup'=>'auth/login.php',
- '/logout'=>'auth/logout.php',
- '/dashboard'=>'user/dashboard.php','/admin'=>'admin/index.php','/plans'=>'public/plans.php',
+ '/login'=>'auth/login.php','/login.php'=>'auth/login.php','/signin'=>'auth/login.php','/signin.php'=>'auth/login.php',
+ '/register'=>'auth/login.php','/register.php'=>'auth/login.php','/signup'=>'auth/login.php','/signup.php'=>'auth/login.php',
+ '/logout'=>'auth/logout.php','/logout.php'=>'auth/logout.php',
+ '/dashboard'=>'user/dashboard.php','/dashboard.php'=>'user/dashboard.php',
+ '/admin'=>'admin/index.php','/admin.php'=>'admin/index.php',
+ '/plans'=>'public/plans.php','/plans.php'=>'public/plans.php',
  '/dashboard/investments'=>'user/section.php','/dashboard/wallet'=>'user/section.php',
  '/dashboard/referral'=>'user/section.php','/dashboard/support'=>'user/section.php',
  '/dashboard/kyc'=>'user/kyc.php','/dashboard/deposit'=>'user/deposit.php',
  '/dashboard/withdrawal'=>'user/withdrawal.php','/dashboard/profile'=>'user/profile.php',
- '/dashboard/notifications'=>'user/notifications.php','/dashboard/videos'=>'user/videos.php','/videos'=>'user/videos.php','/notifications'=>'user/notifications.php'
+ '/dashboard/notifications'=>'user/notifications.php','/dashboard/videos'=>'user/videos.php',
+ '/videos'=>'user/videos.php','/notifications'=>'user/notifications.php',
+ '/home'=>'public/home.php','/home.php'=>'public/home.php',
+ '/index.php'=>'public/home.php',
 ];
 if($path==='/'){require __DIR__.'/app-php/public/home.php';exit;}
 if(isset($routes[$path])){require __DIR__.'/app-php/'.$routes[$path];exit;}

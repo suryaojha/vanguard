@@ -1,8 +1,8 @@
 Options -Indexes
-Options -MultiViews
 
 # ── REWRITE ENGINE (must come first) ───────────────────────────
 RewriteEngine On
+RewriteBase /
 
 # ── BLOCK SENSITIVE FILES & DIRECTORIES ────────────────────────
 RewriteRule ^app-php(/|$) - [F,L]
