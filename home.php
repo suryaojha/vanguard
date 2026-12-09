@@ -110,18 +110,19 @@ $baseUrl = app_base_path();
 function u(string $p): string { return app_url($p); }
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
+<script>(function(){var t=localStorage.getItem('vg_theme')||'light';document.documentElement.setAttribute('data-theme',t)})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#080d19">
+<meta name="theme-color" content="#f7f9fc" id="metaThemeColor">
 <title><?= e($siteName) ?> — Invest in India's Growth | Up to 18% Annual Returns</title>
 <meta name="description" content="<?= e($siteName) ?>: Nagpur-based real asset investment platform. Government-backed projects, 18% p.a. returns, monthly payouts. 4800+ investors trust us.">
 <style>
 /* ── RESET ── */
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-padding-top:70px}
-body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:15px;line-height:1.6;background:#080d19;color:#f1f5ff}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:15px;line-height:1.6;background:var(--bg);color:var(--text);transition:background .3s,color .3s}
 img{max-width:100%;display:block}
 a{color:inherit;text-decoration:none}
 ul{list-style:none}
@@ -130,12 +131,24 @@ button{font-family:inherit;cursor:pointer}
 
 /* ── TOKENS ── */
 :root{
-  --gold:#f0c66b;--gold2:#dba83e;--navy:#080d19;--panel:#111c30;--border:rgba(255,255,255,.08);
-  --muted:#9aaac4;--text:#f1f5ff;--success:#10b981;--w:min(1240px,calc(100% - 40px));
+  --bg:#f7f9fc;--bg2:#fff;--panel:#fff;--panel2:#f1f5fb;
+  --text:#0f172a;--muted:#5a6a85;--subtle:#94a3b8;
+  --border:rgba(0,0,0,.09);--border2:rgba(0,0,0,.05);
+  --gold:#c8973a;--gold-light:rgba(200,151,58,.12);--gold-border:rgba(200,151,58,.3);
+  --navy:#0f172a;--success:#059669;--error:#dc2626;--warn:#d97706;--blue:#2563eb;
+  --shadow:0 2px 16px rgba(0,0,0,.08);--shadow-lg:0 8px 40px rgba(0,0,0,.12);
+  --w:min(1240px,calc(100% - 40px));
+}
+[data-theme="dark"]{
+  --bg:#080d19;--bg2:#0a1020;--panel:#111c30;--panel2:#0e1829;
+  --text:#f1f5ff;--muted:#9aaac4;--subtle:#5a6a85;
+  --border:rgba(255,255,255,.08);--border2:rgba(255,255,255,.04);
+  --gold:#f0c66b;--gold-light:rgba(240,198,107,.1);--gold-border:rgba(240,198,107,.25);
+  --shadow:0 2px 20px rgba(0,0,0,.4);--shadow-lg:0 8px 50px rgba(0,0,0,.5);
 }
 
 /* ── NAV ── */
-.nav{position:sticky;top:0;z-index:999;background:rgba(8,13,25,.92);border-bottom:1px solid var(--border);backdrop-filter:blur(18px)}
+.nav{position:sticky;top:0;z-index:999;background:var(--bg2);border-bottom:1px solid var(--border);backdrop-filter:blur(18px);box-shadow:var(--shadow)}
 .nav-inner{max-width:var(--w);margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px;padding:0 20px}
 .nav-brand{font-size:22px;font-weight:900;letter-spacing:-.6px;display:flex;align-items:center;gap:6px}
 .nav-brand em{color:var(--gold);font-style:normal;font-size:9px;letter-spacing:2.5px;margin-left:4px}
@@ -146,8 +159,8 @@ button{font-family:inherit;cursor:pointer}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 18px;border-radius:9px;font-size:13px;font-weight:700;border:1px solid var(--border);transition:all .2s;cursor:pointer;white-space:nowrap}
 .btn-gold{background:var(--gold);color:#0a0a0a;border-color:var(--gold)}
 .btn-gold:hover{background:#f9d87a;transform:translateY(-1px);box-shadow:0 6px 20px rgba(240,198,107,.3)}
-.btn-ghost{background:rgba(255,255,255,.05);color:var(--text)}
-.btn-ghost:hover{background:rgba(255,255,255,.1);border-color:var(--gold)}
+.btn-ghost{background:transparent;color:var(--text)}
+.btn-ghost:hover{background:var(--panel2);border-color:var(--gold-border)}
 .btn-lg{padding:14px 28px;font-size:1rem;border-radius:12px}
 .mob-toggle{display:none;background:none;border:none;color:var(--text);font-size:22px;padding:8px}
 .mob-menu{display:none}
@@ -185,7 +198,7 @@ button{font-family:inherit;cursor:pointer}
 /* ── MSG: PATIENCE ── */
 .msg-patience{background:linear-gradient(135deg,rgba(240,198,107,.06) 0%,rgba(37,99,235,.04) 100%);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:5rem 0}
 .msg-p-inner{max-width:900px;margin:0 auto;text-align:center;padding:0 20px}
-.msg-p-quote{font-size:clamp(1.8rem,4vw,3rem);font-weight:900;line-height:1.15;letter-spacing:-.035em;margin:.75rem 0 2rem;color:#fff}
+.msg-p-quote{font-size:clamp(1.8rem,4vw,3rem);font-weight:900;line-height:1.15;letter-spacing:-.035em;margin:.75rem 0 2rem;color:var(--text)}
 .msg-p-quote .acc{color:var(--gold)}
 .msg-p-line{width:60px;height:3px;background:linear-gradient(90deg,var(--gold),transparent);margin:0 auto 2rem}
 .msg-p-body{font-size:1.05rem;color:var(--muted);line-height:1.85;max-width:720px;margin:0 auto 1.5rem}
@@ -223,7 +236,7 @@ button{font-family:inherit;cursor:pointer}
 .form-group label{display:block;font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.4rem}
 .form-group input,.form-group select{width:100%;padding:.75rem 1rem;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:9px;color:var(--text);font:inherit;font-size:.9rem;outline:none;transition:border .2s}
 .form-group input:focus,.form-group select:focus{border-color:var(--gold)}
-.form-group select option{background:#111c30}
+.form-group select option{background:var(--panel)}
 .calc-result{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:14px;padding:1.5rem}
 .calc-line{display:flex;justify-content:space-between;padding:.65rem 0;border-bottom:1px solid var(--border);font-size:.875rem}
 .calc-line:last-child{border-bottom:none;padding-bottom:0}
@@ -301,7 +314,8 @@ button{font-family:inherit;cursor:pointer}
 .cta-banner .trust-row{margin-top:1.75rem;font-size:.8rem}
 
 /* ── FOOTER ── */
-.footer{background:#060b17;border-top:1px solid var(--border);padding:4rem 0 2rem}
+.footer{background:var(--bg2);border-top:1px solid var(--border);padding:4rem 0 2rem}
+[data-theme="dark"] .footer{background:#060b17}
 .footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:2.5rem;margin-bottom:3rem}
 .footer-brand{font-size:22px;font-weight:900;margin-bottom:.75rem}
 .footer-brand em{color:var(--gold);font-style:normal;font-size:9px;letter-spacing:2.5px;margin-left:4px}
@@ -377,14 +391,6 @@ button{font-family:inherit;cursor:pointer}
   .calc-grid{grid-template-columns:1fr}
 }
 @media(max-width:640px){
-  .nav-links{display:none}
-  .mob-toggle{display:flex}
-  .mob-menu{display:none;flex-direction:column;padding:1rem 0;border-top:1px solid var(--border)}
-  .mob-menu.open{display:flex}
-  .nav-ctas .btn{display:none!important}
-  .mob-menu a{padding:12px 20px;color:var(--muted);font-size:14px;font-weight:600;border-bottom:1px solid var(--border)}
-  .mob-menu a:hover{color:var(--gold)}
-  .mob-menu .btn{margin:12px 20px;text-align:center}
   .kpi-strip{grid-template-columns:repeat(2,1fr)}
   .kpi-cell:nth-child(2){border-right:none}
   .kpi-cell:nth-child(3){border-top:1px solid var(--border);border-right:1px solid var(--border)}
@@ -403,105 +409,29 @@ button{font-family:inherit;cursor:pointer}
 }
 @media(max-width:420px){
   .hero h1{font-size:2rem}
-  .nav-ctas .btn-ghost{display:none}
 }
 
-/* ── Extra CSS vars ── */
-:root{--gold-light:rgba(240,198,107,.06);--gold-border:rgba(240,198,107,.2);--shadow-lg:0 8px 40px rgba(0,0,0,.5)}
-
-/* ── LIGHT MODE ── */
-html.light{--navy:#f1f5ff;--panel:#ffffff;--border:rgba(0,0,0,.09);--muted:#4b5a73;--text:#0f172a;--success:#059669;--gold-light:rgba(200,151,58,.07);--gold-border:rgba(200,151,58,.25);--shadow-lg:0 8px 40px rgba(0,0,0,.12)}
-html.light body{background:#f1f5ff;color:#0f172a}
-html.light .nav{background:rgba(241,245,255,.96);border-bottom-color:rgba(0,0,0,.09)}
-html.light .nav-links a{color:#4b5a73}
-html.light .nav-links a:hover{background:rgba(0,0,0,.05);color:#0f172a}
-html.light .btn-ghost{background:rgba(0,0,0,.05);color:#0f172a;border-color:rgba(0,0,0,.12)}
-html.light .btn-ghost:hover{background:rgba(0,0,0,.09);border-color:var(--gold)}
-html.light .kpi-strip{border-color:rgba(0,0,0,.08)}
-html.light .kpi-cell{border-right-color:rgba(0,0,0,.08);border-top-color:rgba(0,0,0,.08)}
-html.light .marquee-wrap{background:rgba(200,151,58,.04);border-color:rgba(0,0,0,.07)}
-html.light .msg-patience{background:linear-gradient(135deg,rgba(200,151,58,.08) 0%,rgba(37,99,235,.04) 100%);border-color:rgba(0,0,0,.07)}
-html.light .msg-city{background:rgba(200,151,58,.04);border-color:rgba(200,151,58,.12)}
-html.light .plan-card,html.light .proj-card,html.light .trust-card,html.light .testi-card,html.light .faq-item,html.light .city-card,html.light .calc-wrap,html.light .city-stat{background:#fff;border-color:rgba(0,0,0,.09)}
-html.light .city-trending{background:linear-gradient(135deg,rgba(200,151,58,.09),#fff)!important;border-color:rgba(200,151,58,.35)!important}
-html.light .faq-q{color:#0f172a}
-html.light .faq-a-inner{color:#4b5a73}
-html.light .hero::before{background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(200,151,58,.13) 0%,transparent 70%)}
-html.light .cta-banner{background:linear-gradient(135deg,rgba(200,151,58,.12),rgba(37,99,235,.06))}
-html.light .footer{background:#e2e8f0;border-top-color:rgba(0,0,0,.09)}
-html.light .footer-contact a,html.light .footer-links a{color:#4b5a73}
-html.light .footer-links a:hover,html.light .footer-contact a:hover{color:var(--gold)}
-html.light .footer-bottom{border-top-color:rgba(0,0,0,.09);color:#4b5a73}
-html.light .footer-brand{color:#0f172a}
-html.light .mob-menu{border-top-color:rgba(0,0,0,.08)}
-html.light .mob-menu a{color:#4b5a73;border-bottom-color:rgba(0,0,0,.06)}
-html.light .mh-map{background:#e8ecf5;border-color:rgba(0,0,0,.09)}
-html.light .auth-modal-inner{background:#fff;border-color:rgba(0,0,0,.12);box-shadow:0 24px 60px rgba(0,0,0,.18)}
-html.light .am-fg input{background:rgba(0,0,0,.03);border-color:rgba(0,0,0,.12);color:#0f172a}
-html.light .am-fg input::placeholder{color:#94a3b8}
-html.light .am-tabs{background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.09)}
-html.light .am-logo p,html.light .am-switch{color:#4b5a73}
-html.light .calc-grid input,html.light .calc-grid select{background:rgba(0,0,0,.03);border-color:rgba(0,0,0,.12);color:#0f172a}
-html.light .calc-result{background:rgba(0,0,0,.02);border-color:rgba(0,0,0,.09)}
-html.light .calc-line{border-bottom-color:rgba(0,0,0,.07)}
-html.light .testi-card .testi-quote{color:#0f172a}
-html.light .vid-card{background:#fff;border-color:rgba(0,0,0,.09)}
-html.light .vid-title{color:#0f172a}
-html.light .vid-desc{color:#4b5a73}
-html.light .proj-body h3{color:#0f172a}
-html.light .trust-card h4{color:#0f172a}
-html.light .msg-city-right{background:transparent!important;border:none!important}
-/* hardcoded-white text overrides */
-html.light .msg-p-quote{color:#0f172a}
-html.light .nav-brand{color:#0f172a}
-html.light .hero h1{color:#0f172a}
-html.light .sh{color:#0f172a}
-html.light .chip{background:rgba(200,151,58,.13);border-color:rgba(200,151,58,.35);color:var(--gold)}
-html.light .msg-p-highlight{color:#059669}
-html.light .plan-name{color:#0f172a}
-html.light .testi-name{color:#0f172a}
-html.light .step-box h4{color:#0f172a}
-html.light .step-box p{color:#4b5a73}
-html.light .trust-card p{color:#4b5a73}
-html.light .plan-desc{color:#4b5a73}
-html.light .plan-dur{color:#4b5a73}
-html.light .marquee-track span{color:#4b5a73}
-html.light .city-why{color:#4b5a73}
-html.light .kpi-num{color:var(--gold)}
-html.light .footer-tagline{color:#4b5a73}
-html.light .form-group input,html.light .form-group select,html.light .form-group textarea{background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.12);color:#0f172a}
-html.light .proj-body p{color:#4b5a73}
-html.light .proj-footer small{color:#4b5a73}
-html.light .wa-fab{box-shadow:0 4px 20px rgba(37,211,102,.25)}
-html.light .calc-note{background:rgba(5,150,105,.07);border-color:rgba(5,150,105,.2);color:#059669}
-html.light .section-sm,html.light .section,html.light .msg-patience,html.light .msg-city{color:#0f172a}
-html.light .cta-banner h2{color:#0f172a}
-html.light .cta-banner p{color:#4b5a73}
-html.light .trust-row{color:#4b5a73}
-html.light .plan-btn-out{border-color:rgba(200,151,58,.4);color:var(--gold)}
-html.light .testi-av{background:rgba(200,151,58,.12);border-color:rgba(200,151,58,.3)}
-html.light .city-active-dot{box-shadow:0 0 0 2px rgba(0,0,0,.08)}
-/* modal overlay in light */
-html.light .auth-modal{background:rgba(0,0,0,.45)}
-html.light .am-brand{color:#0f172a}
-html.light .am-eye-btn{color:#4b5a73}
+/* ── DARK MODE OVERRIDES ── */
+[data-theme="dark"] .btn-gold{color:#0a0a0a}
+[data-theme="dark"] .nav-links a:hover{background:rgba(255,255,255,.07)}
+[data-theme="dark"] .hero::before{background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(240,198,107,.08) 0%,transparent 70%)}
+[data-theme="dark"] .auth-modal-inner{box-shadow:0 24px 60px rgba(0,0,0,.7)}
 /* loading overlay */
 .am-loading{display:none;position:absolute;inset:0;background:rgba(255,255,255,.92);border-radius:20px;align-items:center;justify-content:center;flex-direction:column;gap:.75rem;z-index:10}
-html:not(.light) .am-loading{background:rgba(17,28,48,.95)}
+[data-theme="dark"] .am-loading{background:rgba(17,28,48,.95)}
 .am-loading.show{display:flex}
 .am-spin{width:36px;height:36px;border:3px solid rgba(240,198,107,.2);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite}
 .am-loading p{color:var(--muted);font-size:.88rem;font-weight:600}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* ── Theme Toggle Button ── */
-.theme-tog{width:36px;height:36px;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,.05);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;transition:all .2s;padding:0;line-height:1;font-family:inherit;flex-shrink:0}
+.theme-tog{width:36px;height:36px;border-radius:9px;border:1px solid var(--border);background:var(--panel2);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;transition:all .2s;padding:0;line-height:1;font-family:inherit;flex-shrink:0}
 .theme-tog:hover{border-color:var(--gold);color:var(--gold)}
-html.light .theme-tog{background:rgba(0,0,0,.04);color:#4b5a73}
 
 /* ── Auth Modal ── */
 .auth-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(4px);padding:1rem}
 .auth-modal.open{display:flex}
-.auth-modal-inner{background:#111c30;border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:2rem 2rem 2.5rem;width:100%;max-width:430px;position:relative;box-shadow:0 24px 60px rgba(0,0,0,.7);max-height:90vh;overflow-y:auto}
+.auth-modal-inner{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:2rem 2rem 2.5rem;width:100%;max-width:430px;position:relative;box-shadow:0 24px 60px rgba(0,0,0,.7);max-height:90vh;overflow-y:auto}
 .am-close{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);color:var(--muted);width:30px;height:30px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;transition:.2s;line-height:1;padding:0;font-family:inherit}
 .am-close:hover{color:var(--text);border-color:rgba(240,198,107,.4)}
 .am-logo{text-align:center;margin-bottom:1.4rem}
@@ -511,14 +441,14 @@ html.light .theme-tog{background:rgba(0,0,0,.04);color:#4b5a73}
 .am-flash{padding:.7rem .9rem;border-radius:9px;font-size:.81rem;margin-bottom:.9rem;display:flex;align-items:center;gap:.5rem}
 .am-flash-error{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.18);color:#f87171}
 .am-flash-success{background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.18);color:#10b981}
-.am-tabs{display:flex;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:3px;margin-bottom:1.4rem;gap:3px}
+.am-tabs{display:flex;background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:3px;margin-bottom:1.4rem;gap:3px}
 .am-tab{flex:1;padding:.6rem;border-radius:7px;border:none;background:transparent;color:var(--muted);font:600 .81rem/1 inherit;cursor:pointer;transition:.2s;font-family:inherit}
 .am-tab.active{background:var(--gold);color:#0a0a0a}
 .am-fg{margin-bottom:.85rem}
 .am-fg label{display:block;font-size:.68rem;font-weight:700;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;margin-bottom:.3rem}
-.am-fg input{width:100%;padding:.78rem 1rem;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:9px;color:var(--text);font:inherit;font-size:.9rem;outline:none;transition:border .2s}
-.am-fg input:focus{border-color:var(--gold);background:rgba(240,198,107,.03)}
-.am-fg input::placeholder{color:#2a3550}
+.am-fg input{width:100%;padding:.78rem 1rem;background:var(--panel2);border:1px solid var(--border);border-radius:9px;color:var(--text);font:inherit;font-size:.9rem;outline:none;transition:border .2s}
+.am-fg input:focus{border-color:var(--gold);background:var(--gold-light)}
+.am-fg input::placeholder{color:var(--subtle)}
 .am-eye{position:relative}
 .am-eye input{padding-right:2.9rem}
 .am-eye-btn{position:absolute;right:.75rem;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:.82rem;padding:.2rem;transition:color .2s;line-height:1;font-family:inherit}
@@ -532,17 +462,17 @@ html.light .theme-tog{background:rgba(0,0,0,.04);color:#4b5a73}
 
 /* ── SVG Map (city section) ── */
 .map-label-top{font-size:.68rem;font-weight:800;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.6rem;text-align:center}
-.mh-map{width:100%;height:auto;display:block;border-radius:12px;background:#111c30;border:1px solid rgba(255,255,255,.08)}
+.mh-map{width:100%;height:auto;display:block;border-radius:12px;background:var(--panel2);border:1px solid var(--border)}
 .msg-city-right{padding:0!important;background:transparent!important;border:none!important;border-radius:0!important;gap:0!important}
 
 /* ── Cities Grid ── */
 .cities-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem}
 .city-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:1.25rem;display:flex;flex-direction:column;gap:.6rem;transition:.2s;position:relative;overflow:hidden}
 .city-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg,0 8px 40px rgba(0,0,0,.5));border-color:rgba(240,198,107,.2)}
-.city-trending{border-color:rgba(240,198,107,.35)!important;background:linear-gradient(135deg,rgba(240,198,107,.06),#111c30)!important}
+.city-trending{border-color:var(--gold-border)!important;background:linear-gradient(135deg,var(--gold-light),var(--panel))!important}
 .city-card-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .city-icon{font-size:1.3rem}
-.city-badge-pill{font-size:.6rem;font-weight:700;padding:.2rem .55rem;border-radius:20px;border:1px solid var(--border);color:var(--muted);background:rgba(255,255,255,.04)}
+.city-badge-pill{font-size:.6rem;font-weight:700;padding:.2rem .55rem;border-radius:20px;border:1px solid var(--border);color:var(--muted);background:var(--panel2)}
 .trending-pill{background:rgba(240,198,107,.18);color:var(--gold);border-color:rgba(240,198,107,.35)}
 .active-pill{background:rgba(37,99,235,.1);color:#60a5fa;border-color:rgba(37,99,235,.25)}
 .upcoming-pill{background:rgba(16,185,129,.1);color:#10b981;border-color:rgba(16,185,129,.25)}
@@ -550,7 +480,7 @@ html.light .theme-tog{background:rgba(0,0,0,.04);color:#4b5a73}
 .city-card h3{font-size:1.05rem;font-weight:900;letter-spacing:-.03em;color:var(--text);margin:0}
 .city-state{font-size:.72rem;color:var(--muted);margin-top:-.3rem}
 .city-tags{display:flex;flex-wrap:wrap;gap:.35rem}
-.ctag{font-size:.6rem;font-weight:700;padding:.2rem .5rem;border-radius:14px;border:1px solid var(--border);color:var(--muted);background:rgba(255,255,255,.04)}
+.ctag{font-size:.6rem;font-weight:700;padding:.2rem .5rem;border-radius:14px;border:1px solid var(--border);color:var(--muted);background:var(--panel2)}
 .ctag-active{background:rgba(37,99,235,.08);color:#60a5fa;border-color:rgba(37,99,235,.2)}
 .ctag-upcoming{background:rgba(16,185,129,.08);color:#10b981;border-color:rgba(16,185,129,.2)}
 .ctag-dev{background:rgba(148,163,184,.08);color:var(--muted);border-color:rgba(148,163,184,.15)}
@@ -560,48 +490,104 @@ html.light .theme-tog{background:rgba(0,0,0,.04);color:#4b5a73}
 .city-active-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);flex-shrink:0}
 @media(max-width:900px){.cities-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){.cities-grid{grid-template-columns:1fr}}
+
+/* ── SIDEBAR NAV ── */
+html{scroll-padding-top:0}
+body{padding-left:240px}
+.sidebar{position:fixed;left:0;top:0;height:100%;width:240px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:1000;overflow-y:auto;overflow-x:hidden}
+.sb-top{padding:1.1rem 1rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);flex-shrink:0;gap:.5rem}
+.sb-brand{font-size:1.05rem;font-weight:900;letter-spacing:-.04em;color:var(--text);text-decoration:none;line-height:1.1;display:flex;flex-direction:column}
+.sb-brand em{color:var(--gold);font-style:normal;font-size:6px;letter-spacing:2.5px;font-weight:800}
+.sb-close{display:none;background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:.25rem .4rem;border-radius:6px;line-height:1;flex-shrink:0}
+.sb-close:hover{color:var(--text);background:var(--panel2)}
+.sb-nav{padding:.5rem 0;flex:1}
+.sb-link{display:flex;align-items:center;gap:.65rem;padding:.62rem 1rem;color:var(--muted);font-size:.85rem;font-weight:600;transition:.15s;text-decoration:none;border-left:2px solid transparent}
+.sb-link:hover{background:var(--gold-light);color:var(--gold);border-left-color:transparent}
+.sb-link.sb-active{background:var(--gold-light);color:var(--gold);border-left-color:var(--gold)}
+.sb-link svg{flex-shrink:0;width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sb-divider{height:1px;background:var(--border);margin:.4rem .9rem}
+.sb-bottom{padding:.8rem 1rem;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:.55rem;flex-shrink:0}
+.sb-theme{display:flex;align-items:center;gap:.55rem;padding:.52rem .8rem;background:var(--panel2);border:1px solid var(--border);border-radius:9px;color:var(--muted);font-size:.8rem;font-weight:600;cursor:pointer;transition:.15s;width:100%;font-family:inherit;text-align:left}
+.sb-theme:hover{border-color:var(--gold-border);color:var(--text)}
+.sb-theme svg{flex-shrink:0;width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999;backdrop-filter:blur(2px)}
+.sidebar-overlay.open{display:block}
+.mob-topbar{display:none;position:sticky;top:0;z-index:900;background:var(--bg2);border-bottom:1px solid var(--border);padding:.65rem 1rem;align-items:center;justify-content:space-between;box-shadow:var(--shadow)}
+.mob-brand{font-weight:900;font-size:1rem;color:var(--text);letter-spacing:-.04em;line-height:1.1;display:flex;flex-direction:column}
+.mob-brand em{color:var(--gold);font-style:normal;font-size:6px;letter-spacing:2px}
+.mob-open,.mob-theme-btn{background:none;border:none;cursor:pointer;padding:.45rem;border-radius:7px;color:var(--text);display:flex;align-items:center;justify-content:center}
+.mob-open:hover,.mob-theme-btn:hover{background:var(--panel2)}
+.mob-open svg,.mob-theme-btn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:900px){
+  html{scroll-padding-top:56px}
+  body{padding-left:0}
+  .sidebar{transform:translateX(-100%);transition:transform .28s cubic-bezier(.4,0,.2,1);box-shadow:var(--shadow-lg)}
+  .sidebar.open{transform:translateX(0)}
+  .sb-close{display:flex}
+  .mob-topbar{display:flex}
+}
 </style>
 </head>
 <body>
 
-<!-- ── NAVIGATION ───────────────────────────────────────── -->
-<header class="nav" id="top">
-  <div class="nav-inner">
-    <a href="<?= u('/') ?>" class="nav-brand"><?= e($siteName) ?><em>GROUP</em></a>
-    <nav class="nav-links">
-      <a href="<?= u('/') ?>">Home</a>
-      <a href="#plans">Plans</a>
-      <a href="#projects">Projects</a>
-      <a href="<?= u('/nagpur') ?>">Why Nagpur</a>
-      <a href="<?= u('/faq') ?>">FAQ</a>
-      <a href="<?= u('/contact') ?>">Contact</a>
-    </nav>
-    <div class="nav-ctas">
-      <button class="theme-tog" id="themeToggle" onclick="toggleTheme()" title="Toggle light / dark mode">🌙</button>
-      <?php if ($loggedIn): ?>
-        <a href="<?= u('/dashboard') ?>" class="btn btn-gold">My Dashboard</a>
-      <?php else: ?>
-        <a href="<?= u('/login') ?>" class="btn btn-ghost" onclick="openAuthModal('login');return false;">Login</a>
-        <a href="<?= u('/register') ?>" class="btn btn-gold" onclick="openAuthModal('register');return false;">Register Free</a>
-      <?php endif; ?>
-    </div>
-    <button class="mob-toggle" onclick="document.getElementById('mobMenu').classList.toggle('open')" aria-label="Menu">☰</button>
+<!-- ── SIDEBAR NAVIGATION ────────────────────────────────── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sb-top">
+    <a href="<?= u('/') ?>" class="sb-brand">Vanguard<em>GROUP</em></a>
+    <button class="sb-close" onclick="closeSidebar()" aria-label="Close menu">✕</button>
   </div>
-  <nav class="mob-menu" id="mobMenu">
-    <a href="<?= u('/') ?>">Home</a>
-    <a href="#plans">Investment Plans</a>
-    <a href="#projects">Our Projects</a>
-    <a href="<?= u('/nagpur') ?>">Why Nagpur</a>
-    <a href="<?= u('/faq') ?>">FAQ</a>
-    <a href="<?= u('/contact') ?>">Contact</a>
-    <?php if ($loggedIn): ?>
-      <a href="<?= u('/dashboard') ?>" class="btn btn-gold">My Dashboard</a>
-    <?php else: ?>
-      <a href="<?= u('/login') ?>" onclick="closeMobMenu();openAuthModal('login');return false;">Login</a>
-      <a href="<?= u('/register') ?>" class="btn btn-gold" onclick="closeMobMenu();openAuthModal('register');return false;">Register Free →</a>
-    <?php endif; ?>
+  <nav class="sb-nav">
+    <a href="<?= u('/') ?>" class="sb-link sb-active">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>Home
+    </a>
+    <a href="#plans" class="sb-link" onclick="closeSidebar()">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>Investment Plans
+    </a>
+    <a href="#projects" class="sb-link" onclick="closeSidebar()">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Our Projects
+    </a>
+    <div class="sb-divider"></div>
+    <a href="<?= u('/nagpur') ?>" class="sb-link">
+      <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>Why Nagpur
+    </a>
+    <a href="<?= u('/about') ?>" class="sb-link">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>About Us
+    </a>
+    <a href="<?= u('/faq') ?>" class="sb-link">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>FAQ
+    </a>
+    <a href="<?= u('/contact') ?>" class="sb-link">
+      <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.65a19.79 19.79 0 01-3.07-8.63A2 2 0 012 .93h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 8.09a16 16 0 006 6z"/></svg>Contact
+    </a>
   </nav>
-</header>
+  <div class="sb-bottom">
+    <button class="sb-theme" id="themeToggle" onclick="toggleTheme()">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <span id="themeTxt">Light mode</span>
+    </button>
+    <?php if ($loggedIn): ?>
+      <a href="<?= u('/dashboard') ?>" class="btn btn-gold" style="justify-content:center">
+        <svg style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        My Dashboard
+      </a>
+    <?php else: ?>
+      <a href="<?= u('/login') ?>" class="btn btn-ghost" style="justify-content:center" onclick="closeSidebar();openAuthModal('login');return false;">Login</a>
+      <a href="<?= u('/register') ?>" class="btn btn-gold" style="justify-content:center" onclick="closeSidebar();openAuthModal('register');return false;">Register Free</a>
+    <?php endif; ?>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="sbOverlay" onclick="closeSidebar()"></div>
+
+<!-- Mobile top bar -->
+<div class="mob-topbar" id="top">
+  <button class="mob-open" onclick="openSidebar()" aria-label="Open menu">
+    <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+  <a href="<?= u('/') ?>" class="mob-brand">Vanguard<em>GROUP</em></a>
+  <button class="mob-theme-btn" onclick="toggleTheme()" aria-label="Toggle theme">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+  </button>
+</div>
 
 <!-- ── HERO ─────────────────────────────────────────────── -->
 <section class="hero" id="hero">
@@ -1261,20 +1247,27 @@ html.light .theme-tog{background:rgba(0,0,0,.04);color:#4b5a73}
 <button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top">↑</button>
 
 <script>
-// Theme toggle — dark/light mode
-(function(){
-  const saved=localStorage.getItem('vg_theme');
-  if(saved==='light'){document.documentElement.classList.add('light');}
-})();
+// Sidebar functions
+function openSidebar(){document.getElementById('sidebar').classList.add('open');document.getElementById('sbOverlay').classList.add('open');document.body.style.overflow='hidden'}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sbOverlay').classList.remove('open');document.body.style.overflow=''}
+function closeMobMenu(){closeSidebar()}
+
+// Theme toggle — data-theme attribute approach
+function _applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  const lbl=document.getElementById('themeTxt');
+  if(lbl)lbl.textContent=t==='dark'?'Dark mode':'Light mode';
+  const mc=document.getElementById('metaThemeColor');
+  if(mc)mc.setAttribute('content',t==='dark'?'#080d19':'#f7f9fc');
+}
 function toggleTheme(){
-  const isLight=document.documentElement.classList.toggle('light');
-  const btn=document.getElementById('themeToggle');
-  if(btn)btn.textContent=isLight?'☀':'🌙';
-  localStorage.setItem('vg_theme',isLight?'light':'dark');
+  const cur=document.documentElement.getAttribute('data-theme')||'light';
+  const next=cur==='dark'?'light':'dark';
+  _applyTheme(next);
+  localStorage.setItem('vg_theme',next);
 }
 document.addEventListener('DOMContentLoaded',()=>{
-  const btn=document.getElementById('themeToggle');
-  if(btn&&document.documentElement.classList.contains('light'))btn.textContent='☀';
+  _applyTheme(document.documentElement.getAttribute('data-theme')||'light');
 });
 
 // Counter animation

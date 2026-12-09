@@ -8,36 +8,73 @@ function vg_layout_start(string $title, string $activePage = ''): void {
     $siteName = 'Vanguard';
     function ulu(string $p): string { return app_url($p); }
 ?><!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
+<script>(function(){var t=localStorage.getItem('vg_theme')||'light';document.documentElement.setAttribute('data-theme',t)})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#080d19">
+<meta name="theme-color" content="#f7f9fc" id="metaThemeColor">
 <title><?= htmlspecialchars($title,ENT_QUOTES,'UTF-8') ?> | Vanguard Group</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:15px;line-height:1.6;background:#080d19;color:#f1f5ff;min-height:100vh}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:15px;line-height:1.6;background:var(--bg);color:var(--text);min-height:100vh;padding-left:240px;transition:background .3s,color .3s}
 img{max-width:100%;display:block}a{color:inherit;text-decoration:none}button{font-family:inherit;cursor:pointer}
-:root{--gold:#f0c66b;--gold2:#dba83e;--navy:#080d19;--panel:#111c30;--border:rgba(255,255,255,.08);--muted:#9aaac4;--text:#f1f5ff;--success:#10b981;--w:min(1200px,calc(100% - 40px))}
-/* NAV */
-.vg-nav{position:sticky;top:0;z-index:999;background:rgba(8,13,25,.95);border-bottom:1px solid var(--border);backdrop-filter:blur(18px)}
-.vg-nav-inner{max-width:var(--w);margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px;padding:0 20px}
-.vg-brand{font-size:22px;font-weight:900;letter-spacing:-.6px;display:flex;align-items:center;gap:6px;color:var(--text)}
-.vg-brand em{color:var(--gold);font-style:normal;font-size:9px;letter-spacing:2.5px;margin-left:4px}
-.vg-links{display:flex;align-items:center;gap:4px}
-.vg-links a{padding:8px 12px;border-radius:8px;color:var(--muted);font-size:13px;font-weight:600;transition:.2s}
-.vg-links a:hover,.vg-links a.active{background:rgba(255,255,255,.07);color:var(--text)}
-.vg-ctas{display:flex;align-items:center;gap:8px}
+:root{
+  --bg:#f7f9fc;--bg2:#fff;--panel:#fff;--panel2:#f1f5fb;
+  --text:#0f172a;--muted:#5a6a85;--subtle:#94a3b8;
+  --border:rgba(0,0,0,.09);--border2:rgba(0,0,0,.05);
+  --gold:#c8973a;--gold-light:rgba(200,151,58,.12);--gold-border:rgba(200,151,58,.3);
+  --navy:#0f172a;--success:#059669;--error:#dc2626;--warn:#d97706;--blue:#2563eb;
+  --shadow:0 2px 16px rgba(0,0,0,.08);--shadow-lg:0 8px 40px rgba(0,0,0,.12);
+  --w:min(1200px,calc(100% - 40px));
+}
+[data-theme="dark"]{
+  --bg:#080d19;--bg2:#0a1020;--panel:#111c30;--panel2:#0e1829;
+  --text:#f1f5ff;--muted:#9aaac4;--subtle:#5a6a85;
+  --border:rgba(255,255,255,.08);--border2:rgba(255,255,255,.04);
+  --gold:#f0c66b;--gold-light:rgba(240,198,107,.1);--gold-border:rgba(240,198,107,.25);
+  --shadow:0 2px 20px rgba(0,0,0,.4);--shadow-lg:0 8px 50px rgba(0,0,0,.5);
+}
+/* SIDEBAR */
+.sidebar{position:fixed;left:0;top:0;height:100%;width:240px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:1000;overflow-y:auto;overflow-x:hidden}
+.sb-top{padding:1.1rem 1rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);flex-shrink:0;gap:.5rem}
+.sb-brand{font-size:1.05rem;font-weight:900;letter-spacing:-.04em;color:var(--text);text-decoration:none;line-height:1.1;display:flex;flex-direction:column}
+.sb-brand em{color:var(--gold);font-style:normal;font-size:6px;letter-spacing:2.5px;font-weight:800}
+.sb-close{display:none;background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:.25rem .4rem;border-radius:6px;line-height:1;flex-shrink:0}
+.sb-close:hover{color:var(--text);background:var(--panel2)}
+.sb-nav{padding:.5rem 0;flex:1}
+.sb-link{display:flex;align-items:center;gap:.65rem;padding:.62rem 1rem;color:var(--muted);font-size:.85rem;font-weight:600;transition:.15s;text-decoration:none;border-left:2px solid transparent}
+.sb-link:hover{background:var(--gold-light);color:var(--gold)}
+.sb-link.sb-active{background:var(--gold-light);color:var(--gold);border-left-color:var(--gold)}
+.sb-link svg{flex-shrink:0;width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sb-divider{height:1px;background:var(--border);margin:.4rem .9rem}
+.sb-bottom{padding:.8rem 1rem;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:.55rem;flex-shrink:0}
+.sb-theme{display:flex;align-items:center;gap:.55rem;padding:.52rem .8rem;background:var(--panel2);border:1px solid var(--border);border-radius:9px;color:var(--muted);font-size:.8rem;font-weight:600;cursor:pointer;transition:.15s;width:100%;font-family:inherit;text-align:left}
+.sb-theme:hover{border-color:var(--gold-border);color:var(--text)}
+.sb-theme svg{flex-shrink:0;width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999;backdrop-filter:blur(2px)}
+.sidebar-overlay.open{display:block}
+.mob-topbar{display:none;position:sticky;top:0;z-index:900;background:var(--bg2);border-bottom:1px solid var(--border);padding:.65rem 1rem;align-items:center;justify-content:space-between;box-shadow:var(--shadow)}
+.mob-brand{font-weight:900;font-size:1rem;color:var(--text);letter-spacing:-.04em;line-height:1.1;display:flex;flex-direction:column}
+.mob-brand em{color:var(--gold);font-style:normal;font-size:6px;letter-spacing:2px}
+.mob-open,.mob-theme-btn{background:none;border:none;cursor:pointer;padding:.45rem;border-radius:7px;color:var(--text);display:flex;align-items:center}
+.mob-open:hover,.mob-theme-btn:hover{background:var(--panel2)}
+.mob-open svg,.mob-theme-btn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:900px){
+  body{padding-left:0}
+  .sidebar{transform:translateX(-100%);transition:transform .28s cubic-bezier(.4,0,.2,1);box-shadow:var(--shadow-lg)}
+  .sidebar.open{transform:translateX(0)}
+  .sb-close{display:flex}
+  .mob-topbar{display:flex}
+}
+/* BUTTONS */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 18px;border-radius:9px;font-size:13px;font-weight:700;border:1px solid var(--border);transition:all .2s;cursor:pointer;white-space:nowrap}
-.btn-gold{background:var(--gold);color:#0a0a0a;border-color:var(--gold)}
-.btn-gold:hover{background:#f9d87a;transform:translateY(-1px);box-shadow:0 6px 20px rgba(240,198,107,.3)}
-.btn-ghost{background:rgba(255,255,255,.05);color:var(--text)}
-.btn-ghost:hover{background:rgba(255,255,255,.1);border-color:var(--gold)}
-.theme-tog{background:none;border:none;color:var(--text);font-size:18px;padding:6px 8px;border-radius:8px;cursor:pointer;transition:.2s}
-.theme-tog:hover{background:rgba(255,255,255,.07)}
-.mob-toggle{display:none;background:none;border:none;color:var(--text);font-size:22px;padding:8px}
-.mob-menu{display:none}
+.btn-gold{background:var(--gold);color:#fff;border-color:var(--gold)}
+.btn-gold:hover{opacity:.9;transform:translateY(-1px)}
+[data-theme="dark"] .btn-gold{color:#0a0a0a}
+.btn-ghost{background:transparent;color:var(--text)}
+.btn-ghost:hover{background:var(--panel2);border-color:var(--gold-border)}
 /* CONTENT */
 .wrap{max-width:var(--w);margin:0 auto;padding:0 20px}
 .page-hero{padding:60px 0 40px;border-bottom:1px solid var(--border);background:linear-gradient(180deg,rgba(240,198,107,.03) 0%,transparent 100%)}
@@ -52,7 +89,7 @@ img{max-width:100%;display:block}a{color:inherit;text-decoration:none}button{fon
 .card h1,.card h2{font-weight:800;margin-bottom:1rem;letter-spacing:-.02em}
 .card p{color:var(--muted);line-height:1.75;margin-bottom:1rem}
 .card label{display:block;font-size:.72rem;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:.4rem;margin-top:1rem}
-.card input,.card textarea,.card select{width:100%;padding:.7rem 1rem;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:9px;color:var(--text);font:inherit;font-size:.9rem;outline:none}
+.card input,.card textarea,.card select{width:100%;padding:.7rem 1rem;background:var(--panel2);border:1px solid var(--border);border-radius:9px;color:var(--text);font:inherit;font-size:.9rem;outline:none}
 .card input:focus,.card textarea:focus{border-color:rgba(240,198,107,.4)}
 .card textarea{resize:vertical}
 .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start}
@@ -87,72 +124,65 @@ img{max-width:100%;display:block}a{color:inherit;text-decoration:none}button{fon
 .alert.error{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);color:#ef4444}
 .alert.warning{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);color:#f59e0b}
 /* FOOTER */
-.vg-foot{background:var(--panel);border-top:1px solid var(--border);padding:2.5rem 0;text-align:center;color:var(--muted);font-size:.82rem;margin-top:4rem}
+.vg-foot{background:var(--bg2);border-top:1px solid var(--border);padding:2.5rem 0;text-align:center;color:var(--muted);font-size:.82rem;margin-top:4rem}
+[data-theme="dark"] .vg-foot{background:#060b17}
 .vg-foot a{color:var(--muted);transition:color .2s;margin:0 .75rem}
 .vg-foot a:hover{color:var(--gold)}
-/* LIGHT MODE */
-html.light{--navy:#f8fafc;--panel:#ffffff;--border:rgba(0,0,0,.09);--muted:#4b5a73;--text:#0f172a}
-html.light body{background:#f1f5fc;color:#0f172a}
-html.light .vg-nav{background:rgba(241,245,252,.97)}
-html.light .vg-brand{color:#0f172a}
-html.light .mob-menu{border-top-color:rgba(0,0,0,.08)}
-html.light .mob-menu a{color:#4b5a73;border-bottom-color:rgba(0,0,0,.06)}
-html.light .vg-foot{background:#fff;border-top-color:rgba(0,0,0,.09)}
-html.light .card input,html.light .card textarea{background:rgba(0,0,0,.02);border-color:rgba(0,0,0,.12);color:#0f172a}
-/* MOBILE */
+/* RESPONSIVE */
 @media(max-width:768px){.plans-grid{grid-template-columns:repeat(2,1fr)}.grid-2{grid-template-columns:1fr}}
-@media(max-width:640px){
-  .vg-links{display:none}
-  .vg-ctas .btn{display:none!important}
-  .mob-toggle{display:flex}
-  .mob-menu{display:none;flex-direction:column;padding:1rem 0;border-top:1px solid var(--border)}
-  .mob-menu.open{display:flex}
-  .mob-menu a{padding:12px 20px;color:var(--muted);font-size:14px;font-weight:600;border-bottom:1px solid var(--border)}
-  .mob-menu a:hover{color:var(--gold)}
-  .mob-menu .btn{margin:12px 20px;text-align:center}
-  .plans-grid{grid-template-columns:1fr}
-}
+@media(max-width:640px){.plans-grid{grid-template-columns:1fr}}
 </style>
-<script>
-(function(){const s=localStorage.getItem('vg_theme');if(s==='light')document.documentElement.classList.add('light');})();
-</script>
 </head>
 <body>
-<header class="vg-nav">
-  <div class="vg-nav-inner">
-    <a href="<?= app_url('/') ?>" class="vg-brand">Vanguard<em>GROUP</em></a>
-    <nav class="vg-links">
-      <a href="<?= app_url('/') ?>" <?= $activePage===''?'class="active"':'' ?>>Home</a>
-      <a href="<?= app_url('/plans') ?>" <?= $activePage==='plans'?'class="active"':'' ?>>Plans</a>
-      <a href="<?= app_url('/nagpur') ?>" <?= $activePage==='nagpur'?'class="active"':'' ?>>Why Nagpur</a>
-      <a href="<?= app_url('/faq') ?>" <?= $activePage==='faq'?'class="active"':'' ?>>FAQ</a>
-      <a href="<?= app_url('/contact') ?>" <?= $activePage==='contact'?'class="active"':'' ?>>Contact</a>
-    </nav>
-    <div class="vg-ctas">
-      <button class="theme-tog" id="themeToggle" onclick="toggleVgTheme()" title="Toggle light / dark">🌙</button>
-      <?php if ($loggedIn): ?>
-        <a href="<?= app_url('/dashboard') ?>" class="btn btn-gold">My Dashboard</a>
-      <?php else: ?>
-        <a href="<?= app_url('/login') ?>" class="btn btn-ghost">Login</a>
-        <a href="<?= app_url('/register') ?>" class="btn btn-gold">Register Free</a>
-      <?php endif; ?>
-    </div>
-    <button class="mob-toggle" onclick="document.getElementById('vgMob').classList.toggle('open')" aria-label="Menu">☰</button>
+<aside class="sidebar" id="sidebar">
+  <div class="sb-top">
+    <a href="<?= app_url('/') ?>" class="sb-brand">Vanguard<em>GROUP</em></a>
+    <button class="sb-close" onclick="closeSidebar()" aria-label="Close">✕</button>
   </div>
-  <nav class="mob-menu" id="vgMob">
-    <a href="<?= app_url('/') ?>">Home</a>
-    <a href="<?= app_url('/plans') ?>">Investment Plans</a>
-    <a href="<?= app_url('/nagpur') ?>">Why Nagpur</a>
-    <a href="<?= app_url('/faq') ?>">FAQ</a>
-    <a href="<?= app_url('/contact') ?>">Contact</a>
-    <?php if ($loggedIn): ?>
-      <a href="<?= app_url('/dashboard') ?>" class="btn btn-gold">My Dashboard</a>
-    <?php else: ?>
-      <a href="<?= app_url('/login') ?>" class="btn btn-ghost">Login</a>
-      <a href="<?= app_url('/register') ?>" class="btn btn-gold">Register Free →</a>
-    <?php endif; ?>
+  <nav class="sb-nav">
+    <a href="<?= app_url('/') ?>" class="sb-link <?= $activePage===''?'sb-active':'' ?>">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>Home
+    </a>
+    <a href="<?= app_url('/plans') ?>" class="sb-link <?= $activePage==='plans'?'sb-active':'' ?>">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>Investment Plans
+    </a>
+    <div class="sb-divider"></div>
+    <a href="<?= app_url('/nagpur') ?>" class="sb-link <?= $activePage==='nagpur'?'sb-active':'' ?>">
+      <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>Why Nagpur
+    </a>
+    <a href="<?= app_url('/about') ?>" class="sb-link <?= $activePage==='about'?'sb-active':'' ?>">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>About Us
+    </a>
+    <a href="<?= app_url('/faq') ?>" class="sb-link <?= $activePage==='faq'?'sb-active':'' ?>">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>FAQ
+    </a>
+    <a href="<?= app_url('/contact') ?>" class="sb-link <?= $activePage==='contact'?'sb-active':'' ?>">
+      <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.65a19.79 19.79 0 01-3.07-8.63A2 2 0 012 .93h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 8.09a16 16 0 006 6z"/></svg>Contact
+    </a>
   </nav>
-</header>
+  <div class="sb-bottom">
+    <button class="sb-theme" id="themeToggle" onclick="toggleVgTheme()">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <span id="themeTxt">Light mode</span>
+    </button>
+    <?php if ($loggedIn): ?>
+      <a href="<?= app_url('/dashboard') ?>" class="btn btn-gold" style="justify-content:center">My Dashboard</a>
+    <?php else: ?>
+      <a href="<?= app_url('/login') ?>" class="btn btn-ghost" style="justify-content:center">Login</a>
+      <a href="<?= app_url('/register') ?>" class="btn btn-gold" style="justify-content:center">Register Free</a>
+    <?php endif; ?>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="sbOverlay" onclick="closeSidebar()"></div>
+<div class="mob-topbar">
+  <button class="mob-open" onclick="openSidebar()" aria-label="Menu">
+    <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+  <a href="<?= app_url('/') ?>" class="mob-brand">Vanguard<em>GROUP</em></a>
+  <button class="mob-theme-btn" onclick="toggleVgTheme()" aria-label="Toggle theme">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+  </button>
+</div>
 <main>
 <?php if ($f): ?><div class="wrap"><div class="alert <?= htmlspecialchars($f['type'],ENT_QUOTES,'UTF-8') ?>"><?= htmlspecialchars($f['message'],ENT_QUOTES,'UTF-8') ?></div></div><?php endif; ?>
 <?php
@@ -177,13 +207,19 @@ function vg_layout_end(): void {
   </div>
 </footer>
 <script>
-function toggleVgTheme(){
-  const l=document.documentElement.classList.toggle('light');
-  const b=document.getElementById('themeToggle');
-  if(b)b.textContent=l?'☀':'🌙';
-  localStorage.setItem('vg_theme',l?'light':'dark');
+function openSidebar(){document.getElementById('sidebar').classList.add('open');document.getElementById('sbOverlay').classList.add('open');document.body.style.overflow='hidden'}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sbOverlay').classList.remove('open');document.body.style.overflow=''}
+function _applyVgTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  const lbl=document.getElementById('themeTxt');if(lbl)lbl.textContent=t==='dark'?'Dark mode':'Light mode';
+  const mc=document.getElementById('metaThemeColor');if(mc)mc.setAttribute('content',t==='dark'?'#080d19':'#f7f9fc');
 }
-(function(){const b=document.getElementById('themeToggle');if(b&&document.documentElement.classList.contains('light'))b.textContent='☀';})();
+function toggleVgTheme(){
+  const cur=document.documentElement.getAttribute('data-theme')||'light';
+  const next=cur==='dark'?'light':'dark';
+  _applyVgTheme(next);localStorage.setItem('vg_theme',next);
+}
+document.addEventListener('DOMContentLoaded',()=>_applyVgTheme(document.documentElement.getAttribute('data-theme')||'light'));
 </script>
 </body>
 </html>

@@ -8,9 +8,10 @@ Nagpur-based real asset investment platform. Government-backed infrastructure & 
 
 - **Backend**: PHP 8.2, PDO + MariaDB/MySQL
 - **Hosting**: DVHosting cPanel shared hosting
-- **Frontend**: Vanilla HTML/CSS/JS (no frameworks)
-- **Architecture**: Front controller (`index.php`) + modular `app-php/` routing
-- **No Composer, no Laravel** — pure PHP
+- **Frontend**: Vanilla HTML/CSS/JS (no frameworks, no Composer)
+- **Architecture**: Front controller (`index.php`) → flat PHP file per route
+- **Theme**: CSS custom properties, `data-theme="light"` default / `data-theme="dark"` override
+- **Navigation**: Sidebar nav with SVG icons (drawer on mobile)
 
 ---
 
@@ -19,126 +20,87 @@ Nagpur-based real asset investment platform. Government-backed infrastructure & 
 ```
 /
 ├── index.php               # Front controller — all routes go here
+├── bootstrap.php           # DB, session, helpers, flash messages, CSRF
 ├── config.php              # DB credentials & app config (NOT in git)
 ├── .htaccess               # URL rewriting + security rules
 ├── .user.ini               # PHP-FPM settings for cPanel
-├── app-php/
-│   ├── bootstrap.php       # DB, session, helpers, flash messages
-│   ├── auth/
-│   │   ├── login.php       # Login page + modal tab handler
-│   │   └── register.php    # Registration handler
-│   ├── admin/
-│   │   └── index.php       # Full admin panel (dashboard, KYC, deposits, withdrawals, payouts)
-│   ├── user/
-│   │   ├── dashboard.php   # Investor dashboard
-│   │   ├── deposit.php     # Deposit requests
-│   │   ├── withdrawal.php  # Withdrawal requests
-│   │   ├── kyc.php         # KYC document upload
-│   │   └── section.php     # Investments / wallet / referral / support
-│   └── public/
-│       ├── home.php        # Home page (dark/light mode, auth modal, SVG map, cities grid)
-│       └── plans.php       # Public investment plans page
+├── home.php                # Home / landing page
+├── login.php               # Login page + modal tab handler
+├── register.php            # Registration handler
+├── logout.php              # Logout handler
+├── dashboard.php           # User dashboard (main)
+├── admin.php               # Admin panel
+├── plans.php               # Investment plans page
+├── page.php                # Static content pages (FAQ, Contact, About, etc.)
+├── layout.php              # Shared sidebar nav + footer for static pages
+├── section.php             # Dashboard sub-sections (investments, wallet, etc.)
+├── kyc.php                 # KYC submission
+├── deposit.php             # Deposit request
+├── withdrawal.php          # Withdrawal request
+├── profile.php             # User profile
+├── notifications.php       # Notifications
+├── videos.php              # Educational videos
+├── ui.css                  # Optional shared CSS (legacy)
 ├── database/
 │   └── vanguard-cpanel.sql # Full DB schema + seed data
-└── uploads/                # User-uploaded files (KYC docs, images)
-    ├── images/
-    ├── videos/
-    └── documents/
+│       # Admin login: admin@vanguardgroup.in / Admin@123456
+└── uploads/                # User uploads (PHP blocked by .htaccess)
 ```
 
 ---
 
-## Features
+## Flat File Architecture
 
-- **Home page**: Dark/light mode toggle, Maharashtra SVG investment map, 9-city investment footprint, auth modal (login + register without page redirect)
-- **Auth modal**: Opens on home page — no redirect to separate login page. On success → `/dashboard` or `/admin`
-- **KYC flow**: PAN + Aadhaar upload → admin approval → unlocks investment
-- **Investment plans**: Fixed return, monthly income, land development, rental income, lock-in, flexible, government project types
-- **ROI payouts**: Monthly/weekly/quarterly/yearly/on-maturity — admin processes via payouts panel
-- **Deposits**: Bank transfer → admin approves with UTR
-- **Withdrawals**: User requests → admin approves/rejects with UTR
-- **Referral system**: L1 only (5%) — triggers on investment, not registration
-- **Admin panel**: Users, KYC, deposits, withdrawals, ROI payouts, plans, homepage CMS
+All PHP files live at the **root level** — zero subdirectories for application code. This prevents cPanel/PHP-FPM routing issues that caused HTTP 500 errors with subdirectory approaches.
+
+`index.php` routes every request to the right file:
+```
+GET  /           → home.php
+GET  /login      → login.php
+POST /login      → login.php (processes auth)
+GET  /dashboard  → dashboard.php
+GET  /plans      → plans.php
+GET  /faq        → page.php
+...
+```
 
 ---
 
-## Deployment on DVHosting cPanel
+## First Deploy
 
-### 1. Upload files
-Upload all files to `public_html/` (the domain root — not a subfolder inside it).
-
-### 2. Create database
-cPanel → MySQL Databases → create `CPANELUSER_vanguard` + user with ALL PRIVILEGES.
-
-### 3. Import schema
-phpMyAdmin → import `database/vanguard-cpanel.sql`
-
-### 4. Create `config.php` in root
-```php
-<?php
-return [
-    'app' => [
-        'debug'    => false,
-        'base_url' => 'https://yourdomain.com',
-        'timezone' => 'Asia/Kolkata',
-    ],
-    'database' => [
-        'host'     => 'localhost',
-        'port'     => 3306,
-        'name'     => 'CPANELUSER_vanguard',
-        'username' => 'CPANELUSER_vanguard_db',
-        'password' => 'YOUR_DB_PASSWORD',
-        'charset'  => 'utf8mb4',
-    ],
-];
-```
-
-### 5. Create upload folders
-```
-uploads/images/     chmod 755
-uploads/videos/     chmod 755
-uploads/documents/  chmod 755
-```
-
-### 6. First login
-Visit `yourdomain.com/admin` → `admin@vanguardgroup.in` / `Admin@123456` → **change password immediately**
+1. Upload all files (except `config.php`) to `public_html/`
+2. Create `config.php` from the template (see `deployment-guide.md`)
+3. Import `database/vanguard-cpanel.sql` via phpMyAdmin
+4. Update DB credentials in `config.php`
+5. Visit your domain — default admin: `admin@vanguardgroup.in` / `Admin@123456`
+6. **Change admin password immediately** in Admin panel
 
 ---
 
-## Routes
+## Theme System
 
-| URL | Handler |
-|-----|---------|
-| `/` | Home page |
-| `/login` or `/login.php` | Login (also handles register tab) |
-| `/register` or `/register.php` | Registration |
-| `/logout` | Logout |
-| `/dashboard` | Investor dashboard |
-| `/dashboard/kyc` | KYC upload |
-| `/dashboard/deposit` | Deposit request |
-| `/dashboard/withdrawal` | Withdrawal request |
-| `/dashboard/investments` | Investment history |
-| `/dashboard/wallet` | Wallet & transactions |
-| `/dashboard/referral` | Referral tree & earnings |
-| `/plans` | Public plans page |
-| `/admin` | Admin panel |
-| `/about`, `/nagpur`, `/contact`, `/faq` | Static pages |
+Light mode is the **default**. Users can toggle with the sidebar button. Preference is stored in `localStorage` as `vg_theme`.
+
+```css
+:root { --gold: #c8973a; /* dark amber — visible on white */ }
+[data-theme="dark"] { --gold: #f0c66b; /* bright gold — visible on dark */ }
+```
+
+An anti-flicker inline `<script>` in `<head>` applies the saved theme before paint.
 
 ---
 
 ## Security
 
-- All `app-php/` blocked from direct HTTP access via `.htaccess`
-- `config.php`, `.env`, `.git` blocked from HTTP access
-- PHP execution blocked inside `uploads/`
-- CSRF tokens on all POST forms
-- KYC required before any investment
-- Phone numbers masked (last 4 digits only) in public feeds
-- File uploads: random hex filenames, extension-only stored path
+- `config.php` and `bootstrap.php` blocked from direct HTTP access via `.htaccess`
+- PHP execution blocked in `uploads/` directory
+- CSRF tokens on all forms
+- Passwords hashed with `password_hash()` / `PASSWORD_DEFAULT`
+- KYC required before withdrawal; bank name must match KYC name
+- Admin path guarded with separate session role check
 
 ---
 
 ## Branch
 
-Active development branch: `php`  
-Production deploys from: `php` branch → manual upload to `public_html/`
+Active development: `php` branch → deploy to `main` after testing.
