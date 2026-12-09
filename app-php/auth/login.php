@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
-verify_csrf();
-
-/* Route register form POST to register.php before the login handler */
+/* Route register POST first — register.php has its own verify_csrf(), so don't call it twice */
 if($_SERVER['REQUEST_METHOD']==='POST'&&isset($_POST['name'])){require __DIR__.'/register.php';exit;}
+
+verify_csrf();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $errUrl=!empty($_POST['redirect_error'])?rtrim((string)$_POST['redirect_error'],'?&').'?modal=login':'/login';
