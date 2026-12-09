@@ -101,7 +101,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     $amount=(float)$deposit['amount'];$before=(float)$wallet['balance'];$after=round($before+$amount,2);
     $pdo->prepare("UPDATE wallets SET balance=?,total_credited=total_credited+?,updated_at=NOW() WHERE id=?")->execute([number_format($after,2,'.',''),number_format($amount,2,'.',''),$wallet['id']]);
     $txn='VG-TXN-'.strtoupper(bin2hex(random_bytes(5)));
-    $pdo->prepare("INSERT INTO wallet_transactions(txn_id,user_id,wallet_id,wallet_type,type,category,amount,balance_before,balance_after,reference_type,reference_id,description,narration,status,performed_by,ip_address,created_at,updated_at) VALUES(?,?,?,'main','credit','deposit',?,?,?,'deposit',?,?,?,'completed',?,?,NOW(),NOW())")->execute([$txn,$deposit['user_id'],$wallet['id'],number_format($amount,2,'.',''),number_format($before,2,'.',''),number_format($after,2,'.',''),$id,'Verified deposit '.$deposit['deposit_id'],'Deposit approved · '.$deposit['method'],$u['id'],$_SERVER['REMOTE_ADDR']??null]);
+    $pdo->prepare("INSERT INTO wallet_transactions(txn_id,user_id,wallet_id,wallet_type,type,category,amount,balance_before,balance_after,reference_type,reference_id,description,narration,status,performed_by,ip_address,created_at,updated_at) VALUES(?,?,?,'main','credit','deposit',?,?,?,'deposit',?,?,?,'completed',?,?,NOW(),NOW())")->execute([$txn,$deposit['user_id'],$wallet['id'],number_format($amount,2,'.',''),number_format($before,2,'.',''),number_format($after,2,'.',''),$id,'Verified deposit '.$deposit['deposit_id'],'Deposit approved - '.$deposit['method'],$u['id'],$_SERVER['REMOTE_ADDR']??null]);
     $txnId=(int)$pdo->lastInsertId();
     $pdo->prepare("UPDATE deposits SET status='completed',wallet_credited=1,wallet_credit_txn_id=?,admin_note=?,verified_by=?,verified_at=NOW(),updated_at=NOW() WHERE id=?")->execute([$txnId,$note!==''?$note:null,$u['id'],$id]);
     $pdo->commit();flash('Deposit approved and wallet credited.','success');
@@ -197,7 +197,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    if($action==='reject'){
     /* Return money to wallet */
     $q=$pdo->prepare("SELECT id,balance FROM wallets WHERE user_id=? AND wallet_type=? FOR UPDATE");$q->execute([$wd['user_id'],$wd['wallet_type']]);$wallet=$q->fetch();
-    if($wallet){$before=(float)$wallet['balance'];$after=round($before+(float)$wd['amount'],2);$pdo->prepare("UPDATE wallets SET balance=?,total_debited=GREATEST(0,total_debited-?),updated_at=NOW() WHERE id=?")->execute([number_format($after,2,'.',''),number_format((float)$wd['amount'],2,'.',''),$wallet['id']]);$txn='VG-TXN-'.strtoupper(bin2hex(random_bytes(5)));$pdo->prepare("INSERT INTO wallet_transactions(txn_id,user_id,wallet_id,wallet_type,type,category,amount,balance_before,balance_after,reference_type,reference_id,description,status,performed_by,created_at,updated_at) VALUES(?,?,?,?,'credit','refund',?,?,?,'withdrawal',?,'Withdrawal rejected — refunded','completed',?,NOW(),NOW())")->execute([$txn,$wd['user_id'],$wallet['id'],$wd['wallet_type'],number_format((float)$wd['amount'],2,'.',''),number_format($before,2,'.',''),number_format($after,2,'.',''),$id,$u['id']]);}
+    if($wallet){$before=(float)$wallet['balance'];$after=round($before+(float)$wd['amount'],2);$pdo->prepare("UPDATE wallets SET balance=?,total_debited=GREATEST(0,total_debited-?),updated_at=NOW() WHERE id=?")->execute([number_format($after,2,'.',''),number_format((float)$wd['amount'],2,'.',''),$wallet['id']]);$txn='VG-TXN-'.strtoupper(bin2hex(random_bytes(5)));$pdo->prepare("INSERT INTO wallet_transactions(txn_id,user_id,wallet_id,wallet_type,type,category,amount,balance_before,balance_after,reference_type,reference_id,description,status,performed_by,created_at,updated_at) VALUES(?,?,?,?,'credit','refund',?,?,?,'withdrawal',?,'Withdrawal rejected - refunded','completed',?,NOW(),NOW())")->execute([$txn,$wd['user_id'],$wallet['id'],$wd['wallet_type'],number_format((float)$wd['amount'],2,'.',''),number_format($before,2,'.',''),number_format($after,2,'.',''),$id,$u['id']]);}
     $pdo->prepare("UPDATE withdrawals SET status='rejected',rejection_reason=?,approved_by=?,approved_at=NOW(),updated_at=NOW() WHERE id=?")->execute([$reason!==''?$reason:'Request rejected by admin',$u['id'],$id]);
     $pdo->commit();flash('Withdrawal rejected. Amount refunded to user wallet.','success');
    }else{
@@ -224,7 +224,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     $before=(float)$wallet['balance'];$after=round($before+$payAmt,2);
     $pdo->prepare("UPDATE wallets SET balance=?,total_credited=total_credited+?,updated_at=NOW() WHERE id=?")->execute([number_format($after,2,'.',''),number_format($payAmt,2,'.',''),$wallet['id']]);
     $txn='VG-TXN-'.strtoupper(bin2hex(random_bytes(5)));
-    $description='ROI payout — '.$inv['investment_id'].' · '.ucfirst($inv['payout_frequency']);
+    $description='ROI payout - '.$inv['investment_id'].' - '.ucfirst($inv['payout_frequency']);
     $pdo->prepare("INSERT INTO wallet_transactions(txn_id,user_id,wallet_id,wallet_type,type,category,amount,balance_before,balance_after,reference_type,reference_id,description,status,performed_by,created_at,updated_at) VALUES(?,?,?,'main','credit','roi_payout',?,?,?,'investment',?,?,'completed',?,NOW(),NOW())")->execute([$txn,$inv['user_id'],$wallet['id'],number_format($payAmt,2,'.',''),number_format($before,2,'.',''),number_format($after,2,'.',''),$invId,$description,$u['id']]);
     /* Record in investment_payouts */
     $pno=(int)($inv['payouts_count']??0)+1;
@@ -239,7 +239,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();flash($e->getMessage(),'error');}
  redirect('/admin/'.$module);
 }
-page_start('Admin · '.ucfirst($module));
+page_start('Admin - '.ucfirst($module));
 
 if($module==='dashboard'){
  $safeCount=static function(string $sql):int{try{return (int)db()->query($sql)->fetchColumn();}catch(Throwable $e){return 0;}};

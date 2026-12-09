@@ -99,6 +99,10 @@ if (!$faqs) $faqs = [
 ];
 
 $loggedIn = !empty($_SESSION['user_id']);
+$_am = $_GET['modal'] ?? '';
+$autoModal = $loggedIn ? '' : (in_array($_am,['login','register'],true)?$_am:''); // auto-open on redirect back
+$modalFlash = $loggedIn ? null : take_flash();
+$ref = trim((string)($_GET['ref'] ?? ''));
 $leadSuccess = false;
 $csrfF = csrf_field();
 $baseUrl = app_base_path();
@@ -380,6 +384,72 @@ button{font-family:inherit;cursor:pointer}
   .hero h1{font-size:2rem}
   .nav-ctas .btn-ghost{display:none}
 }
+
+/* ── Extra CSS vars ── */
+:root{--gold-light:rgba(240,198,107,.06);--gold-border:rgba(240,198,107,.2);--shadow-lg:0 8px 40px rgba(0,0,0,.5)}
+
+/* ── Auth Modal ── */
+.auth-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(4px);padding:1rem}
+.auth-modal.open{display:flex}
+.auth-modal-inner{background:#111c30;border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:2rem 2rem 2.5rem;width:100%;max-width:430px;position:relative;box-shadow:0 24px 60px rgba(0,0,0,.7);max-height:90vh;overflow-y:auto}
+.am-close{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);color:var(--muted);width:30px;height:30px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;transition:.2s;line-height:1;padding:0;font-family:inherit}
+.am-close:hover{color:var(--text);border-color:rgba(240,198,107,.4)}
+.am-logo{text-align:center;margin-bottom:1.4rem}
+.am-brand{font-size:21px;font-weight:900;letter-spacing:-.5px}
+.am-brand em{color:var(--gold);font-style:normal;font-size:7px;letter-spacing:2.5px;margin-left:4px}
+.am-logo p{font-size:.74rem;color:var(--muted);margin-top:.2rem}
+.am-flash{padding:.7rem .9rem;border-radius:9px;font-size:.81rem;margin-bottom:.9rem;display:flex;align-items:center;gap:.5rem}
+.am-flash-error{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.18);color:#f87171}
+.am-flash-success{background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.18);color:#10b981}
+.am-tabs{display:flex;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:3px;margin-bottom:1.4rem;gap:3px}
+.am-tab{flex:1;padding:.6rem;border-radius:7px;border:none;background:transparent;color:var(--muted);font:600 .81rem/1 inherit;cursor:pointer;transition:.2s;font-family:inherit}
+.am-tab.active{background:var(--gold);color:#0a0a0a}
+.am-fg{margin-bottom:.85rem}
+.am-fg label{display:block;font-size:.68rem;font-weight:700;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;margin-bottom:.3rem}
+.am-fg input{width:100%;padding:.78rem 1rem;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:9px;color:var(--text);font:inherit;font-size:.9rem;outline:none;transition:border .2s}
+.am-fg input:focus{border-color:var(--gold);background:rgba(240,198,107,.03)}
+.am-fg input::placeholder{color:#2a3550}
+.am-eye{position:relative}
+.am-eye input{padding-right:2.9rem}
+.am-eye-btn{position:absolute;right:.75rem;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:.82rem;padding:.2rem;transition:color .2s;line-height:1;font-family:inherit}
+.am-eye-btn:hover{color:var(--gold)}
+.am-submit{width:100%;padding:.92rem;background:var(--gold);color:#0a0a0a;border:none;border-radius:10px;font:700 .93rem/1 inherit;cursor:pointer;transition:all .2s;margin-top:.8rem;font-family:inherit;letter-spacing:.02em}
+.am-submit:hover{background:#f9d87a;transform:translateY(-1px);box-shadow:0 6px 24px rgba(240,198,107,.3)}
+.am-switch{text-align:center;margin-top:.85rem;font-size:.8rem;color:var(--muted)}
+.am-switch a{color:var(--gold);font-weight:700}
+.am-2col{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+@media(max-width:460px){.am-2col{grid-template-columns:1fr}}
+
+/* ── SVG Map (city section) ── */
+.map-label-top{font-size:.68rem;font-weight:800;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.6rem;text-align:center}
+.mh-map{width:100%;height:auto;display:block;border-radius:12px;background:#111c30;border:1px solid rgba(255,255,255,.08)}
+.msg-city-right{padding:0!important;background:transparent!important;border:none!important;border-radius:0!important;gap:0!important}
+
+/* ── Cities Grid ── */
+.cities-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem}
+.city-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:1.25rem;display:flex;flex-direction:column;gap:.6rem;transition:.2s;position:relative;overflow:hidden}
+.city-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg,0 8px 40px rgba(0,0,0,.5));border-color:rgba(240,198,107,.2)}
+.city-trending{border-color:rgba(240,198,107,.35)!important;background:linear-gradient(135deg,rgba(240,198,107,.06),#111c30)!important}
+.city-card-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.city-icon{font-size:1.3rem}
+.city-badge-pill{font-size:.6rem;font-weight:700;padding:.2rem .55rem;border-radius:20px;border:1px solid var(--border);color:var(--muted);background:rgba(255,255,255,.04)}
+.trending-pill{background:rgba(240,198,107,.18);color:var(--gold);border-color:rgba(240,198,107,.35)}
+.active-pill{background:rgba(37,99,235,.1);color:#60a5fa;border-color:rgba(37,99,235,.25)}
+.upcoming-pill{background:rgba(16,185,129,.1);color:#10b981;border-color:rgba(16,185,129,.25)}
+.dev-pill{background:rgba(148,163,184,.08);color:var(--muted);border-color:rgba(148,163,184,.2)}
+.city-card h3{font-size:1.05rem;font-weight:900;letter-spacing:-.03em;color:var(--text);margin:0}
+.city-state{font-size:.72rem;color:var(--muted);margin-top:-.3rem}
+.city-tags{display:flex;flex-wrap:wrap;gap:.35rem}
+.ctag{font-size:.6rem;font-weight:700;padding:.2rem .5rem;border-radius:14px;border:1px solid var(--border);color:var(--muted);background:rgba(255,255,255,.04)}
+.ctag-active{background:rgba(37,99,235,.08);color:#60a5fa;border-color:rgba(37,99,235,.2)}
+.ctag-upcoming{background:rgba(16,185,129,.08);color:#10b981;border-color:rgba(16,185,129,.2)}
+.ctag-dev{background:rgba(148,163,184,.08);color:var(--muted);border-color:rgba(148,163,184,.15)}
+.city-why{font-size:.78rem;color:var(--muted);line-height:1.6;flex:1}
+.city-roi{display:flex;align-items:center;gap:.5rem;font-size:.75rem;color:var(--muted);border-top:1px solid var(--border);padding-top:.6rem;margin-top:auto}
+.city-roi strong{color:var(--gold)}
+.city-active-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);flex-shrink:0}
+@media(max-width:900px){.cities-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.cities-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -400,8 +470,8 @@ button{font-family:inherit;cursor:pointer}
       <?php if ($loggedIn): ?>
         <a href="<?= u('/dashboard') ?>" class="btn btn-gold">My Dashboard</a>
       <?php else: ?>
-        <a href="<?= u('/login') ?>" class="btn btn-ghost">Login</a>
-        <a href="<?= u('/register') ?>" class="btn btn-gold">Register Free</a>
+        <a href="<?= u('/login') ?>" class="btn btn-ghost" onclick="openAuthModal('login');return false;">Login</a>
+        <a href="<?= u('/register') ?>" class="btn btn-gold" onclick="openAuthModal('register');return false;">Register Free</a>
       <?php endif; ?>
     </div>
     <button class="mob-toggle" onclick="document.getElementById('mobMenu').classList.toggle('open')" aria-label="Menu">☰</button>
@@ -416,7 +486,7 @@ button{font-family:inherit;cursor:pointer}
     <?php if ($loggedIn): ?>
       <a href="<?= u('/dashboard') ?>" class="btn btn-gold">My Dashboard</a>
     <?php else: ?>
-      <a href="<?= u('/register') ?>" class="btn btn-gold">Register Free →</a>
+      <a href="<?= u('/register') ?>" class="btn btn-gold" onclick="openAuthModal('register');return false;">Register Free →</a>
     <?php endif; ?>
   </nav>
 </header>
@@ -432,7 +502,7 @@ button{font-family:inherit;cursor:pointer}
     </h1>
     <p class="hero-sub"><?= $heroSub ?></p>
     <div class="hero-cta">
-      <a href="<?= u('/register') ?>" class="btn btn-gold btn-lg">Start Investing Free →</a>
+      <a href="<?= u('/register') ?>" class="btn btn-gold btn-lg" onclick="openAuthModal('register');return false;">Start Investing Free →</a>
       <a href="#how-it-works" class="btn btn-ghost btn-lg">See How It Works</a>
     </div>
     <div class="trust-row">
@@ -499,15 +569,142 @@ button{font-family:inherit;cursor:pointer}
       </div>
     </div>
     <div class="msg-city-right">
-      <div style="font-size:.7rem;font-weight:800;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.25rem">Why Invest Here?</div>
-      <div class="city-badge"><div class="city-badge-ico">🏗</div><div class="city-badge-txt"><strong>MIHAN SEZ &amp; Airport</strong><span>Asia's largest multimodal hub · 2,00,000 jobs targeted</span></div></div>
-      <div class="city-badge"><div class="city-badge-ico">🛤</div><div class="city-badge-txt"><strong>Samruddhi Corridor</strong><span>Nagpur–Mumbai ₹1L Cr expressway · land appreciation 3×</span></div></div>
-      <div class="city-badge"><div class="city-badge-ico">🚇</div><div class="city-badge-txt"><strong>Metro Phase 2</strong><span>Butibori industrial corridor · ₹4,200 Cr approved</span></div></div>
-      <div class="city-badge"><div class="city-badge-ico">🏙</div><div class="city-badge-txt"><strong>Smart City Mission</strong><span>₹955 Cr committed · 25 lakh+ population</span></div></div>
-      <div class="city-badge"><div class="city-badge-ico">🏭</div><div class="city-badge-txt"><strong>Butibori MIDC</strong><span>Largest industrial zone in Vidarbha · 100% occupancy</span></div></div>
-      <div style="margin-top:.5rem;padding:1rem;background:rgba(240,198,107,.06);border:1px solid rgba(240,198,107,.15);border-radius:10px;font-size:.8rem;line-height:1.6;color:var(--muted)">
-        🌐 While Nagpur is our primary focus, Vanguard invests across Maharashtra, Pune, Mumbai, Hyderabad and Delhi NCR — wherever the numbers are right for our investors.
+      <div class="map-label-top">Maharashtra &amp; Central India — Where We Invest</div>
+      <svg class="mh-map" viewBox="0 0 520 380" xmlns="http://www.w3.org/2000/svg" aria-label="Maharashtra investment map">
+        <path d="M60,120 L80,100 L110,95 L140,80 L170,70 L200,75 L220,65 L250,60 L275,70 L300,65 L330,75 L360,70 L390,80 L410,100 L430,120 L440,145 L445,170 L440,200 L430,225 L415,245 L400,265 L380,280 L360,295 L335,305 L310,310 L290,315 L265,310 L240,315 L215,320 L195,310 L175,295 L155,280 L135,265 L115,250 L95,230 L75,210 L60,190 L50,165 L55,140 Z" fill="rgba(200,151,58,0.07)" stroke="rgba(200,151,58,0.3)" stroke-width="1.5"/>
+        <ellipse cx="260" cy="185" rx="230" ry="150" fill="none" stroke="rgba(200,151,58,.06)" stroke-width="1" stroke-dasharray="4,6"/>
+        <line x1="378" y1="178" x2="130" y2="230" stroke="rgba(200,151,58,.18)" stroke-width="1.5" stroke-dasharray="6,5"/>
+        <line x1="378" y1="178" x2="390" y2="255" stroke="rgba(200,151,58,.15)" stroke-width="1.2" stroke-dasharray="4,5"/>
+        <line x1="378" y1="178" x2="290" y2="160" stroke="rgba(200,151,58,.15)" stroke-width="1.2" stroke-dasharray="4,5"/>
+        <line x1="378" y1="178" x2="210" y2="130" stroke="rgba(200,151,58,.12)" stroke-width="1" stroke-dasharray="4,6"/>
+        <line x1="378" y1="178" x2="130" y2="140" stroke="rgba(200,151,58,.12)" stroke-width="1" stroke-dasharray="4,6"/>
+        <circle cx="68" cy="225" r="8" fill="rgba(100,149,237,.2)" stroke="#6495ed" stroke-width="1.5"/>
+        <text x="78" y="224" font-size="9" fill="#9aaac4" font-family="Inter,sans-serif" font-weight="600">Mumbai</text>
+        <text x="78" y="234" font-size="7.5" fill="#5a6a8a" font-family="Inter,sans-serif">Active</text>
+        <circle cx="130" cy="232" r="7" fill="rgba(100,149,237,.18)" stroke="#6495ed" stroke-width="1.4"/>
+        <text x="140" y="231" font-size="9" fill="#9aaac4" font-family="Inter,sans-serif" font-weight="600">Pune</text>
+        <text x="140" y="241" font-size="7.5" fill="#5a6a8a" font-family="Inter,sans-serif">Active</text>
+        <circle cx="130" cy="142" r="5" fill="rgba(148,163,184,.15)" stroke="rgba(148,163,184,.4)" stroke-width="1.2"/>
+        <text x="137" y="145" font-size="8" fill="#5a6a8a" font-family="Inter,sans-serif">Nashik</text>
+        <text x="137" y="155" font-size="6.5" fill="#5a6a8a" font-family="Inter,sans-serif" opacity=".7">Developing</text>
+        <circle cx="210" cy="135" r="5" fill="rgba(148,163,184,.15)" stroke="rgba(148,163,184,.4)" stroke-width="1.2"/>
+        <text x="217" y="133" font-size="8" fill="#5a6a8a" font-family="Inter,sans-serif">Aurangabad</text>
+        <text x="217" y="143" font-size="6.5" fill="#5a6a8a" font-family="Inter,sans-serif" opacity=".7">Developing</text>
+        <circle cx="292" cy="162" r="5" fill="rgba(148,163,184,.15)" stroke="rgba(148,163,184,.35)" stroke-width="1.2"/>
+        <text x="300" y="160" font-size="8" fill="#5a6a8a" font-family="Inter,sans-serif">Akola</text>
+        <text x="300" y="170" font-size="6.5" fill="#5a6a8a" font-family="Inter,sans-serif" opacity=".7">Developing</text>
+        <circle cx="333" cy="148" r="5.5" fill="rgba(16,185,129,.15)" stroke="#10b981" stroke-width="1.3"/>
+        <text x="341" y="146" font-size="8" fill="#9aaac4" font-family="Inter,sans-serif" font-weight="600">Amravati</text>
+        <text x="341" y="156" font-size="6.5" fill="#10b981" font-family="Inter,sans-serif">Upcoming</text>
+        <circle cx="362" cy="208" r="5" fill="rgba(148,163,184,.15)" stroke="rgba(148,163,184,.35)" stroke-width="1.2"/>
+        <text x="370" y="207" font-size="8" fill="#5a6a8a" font-family="Inter,sans-serif">Wardha</text>
+        <text x="370" y="217" font-size="6.5" fill="#5a6a8a" font-family="Inter,sans-serif" opacity=".7">Developing</text>
+        <circle cx="390" cy="258" r="5" fill="rgba(148,163,184,.15)" stroke="rgba(148,163,184,.35)" stroke-width="1.2"/>
+        <text x="398" y="257" font-size="8" fill="#5a6a8a" font-family="Inter,sans-serif">Chandrapur</text>
+        <text x="398" y="267" font-size="6.5" fill="#5a6a8a" font-family="Inter,sans-serif" opacity=".7">Developing</text>
+        <circle cx="338" cy="225" r="4.5" fill="rgba(148,163,184,.12)" stroke="rgba(148,163,184,.3)" stroke-width="1"/>
+        <text x="346" y="228" font-size="7.5" fill="#5a6a8a" font-family="Inter,sans-serif">Yavatmal</text>
+        <circle cx="250" cy="262" r="4.5" fill="rgba(148,163,184,.12)" stroke="rgba(148,163,184,.3)" stroke-width="1"/>
+        <text x="258" y="265" font-size="7.5" fill="#5a6a8a" font-family="Inter,sans-serif">Nanded</text>
+        <circle cx="378" cy="178" r="22" fill="none" stroke="rgba(200,151,58,.2)" stroke-width="1"><animate attributeName="r" values="20;32;20" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.4;0;0.4" dur="2.4s" repeatCount="indefinite"/></circle>
+        <circle cx="378" cy="178" r="16" fill="rgba(200,151,58,.18)" stroke="rgba(200,151,58,.5)" stroke-width="1.5"><animate attributeName="r" values="14;20;14" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.6;0.1;0.6" dur="2.4s" repeatCount="indefinite"/></circle>
+        <circle cx="378" cy="178" r="10" fill="#f0c66b" stroke="#fff" stroke-width="2"/>
+        <text x="378" y="182" text-anchor="middle" font-size="8" fill="#0a0a0a" font-family="Inter,sans-serif" font-weight="900">*</text>
+        <rect x="348" y="192" width="62" height="20" rx="5" fill="#f0c66b" opacity=".95"/>
+        <text x="379" y="206" text-anchor="middle" font-size="8" fill="#0a0a0a" font-family="Inter,sans-serif" font-weight="900">NAGPUR #1</text>
+        <text x="348" y="222" font-size="7" fill="#f0c66b" font-family="Inter,sans-serif" font-weight="800">TRENDING</text>
+        <polygon points="371,240 375,248 367,248" fill="#059669" opacity=".8"/>
+        <text x="378" y="248" font-size="6.5" fill="#9aaac4" font-family="Inter,sans-serif">MIHAN</text>
+        <polygon points="348,185 352,193 344,193" fill="#2563eb" opacity=".7"/>
+        <text x="320" y="192" font-size="6.5" fill="#9aaac4" font-family="Inter,sans-serif">Butibori</text>
+        <polygon points="358,162 362,170 354,170" fill="#7c3aed" opacity=".7"/>
+        <text x="336" y="168" font-size="6.5" fill="#9aaac4" font-family="Inter,sans-serif">Hingna</text>
+        <rect x="22" y="300" width="168" height="68" rx="6" fill="#111c30" opacity=".85" stroke="rgba(200,151,58,.2)" stroke-width="1"/>
+        <circle cx="38" cy="317" r="5" fill="#f0c66b"/><text x="47" y="321" font-size="7.5" fill="#f1f5ff" font-family="Inter,sans-serif" font-weight="700">Nagpur - Primary (Trending)</text>
+        <circle cx="38" cy="333" r="4.5" fill="rgba(100,149,237,.4)" stroke="#6495ed" stroke-width="1"/><text x="47" y="337" font-size="7.5" fill="#9aaac4" font-family="Inter,sans-serif">Active investment city</text>
+        <circle cx="38" cy="349" r="3.5" fill="rgba(16,185,129,.3)" stroke="#10b981" stroke-width="1"/><text x="47" y="353" font-size="7.5" fill="#9aaac4" font-family="Inter,sans-serif">Upcoming city</text>
+        <circle cx="38" cy="362" r="3" fill="rgba(148,163,184,.3)" stroke="rgba(148,163,184,.5)" stroke-width="1"/><text x="47" y="366" font-size="7" fill="#5a6a8a" font-family="Inter,sans-serif">Developing / under study</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ── CITIES WE INVEST IN ────────────────────────────────── -->
+<section class="section" id="cities" style="border-top:1px solid var(--border)">
+  <div class="wrap">
+    <div class="section-head" style="text-align:center">
+      <div class="chip">🗺 Investment Footprint</div>
+      <div class="sh" style="margin-top:.6rem">Cities Where Your Money Works</div>
+      <div class="sh-sub">Nagpur is booming right now — Vanguard is already in position across developing India</div>
+    </div>
+    <div class="cities-grid">
+      <div class="city-card city-trending">
+        <div class="city-card-top"><div class="city-icon">🏙</div><div class="city-badge-pill trending-pill">🔥 TRENDING #1</div></div>
+        <h3>Nagpur</h3><div class="city-state">Maharashtra · Vidarbha</div>
+        <div class="city-tags"><span class="ctag ctag-active">Primary Market</span><span class="ctag">Zero Mile City</span><span class="ctag">MIHAN SEZ</span><span class="ctag">Metro Phase 2</span></div>
+        <p class="city-why">India's geographic center — every national highway, rail and air corridor passes through. ₹1L Cr+ in live infra projects. Fastest-growing Tier-2 city in India right now.</p>
+        <div class="city-roi"><span>ROI: <strong>10–18% p.a.</strong></span><span class="city-active-dot"></span><span>Active · Accepting</span></div>
       </div>
+      <div class="city-card">
+        <div class="city-card-top"><div class="city-icon">🌆</div><div class="city-badge-pill active-pill">✅ Active</div></div>
+        <h3>Pune</h3><div class="city-state">Maharashtra · Pune Division</div>
+        <div class="city-tags"><span class="ctag ctag-active">Active</span><span class="ctag">IT Hub</span><span class="ctag">Hinjewadi Ph.4</span></div>
+        <p class="city-why">India's fastest-growing IT city. Hinjewadi Phase 4 pre-leased before ground break. Rising demand for logistics, housing and commercial real estate in ring-road belt.</p>
+        <div class="city-roi"><span>ROI: <strong>12–17% p.a.</strong></span><span class="city-active-dot" style="background:#2563eb"></span><span>Active</span></div>
+      </div>
+      <div class="city-card">
+        <div class="city-card-top"><div class="city-icon">🌃</div><div class="city-badge-pill active-pill">✅ Active</div></div>
+        <h3>Mumbai</h3><div class="city-state">Maharashtra · Konkan</div>
+        <div class="city-tags"><span class="ctag ctag-active">Active</span><span class="ctag">Select Projects</span><span class="ctag">Coastal Road</span></div>
+        <p class="city-why">Selective premium projects in Navi Mumbai expansion zones and BKC-adjacent commercial corridors. Mumbai Coastal Road &amp; Trans-Harbour Link driving peripheral land appreciation.</p>
+        <div class="city-roi"><span>ROI: <strong>12–16% p.a.</strong></span><span class="city-active-dot" style="background:#2563eb"></span><span>Active</span></div>
+      </div>
+      <div class="city-card">
+        <div class="city-card-top"><div class="city-icon">🌇</div><div class="city-badge-pill upcoming-pill">🚀 Upcoming</div></div>
+        <h3>Amravati</h3><div class="city-state">Maharashtra · Vidarbha</div>
+        <div class="city-tags"><span class="ctag ctag-upcoming">Upcoming</span><span class="ctag">MIDC Expansion</span><span class="ctag">Solar Corridor</span></div>
+        <p class="city-why">Vidarbha's fastest-developing city. MIDC expansion &amp; solar energy corridors. Land prices still affordable — early-bird advantage for Vanguard investors.</p>
+        <div class="city-roi"><span>Projected: <strong>14–19% p.a.</strong></span><span class="city-active-dot" style="background:#10b981"></span><span>Launching soon</span></div>
+      </div>
+      <div class="city-card">
+        <div class="city-card-top"><div class="city-icon">🏭</div><div class="city-badge-pill upcoming-pill">🚀 Upcoming</div></div>
+        <h3>Wardha</h3><div class="city-state">Maharashtra · Vidarbha</div>
+        <div class="city-tags"><span class="ctag ctag-upcoming">Upcoming</span><span class="ctag">Textile Hub</span><span class="ctag">Ring Road</span></div>
+        <p class="city-why">Adjacent to Nagpur on Samruddhi Corridor. Textile and agri-processing MIDC zones. Land appreciation wave arriving from Nagpur mega-project spill-over.</p>
+        <div class="city-roi"><span>Projected: <strong>13–18% p.a.</strong></span><span class="city-active-dot" style="background:#10b981"></span><span>Q2 2026</span></div>
+      </div>
+      <div class="city-card">
+        <div class="city-card-top"><div class="city-icon">⚡</div><div class="city-badge-pill upcoming-pill">🚀 Upcoming</div></div>
+        <h3>Chandrapur</h3><div class="city-state">Maharashtra · Vidarbha</div>
+        <div class="city-tags"><span class="ctag ctag-upcoming">Upcoming</span><span class="ctag">Power City</span><span class="ctag">Mining Corridor</span></div>
+        <p class="city-why">India's power capital — largest thermal plant + coal corridor. Massive industrial demand. New logistics and warehousing belt around Ballarpur industrial zone.</p>
+        <div class="city-roi"><span>Projected: <strong>12–17% p.a.</strong></span><span class="city-active-dot" style="background:#10b981"></span><span>Q3 2026</span></div>
+      </div>
+      <div class="city-card">
+        <div class="city-card-top"><div class="city-icon">📡</div><div class="city-badge-pill dev-pill">📋 Developing</div></div>
+        <h3>Akola</h3><div class="city-state">Maharashtra · Vidarbha</div>
+        <div class="city-tags"><span class="ctag ctag-dev">Under Study</span><span class="ctag">Agri-trade Hub</span></div>
+        <p class="city-why">Cotton &amp; soybean trade capital of Vidarbha. National Textile University campus. Under site study for warehousing &amp; agri-storage corridor investments.</p>
+        <div class="city-roi"><span>Under study</span><span class="city-active-dot" style="background:#94a3b8"></span><span>2026–27</span></div>
+      </div>
+      <div class="city-card">
+        <div class="city-card-top"><div class="city-icon">🔬</div><div class="city-badge-pill dev-pill">📋 Developing</div></div>
+        <h3>Hyderabad</h3><div class="city-state">Telangana · South India</div>
+        <div class="city-tags"><span class="ctag ctag-dev">Under Study</span><span class="ctag">Pharma City</span><span class="ctag">ORR Belt</span></div>
+        <p class="city-why">India's pharma &amp; biotech hub. Outer Ring Road belt opening 50,000 acres of investment-grade land. Vanguard team on-ground for site evaluation since Jan 2025.</p>
+        <div class="city-roi"><span>Under study</span><span class="city-active-dot" style="background:#94a3b8"></span><span>2026</span></div>
+      </div>
+      <div class="city-card">
+        <div class="city-card-top"><div class="city-icon">🏛</div><div class="city-badge-pill dev-pill">📋 Developing</div></div>
+        <h3>Delhi NCR</h3><div class="city-state">Delhi · Haryana · UP</div>
+        <div class="city-tags"><span class="ctag ctag-dev">Under Study</span><span class="ctag">Jewar Airport</span><span class="ctag">RRTS</span></div>
+        <p class="city-why">Jewar International Airport under construction — largest in India. RRTS Rapid Rail Corridor connecting 8 NCR cities. Vanguard studying Noida Extension and Greater Noida zones.</p>
+        <div class="city-roi"><span>Under study</span><span class="city-active-dot" style="background:#94a3b8"></span><span>2026–27</span></div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:2rem;padding:1.25rem 2rem;background:rgba(240,198,107,.06);border:1px solid rgba(240,198,107,.2);border-radius:12px;font-size:.85rem;color:var(--muted);max-width:720px;margin-inline:auto;line-height:1.75">
+      <strong style="color:var(--gold);font-size:.95rem">Nagpur first. Always.</strong><br>
+      Our roots, our HQ and our deepest due diligence are in Nagpur. While we watch and prepare other cities, the best returns for 2025–26 are right here — in the city you already know is growing.
     </div>
   </div>
 </section>
@@ -747,7 +944,7 @@ button{font-family:inherit;cursor:pointer}
       <h2><?= e($ctaTitle) ?></h2>
       <p><?= e($ctaSub) ?></p>
       <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
-        <a href="<?= u('/register') ?>" class="btn btn-gold btn-lg">Create Free Account →</a>
+        <a href="<?= u('/register') ?>" class="btn btn-gold btn-lg" onclick="openAuthModal('register');return false;">Create Free Account →</a>
         <a href="<?= u('/contact') ?>" class="btn btn-ghost btn-lg">Talk to Us First</a>
       </div>
       <div class="trust-row">
@@ -819,6 +1016,95 @@ button{font-family:inherit;cursor:pointer}
   </div>
 </footer>
 
+<?php if (!$loggedIn): ?>
+<!-- ── AUTH MODAL ─────────────────────────────────────────── -->
+<div class="auth-modal" id="authModal" onclick="authModalBg(event)">
+  <div class="auth-modal-inner">
+    <button class="am-close" onclick="closeAuthModal()" aria-label="Close">&times;</button>
+    <div class="am-logo">
+      <div class="am-brand"><?= e($siteName) ?><em>GROUP</em></div>
+      <p>Nagpur's #1 Real Asset Investment Platform</p>
+    </div>
+    <?php if ($modalFlash): ?>
+    <div class="am-flash am-flash-<?= e($modalFlash['type'] ?? 'info') ?>"><?= e($modalFlash['message'] ?? '') ?></div>
+    <?php endif; ?>
+    <div class="am-tabs">
+      <button class="am-tab active" id="amTabLogin" onclick="amShowTab('login')">Sign In</button>
+      <button class="am-tab" id="amTabRegister" onclick="amShowTab('register')">Register Free</button>
+    </div>
+    <!-- LOGIN FORM -->
+    <div id="amLoginForm">
+      <form method="post" action="<?= u('/login') ?>">
+        <?= csrf_field() ?>
+        <input type="hidden" name="redirect_error" value="/">
+        <div class="am-fg">
+          <label>Email or Mobile Number</label>
+          <input type="text" name="identity" required placeholder="email@example.com or 9823000000" autocomplete="username">
+        </div>
+        <div class="am-fg">
+          <label>Password</label>
+          <div class="am-eye">
+            <input type="password" name="password" id="amLPwd" required placeholder="Your password" autocomplete="current-password">
+            <button type="button" class="am-eye-btn" onclick="amTogEye('amLPwd',this)">&#128065;</button>
+          </div>
+        </div>
+        <button type="submit" class="am-submit">&#128272; Sign In to Dashboard</button>
+      </form>
+      <div class="am-switch">New here? <a href="#" onclick="amShowTab('register');return false;">Create free account &rarr;</a></div>
+    </div>
+    <!-- REGISTER FORM -->
+    <div id="amRegisterForm" style="display:none">
+      <form method="post" action="<?= u('/login') ?>">
+        <?= csrf_field() ?>
+        <input type="hidden" name="redirect_error" value="/">
+        <div class="am-fg">
+          <label>Full Name</label>
+          <input type="text" name="name" required placeholder="Rahul Deshmukh" autocomplete="name">
+        </div>
+        <div class="am-2col">
+          <div class="am-fg">
+            <label>Email</label>
+            <input type="email" name="email" required placeholder="email@example.com" autocomplete="email">
+          </div>
+          <div class="am-fg">
+            <label>Mobile</label>
+            <input type="tel" name="mobile" required placeholder="9823000000" inputmode="numeric">
+          </div>
+        </div>
+        <div class="am-fg">
+          <label>Password</label>
+          <div class="am-eye">
+            <input type="password" name="password" id="amRPwd" required placeholder="Min 10 characters" autocomplete="new-password" oninput="amCheckMatch()">
+            <button type="button" class="am-eye-btn" onclick="amTogEye('amRPwd',this)">&#128065;</button>
+          </div>
+        </div>
+        <div class="am-fg">
+          <label>Confirm Password</label>
+          <div class="am-eye">
+            <input type="password" name="password_confirm" id="amRPwd2" required placeholder="Re-enter password" autocomplete="new-password" oninput="amCheckMatch()">
+            <button type="button" class="am-eye-btn" onclick="amTogEye('amRPwd2',this)">&#128065;</button>
+          </div>
+          <span id="amMatchHint" style="font-size:.7rem;margin-top:.3rem;display:block;min-height:1rem"></span>
+        </div>
+        <?php if ($ref !== ''): ?>
+        <div class="am-fg">
+          <label>Referral Code</label>
+          <input type="text" name="referral_code" value="<?= e($ref) ?>" readonly style="opacity:.6">
+        </div>
+        <?php else: ?>
+        <div class="am-fg">
+          <label>Referral Code <span style="font-weight:400;text-transform:none;font-size:.65rem">(optional)</span></label>
+          <input type="text" name="referral_code" placeholder="e.g. VG10023" autocomplete="off">
+        </div>
+        <?php endif; ?>
+        <button type="submit" class="am-submit" id="amRegBtn">&#128640; Create Free Account</button>
+      </form>
+      <div class="am-switch">Already have an account? <a href="#" onclick="amShowTab('login');return false;">Sign in &rarr;</a></div>
+    </div>
+  </div>
+</div>
+<?php endif; ?>
+
 <!-- ── FLOATING BUTTONS ───────────────────────────────────── -->
 <a href="https://wa.me/<?= e($whatsapp) ?>?text=Hi%20<?= rawurlencode($siteName) ?>%2C%20I%27d%20like%20to%20know%20more%20about%20investing." class="wa-fab" target="_blank" rel="noopener" title="WhatsApp">💬</a>
 <button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top">↑</button>
@@ -847,7 +1133,7 @@ const sr = new IntersectionObserver(entries => {
     }
   });
 }, {threshold:.08});
-document.querySelectorAll('.proj-card,.trust-card,.plan-card,.testi-card,.city-stat,.step-box,.city-badge').forEach(el => {
+document.querySelectorAll('.proj-card,.trust-card,.plan-card,.testi-card,.city-stat,.step-box,.city-badge,.city-card').forEach(el => {
   el.style.opacity = '0';
   el.style.transform = 'translateY(22px)';
   el.style.transition = 'opacity .4s ease, transform .4s ease';
@@ -875,6 +1161,47 @@ function calc() {
   document.getElementById('rPayout').textContent    = fmt(payout);
 }
 calc();
+
+// Auth Modal
+function openAuthModal(tab) {
+  const m = document.getElementById('authModal');
+  if (!m) return;
+  m.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  amShowTab(tab || 'login');
+}
+function closeAuthModal() {
+  const m = document.getElementById('authModal');
+  if (m) { m.classList.remove('open'); document.body.style.overflow = ''; }
+}
+function authModalBg(e) { if (e.target === document.getElementById('authModal')) closeAuthModal(); }
+function amShowTab(tab) {
+  const isLogin = tab === 'login';
+  document.getElementById('amLoginForm').style.display = isLogin ? '' : 'none';
+  document.getElementById('amRegisterForm').style.display = isLogin ? 'none' : '';
+  document.getElementById('amTabLogin').classList.toggle('active', isLogin);
+  document.getElementById('amTabRegister').classList.toggle('active', !isLogin);
+}
+function amTogEye(id, btn) {
+  const inp = document.getElementById(id);
+  if (!inp) return;
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  btn.style.opacity = inp.type === 'text' ? '1' : '.5';
+}
+function amCheckMatch() {
+  const p1 = document.getElementById('amRPwd').value;
+  const p2 = document.getElementById('amRPwd2').value;
+  const hint = document.getElementById('amMatchHint');
+  const btn = document.getElementById('amRegBtn');
+  if (!p2) { hint.textContent = ''; btn.disabled = false; return; }
+  const ok = p1 === p2;
+  hint.textContent = ok ? 'Passwords match' : 'Passwords do not match';
+  hint.style.color = ok ? '#10b981' : '#f87171';
+  btn.disabled = !ok;
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAuthModal(); });
+// Auto-open modal if redirected back after login/register error
+<?php if ($autoModal): ?>openAuthModal('<?= $autoModal ?>');<?php endif; ?>
 
 // FAQ accordion
 function toggleFaq(i) {

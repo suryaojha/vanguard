@@ -4,7 +4,9 @@ require __DIR__.'/app-php/bootstrap.php';
 $path=app_request_path();
 $path=rtrim($path,'/') ?: '/';
 $routes=[
- '/login'=>'auth/login.php','/login.php'=>'auth/login.php','/register'=>'auth/register.php','/logout'=>'auth/logout.php',
+ '/login'=>'auth/login.php','/login.php'=>'auth/login.php','/signin'=>'auth/login.php',
+ '/register'=>'auth/login.php','/signup'=>'auth/login.php',
+ '/logout'=>'auth/logout.php',
  '/dashboard'=>'user/dashboard.php','/admin'=>'admin/index.php','/plans'=>'public/plans.php',
  '/dashboard/investments'=>'user/section.php','/dashboard/wallet'=>'user/section.php',
  '/dashboard/referral'=>'user/section.php','/dashboard/support'=>'user/section.php',
@@ -30,4 +32,4 @@ if(preg_match('#^/uploads/([a-z]+)/([a-zA-Z0-9._-]+)$#',$path,$m)){
  $f=__DIR__.'/uploads/'.$m[1].'/'.$m[2];
  if(is_file($f)){$ext=strtolower(pathinfo($f,PATHINFO_EXTENSION));$mimes=['jpg'=>'image/jpeg','jpeg'=>'image/jpeg','png'=>'image/png','webp'=>'image/webp','gif'=>'image/gif','mp4'=>'video/mp4','webm'=>'video/webm'];header('Content-Type:'.($mimes[$ext]??'application/octet-stream'));header('Content-Length:'.filesize($f));header('Cache-Control:public,max-age=86400');readfile($f);exit;}
 }
-http_response_code(404);echo '<!doctype html><meta name="viewport" content="width=device-width"><h1>404 — Page Not Found</h1><a href="/">← Go Home</a>';
+http_response_code(404);echo '<!doctype html><meta name="viewport" content="width=device-width"><h1>404 - Page Not Found</h1><a href="/">Go Home</a>';

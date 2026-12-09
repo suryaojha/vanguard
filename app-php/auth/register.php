@@ -2,6 +2,7 @@
 declare(strict_types=1);
 verify_csrf();
 if ($_SERVER['REQUEST_METHOD']==='POST') {
+    $errUrl=!empty($_POST['redirect_error'])?rtrim((string)$_POST['redirect_error'],'?&').'?modal=register':'/register';
     $name    = trim((string)($_POST['name']??''));
     $email   = strtolower(trim((string)($_POST['email']??'')));
     $mobile  = preg_replace('/\D+/','',(string)($_POST['mobile']??''));
@@ -9,11 +10,11 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
     $confirm = (string)($_POST['password_confirm']??'');
     $ref     = trim((string)($_POST['referral_code']??($_GET['ref']??'')));
 
-    if (strlen($name)<2) { flash('Enter your full name (at least 2 characters).','error'); redirect('/register'); }
-    if (!filter_var($email,FILTER_VALIDATE_EMAIL)) { flash('Enter a valid email address.','error'); redirect('/register'); }
-    if (!preg_match('/^[0-9]{10,15}$/',$mobile)) { flash('Enter a valid 10-digit mobile number.','error'); redirect('/register'); }
-    if (strlen($password)<10) { flash('Password must be at least 10 characters long.','error'); redirect('/register'); }
-    if ($password !== $confirm) { flash('Passwords do not match. Please re-enter.','error'); redirect('/register'); }
+    if (strlen($name)<2) { flash('Enter your full name (at least 2 characters).','error'); redirect($errUrl); }
+    if (!filter_var($email,FILTER_VALIDATE_EMAIL)) { flash('Enter a valid email address.','error'); redirect($errUrl); }
+    if (!preg_match('/^[0-9]{10,15}$/',$mobile)) { flash('Enter a valid 10-digit mobile number.','error'); redirect($errUrl); }
+    if (strlen($password)<10) { flash('Password must be at least 10 characters long.','error'); redirect($errUrl); }
+    if ($password !== $confirm) { flash('Passwords do not match. Please re-enter.','error'); redirect($errUrl); }
 
     $pdo=db(); $pdo->beginTransaction();
     try {
@@ -33,7 +34,8 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
         $pdo->commit();
         session_regenerate_id(true);
         $_SESSION['user_id']=$uid;
-        flash('Account created successfully! Complete your KYC to start investing.','success');
+        unset($_SESSION['_last_tab']);
+        flash('Account created! Complete your KYC to start investing.','success');
         redirect('/dashboard');
     } catch(Throwable $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
@@ -46,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
                     : 'Registration failed. Please check your details or contact support.'))
             : $e->getMessage();
         flash($msg,'error');
-        redirect('/register');
+        redirect($errUrl);
     }
 }
 
@@ -56,7 +58,7 @@ page_start('Create account');
 <section class="auth-card register-card">
   <div class="auth-kicker">VANGUARD MEMBERSHIP</div>
   <h1>Create your account</h1>
-  <p>Join thousands of investors earning 10–18% p.a. from Nagpur's real estate boom.</p>
+  <p>Join thousands of investors earning 10-18% p.a. from Nagpur's real estate boom.</p>
   <form method="post" class="register-form" id="regForm">
     <?= csrf_field() ?>
     <label for="reg-name">Full name</label>
@@ -78,7 +80,7 @@ page_start('Create account');
     <label for="reg-referral">Referral code <span class="muted">(optional)</span></label>
     <input id="reg-referral" name="referral_code" value="<?= $ref_val ?>" autocomplete="off" placeholder="Enter referral code if you have one">
 
-    <button class="btn primary register-submit" type="submit" id="regBtn">Create account →</button>
+    <button class="btn primary register-submit" type="submit" id="regBtn">Create account &rarr;</button>
   </form>
   <p class="auth-switch">Already registered? <a href="/login">Sign in</a></p>
 </section>
@@ -89,8 +91,8 @@ function checkPwMatch(){
   const msg=document.getElementById('pw-match-msg');
   const btn=document.getElementById('regBtn');
   if(c.length===0){msg.style.display='none';btn.disabled=false;return;}
-  if(p===c){msg.style.display='block';msg.style.color='#059669';msg.textContent='✓ Passwords match';btn.disabled=false;}
-  else{msg.style.display='block';msg.style.color='#dc2626';msg.textContent='✗ Passwords do not match';btn.disabled=true;}
+  if(p===c){msg.style.display='block';msg.style.color='#059669';msg.textContent='Passwords match';btn.disabled=false;}
+  else{msg.style.display='block';msg.style.color='#dc2626';msg.textContent='Passwords do not match';btn.disabled=true;}
 }
 </script>
 <?php page_end(); ?>
