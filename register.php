@@ -5,14 +5,14 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
     $errUrl=!empty($_POST['redirect_error'])?rtrim((string)$_POST['redirect_error'],'?&').'?modal=register':'/register';
     $name    = trim((string)($_POST['name']??''));
     $email   = strtolower(trim((string)($_POST['email']??'')));
-    $mobile  = preg_replace('/\D+/','',(string)($_POST['mobile']??''));
+    $mobile  = trim((string)($_POST['mobile']??''));
     $password= (string)($_POST['password']??'');
     $confirm = (string)($_POST['password_confirm']??'');
     $ref     = trim((string)($_POST['referral_code']??($_GET['ref']??'')));
 
     if (strlen($name)<2) { flash('Enter your full name (at least 2 characters).','error'); redirect($errUrl); }
     if (!filter_var($email,FILTER_VALIDATE_EMAIL)) { flash('Enter a valid email address.','error'); redirect($errUrl); }
-    if (!preg_match('/^[0-9]{10,15}$/',$mobile)) { flash('Enter a valid 10-digit mobile number.','error'); redirect($errUrl); }
+    if (!preg_match('/^[0-9]{10}$/',$mobile)) { flash('Mobile number must be exactly 10 digits — numbers only, no letters, spaces or +91.','error'); redirect($errUrl); }
     if (strlen($password)<10) { flash('Password must be at least 10 characters long.','error'); redirect($errUrl); }
     if ($password !== $confirm) { flash('Passwords do not match. Please re-enter.','error'); redirect($errUrl); }
 
@@ -28,6 +28,10 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
         $q=$pdo->prepare("INSERT INTO users(name,email,mobile,password,referral_code,referred_by,created_at,updated_at) VALUES(?,?,?,?,?,?,NOW(),NOW())");
         $q->execute([$name,$email,$mobile,password_hash($password,PASSWORD_DEFAULT),$code,$referrer]);
         $uid=(int)$pdo->lastInsertId();
+        if($referrer){
+            try{$rate=(float)($pdo->query("SELECT commission_percentage FROM referral_level_configs WHERE level=1 AND is_active=1")->fetchColumn()?:0);}catch(Throwable $e2){$rate=0.0;}
+            $pdo->prepare("INSERT INTO referrals(referrer_id,referred_id,level,commission_rate,commission_amount,investment_amount,status,created_at,updated_at) VALUES(?,?,1,?,0,0,'pending',NOW(),NOW())")->execute([$referrer,$uid,$rate]);
+        }
         foreach(['main','deposit','investment','referral','bonus'] as $wallet){
             $pdo->prepare("INSERT INTO wallets(user_id,wallet_type,balance,created_at,updated_at) VALUES(?,?,0,NOW(),NOW())")->execute([$uid,$wallet]);
         }
@@ -68,7 +72,7 @@ page_start('Create account');
     <input id="reg-email" type="email" name="email" autocomplete="email" placeholder="name@example.com" required>
 
     <label for="reg-mobile">Mobile number</label>
-    <input id="reg-mobile" name="mobile" type="tel" inputmode="numeric" pattern="[0-9]{10,15}" minlength="10" maxlength="15" autocomplete="tel" placeholder="10-digit mobile number" required>
+    <input id="reg-mobile" name="mobile" type="tel" inputmode="numeric" maxlength="10" minlength="10" pattern="[0-9]{10}" title="Enter exactly 10 digits (numbers only)" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)" autocomplete="tel" placeholder="10-digit mobile number" required>
 
     <label for="reg-password">Password</label>
     <input id="reg-password" type="password" name="password" minlength="10" autocomplete="new-password" placeholder="At least 10 characters" required oninput="checkPwMatch()">

@@ -1,15 +1,18 @@
 <?php
 declare(strict_types=1);
-$u=require_login();$pdo=db();
+$u=require_login();$pdo=db();ensure_schema();
 if($_SERVER['REQUEST_METHOD']==='POST'){
  verify_csrf();
+ $back=back_url('/dashboard/withdrawal');
  try{
   $amount=filter_var($_POST['amount']??null,FILTER_VALIDATE_FLOAT);
   $method=$_POST['payout_method']??'bank';
   $type=$_POST['type']??'earnings';
+  $wt=(string)($_POST['wallet_type']??'main');if(!in_array($wt,['main','referral','bonus'],true))$wt='main';
   if(!$amount||$amount<=0)throw new RuntimeException('Enter a valid withdrawal amount.');
   if(!in_array($method,['bank','upi'],true))throw new RuntimeException('Select a valid payout method.');
   if(!in_array($type,['earnings','referral_commission','principal'],true))throw new RuntimeException('Select a valid withdrawal type.');
+  if($wt==='referral')$type='referral_commission';
   if($u['kyc_status']!=='approved')throw new RuntimeException('Your KYC must be approved before you can request a withdrawal.');
   $pdo->beginTransaction();
   $setting=$pdo->query("SELECT * FROM withdrawal_settings ORDER BY id LIMIT 1")->fetch() ?: ['is_enabled'=>1,'min_amount'=>500,'max_amount_per_day'=>100000,'tds_percentage'=>0];
@@ -17,26 +20,41 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   if($amount<(float)$setting['min_amount'])throw new RuntimeException('Minimum withdrawal amount is ₹'.number_format((float)$setting['min_amount'],2).'.');
   $day=$pdo->prepare("SELECT COALESCE(SUM(amount),0) FROM withdrawals WHERE user_id=? AND status NOT IN ('rejected','cancelled') AND DATE(created_at)=CURDATE()");$day->execute([$u['id']]);
   if((float)$day->fetchColumn()+$amount>(float)$setting['max_amount_per_day'])throw new RuntimeException('Daily withdrawal limit exceeded.');
+  $norm=static fn(string $s):string=>preg_replace('/\s+/',' ',strtolower(trim($s)));
   $bankId=null;
-  if($method==='upi'){
+  if(!empty($_POST['bank_account_id'])){
+   $q=$pdo->prepare("SELECT id,account_holder_name FROM user_bank_accounts WHERE id=? AND user_id=? AND account_number IS NOT NULL AND is_verified=1 AND deleted_at IS NULL");$q->execute([(int)$_POST['bank_account_id'],$u['id']]);$sb=$q->fetch();
+   if(!$sb)throw new RuntimeException('Choose one of your admin-approved bank accounts.');
+   if($norm($sb['account_holder_name'])!==$norm((string)$u['name']))throw new RuntimeException('Saved account name does not match your KYC name.');
+   $bankId=$sb['id'];$method='bank';
+  }elseif(true){throw new RuntimeException('Withdrawals go only to an admin-approved saved bank account. Add one in Profile.');
+  }elseif($method==='upi'){
    $upi=strtolower(trim((string)($_POST['upi_id']??'')));
    if(!preg_match('/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z0-9.-]{2,64}$/',$upi))throw new RuntimeException('Enter a valid UPI ID, for example name@bank.');
    $q=$pdo->prepare("SELECT id FROM user_bank_accounts WHERE user_id=? AND upi_id=? LIMIT 1");$q->execute([$u['id'],$upi]);$bankId=$q->fetchColumn();
    if(!$bankId){$pdo->prepare("INSERT INTO user_bank_accounts(user_id,account_holder_name,account_number,ifsc_code,bank_name,upi_id,created_at,updated_at) VALUES(?,?,NULL,NULL,NULL,?,NOW(),NOW())")->execute([$u['id'],$u['name'],$upi]);$bankId=$pdo->lastInsertId();}
   }else{
-   $holder=trim((string)($_POST['account_holder_name']??''));$number=preg_replace('/\\s+/','',(string)($_POST['account_number']??''));$ifsc=strtoupper(trim((string)($_POST['ifsc_code']??'')));$bank=trim((string)($_POST['bank_name']??''));
+   $holder=trim((string)($_POST['account_holder_name']??''));$number=preg_replace('/\s+/','',(string)($_POST['account_number']??''));$ifsc=strtoupper(trim((string)($_POST['ifsc_code']??'')));$bank=trim((string)($_POST['bank_name']??''));
    if($holder===''||!preg_match('/^[0-9]{6,30}$/',$number)||!preg_match('/^[A-Z]{4}0[A-Z0-9]{6}$/',$ifsc)||$bank==='')throw new RuntimeException('Enter account holder, bank name, account number and a valid IFSC.');
+   if($norm($holder)!==$norm((string)$u['name']))throw new RuntimeException('Bank account name must exactly match your registered/KYC name ('.$u['name'].').');
    $q=$pdo->prepare("SELECT id FROM user_bank_accounts WHERE user_id=? AND account_number=? AND ifsc_code=? LIMIT 1");$q->execute([$u['id'],$number,$ifsc]);$bankId=$q->fetchColumn();
    if(!$bankId){$pdo->prepare("INSERT INTO user_bank_accounts(user_id,account_holder_name,account_number,ifsc_code,bank_name,created_at,updated_at) VALUES(?,?,?,?,?,NOW(),NOW())")->execute([$u['id'],$holder,$number,$ifsc,$bank]);$bankId=$pdo->lastInsertId();}
   }
-  $balance=$pdo->prepare("SELECT COALESCE(SUM(balance),0) FROM wallets WHERE user_id=? AND is_active=1 AND wallet_type='main'");$balance->execute([$u['id']]);$available=(float)$balance->fetchColumn();
-  if($amount>$available)throw new RuntimeException('Insufficient withdrawable wallet balance. Available: ₹'.number_format($available,2).'.');
+  $q=$pdo->prepare("SELECT id,balance FROM wallets WHERE user_id=? AND wallet_type=? AND is_active=1 FOR UPDATE");$q->execute([$u['id'],$wt]);$wallet=$q->fetch();
+  $available=$wallet?(float)$wallet['balance']:0.0;
+  if(!$wallet||$amount>$available)throw new RuntimeException('Insufficient balance in that wallet. Available: ₹'.number_format($available,2).'.');
   $tds=(float)($setting['tds_percentage']??0);$tdsAmount=round($amount*$tds/100,2);$net=$amount-$tdsAmount;
   $id='VG-WDR-'.strtoupper(bin2hex(random_bytes(4)));
-  $pdo->prepare("INSERT INTO withdrawals(withdrawal_id,user_id,bank_account_id,wallet_type,amount,tds_percentage,tds_amount,net_amount,type,status,payout_method,created_at,updated_at) VALUES(?,?,?,'main',?,?,?,?,?,'pending',?,NOW(),NOW())")
-      ->execute([$id,$u['id'],$bankId,$amount,$tds,$tdsAmount,$net,$type,$method]);
-  $pdo->commit();flash('Withdrawal request submitted for admin review. No wallet funds have been deducted yet.','success');redirect('/dashboard/withdrawal');
- }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();flash($e->getMessage(),'error');redirect('/dashboard/withdrawal');}
+  $pdo->prepare("INSERT INTO withdrawals(withdrawal_id,user_id,bank_account_id,wallet_type,amount,tds_percentage,tds_amount,net_amount,type,status,payout_method,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,'pending',?,NOW(),NOW())")
+      ->execute([$id,$u['id'],$bankId,$wt,$amount,$tds,$tdsAmount,$net,$type,$method]);
+  $wid=(int)$pdo->lastInsertId();
+  /* Hold the funds now; an admin rejection refunds them, an approval pays out. */
+  $before=$available;$after=round($before-$amount,2);
+  $pdo->prepare("UPDATE wallets SET balance=?,total_debited=total_debited+?,updated_at=NOW() WHERE id=?")->execute([number_format($after,2,'.',''),number_format($amount,2,'.',''),$wallet['id']]);
+  $pdo->prepare("INSERT INTO wallet_transactions(txn_id,user_id,wallet_id,wallet_type,type,category,amount,balance_before,balance_after,reference_type,reference_id,description,narration,status,performed_by,ip_address,created_at,updated_at) VALUES(?,?,?,?,'debit','withdrawal',?,?,?,'withdrawal',?,?,?,'completed',?,?,NOW(),NOW())")
+      ->execute(['VG-TXN-'.strtoupper(bin2hex(random_bytes(5))),$u['id'],$wallet['id'],$wt,number_format($amount,2,'.',''),number_format($before,2,'.',''),number_format($after,2,'.',''),$wid,'Withdrawal request '.$id,'Withdrawal requested - '.$id,$u['id'],$_SERVER['REMOTE_ADDR']??null]);
+  $pdo->commit();flash('Withdrawal request submitted. The amount is held until an administrator pays it out (or refunds it if rejected).','success');redirect($back);
+ }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();flash($e->getMessage(),'error');redirect($back);}
 }
 $q=$pdo->prepare("SELECT COALESCE(SUM(balance),0) FROM wallets WHERE user_id=? AND is_active=1 AND wallet_type IN ('main','referral','bonus')");$q->execute([$u['id']]);$available=(float)$q->fetchColumn();
 $q=$pdo->prepare("SELECT w.withdrawal_id,w.amount,w.net_amount,w.type,w.status,w.payout_method,w.created_at,b.upi_id,b.account_number,b.ifsc_code,b.bank_name FROM withdrawals w LEFT JOIN user_bank_accounts b ON b.id=w.bank_account_id WHERE w.user_id=? ORDER BY w.created_at DESC LIMIT 50");$q->execute([$u['id']]);$rows=$q->fetchAll();

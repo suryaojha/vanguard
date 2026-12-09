@@ -1,8 +1,10 @@
 ---
 deployment:
   tasks:
+    # Flat layout: every PHP/CSS/HTML file lives in the repo root and goes to public_html.
+    # config.php (server credentials) is preserved, never overwritten.
     - /bin/test -f /home/vang228684/public_html/config.php
-    - /bin/mkdir -p /home/vang228684/public_html/app-php
-    - /bin/cp -f index.php /home/vang228684/public_html/index.php
-    - /bin/cp -f .htaccess /home/vang228684/public_html/.htaccess
-    - /bin/cp -R app-php/. /home/vang228684/public_html/app-php/
+    - /bin/cp -f /home/vang228684/public_html/config.php /home/vang228684/config.keep.php
+    - /bin/cp -f *.php *.css *.html .htaccess .user.ini /home/vang228684/public_html/
+    - /bin/cp -f /home/vang228684/config.keep.php /home/vang228684/public_html/config.php
+    - /bin/mkdir -p /home/vang228684/public_html/uploads/videos /home/vang228684/public_html/uploads/projects /home/vang228684/public_html/storage/kyc

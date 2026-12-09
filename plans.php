@@ -24,7 +24,7 @@ if ($slug !== '') {
     <div class="section">
       <div class="wrap" style="max-width:720px">
         <div class="card">
-          <div style="font-size:4rem;font-weight:900;color:var(--gold);line-height:1;margin-bottom:.5rem"><?= htmlspecialchars((string)$p['roi_percentage'],ENT_QUOTES,'UTF-8') ?><span style="font-size:1.2rem;color:var(--muted)">% p.a.</span></div>
+          <div style="font-size:4rem;font-weight:900;color:var(--gold);line-height:1;margin-bottom:.5rem"><?= pct1($p['roi_percentage']) ?><span style="font-size:1.2rem;color:var(--muted)">% p.a.</span></div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.5rem 0">
             <div><div style="font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700">Minimum</div><div style="font-weight:800;font-size:1.1rem">₹<?= number_format((float)$p['min_amount']) ?></div></div>
             <div><div style="font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700">Duration</div><div style="font-weight:800;font-size:1.1rem"><?= htmlspecialchars((string)$p['min_duration_months'],ENT_QUOTES,'UTF-8') ?>–<?= htmlspecialchars((string)($p['max_duration_months']??'open'),ENT_QUOTES,'UTF-8') ?> months</div></div>
@@ -51,13 +51,6 @@ if ($slug !== '') {
 $plans = [];
 if ($pdo) try { $plans = $pdo->query("SELECT id,name,slug,short_description,roi_percentage,plan_type,payout_frequency,min_amount,max_amount,min_duration_months,max_duration_months,risk_level,target_city,is_featured FROM investment_plans WHERE is_active=1 AND deleted_at IS NULL ORDER BY is_featured DESC,sort_order,id")->fetchAll(); } catch (Throwable) {}
 
-if (!$plans) $plans = [
-    ['name'=>'Starter','slug'=>'starter','roi_percentage'=>10,'min_amount'=>5000,'min_duration_months'=>3,'max_duration_months'=>12,'payout_frequency'=>'monthly','short_description'=>'Perfect for first-time investors. Start small, earn monthly.','is_featured'=>0,'target_city'=>'Pan India'],
-    ['name'=>'Growth','slug'=>'growth','roi_percentage'=>12,'min_amount'=>50000,'min_duration_months'=>6,'max_duration_months'=>24,'payout_frequency'=>'monthly','short_description'=>'Build your investment portfolio steadily with steady monthly ROI.','is_featured'=>1,'target_city'=>'Nagpur'],
-    ['name'=>'Premium','slug'=>'premium','roi_percentage'=>15,'min_amount'=>200000,'min_duration_months'=>12,'max_duration_months'=>36,'payout_frequency'=>'monthly','short_description'=>'Accelerate your wealth creation with our most popular plan.','is_featured'=>0,'target_city'=>'Nagpur'],
-    ['name'=>'Elite 24M','slug'=>'elite-24m','roi_percentage'=>17,'min_amount'=>500000,'min_duration_months'=>24,'max_duration_months'=>24,'payout_frequency'=>'monthly','short_description'=>'High-yield long-term investment for serious wealth building.','is_featured'=>0,'target_city'=>'Nagpur'],
-    ['name'=>'Ultra 36M','slug'=>'ultra-36m','roi_percentage'=>18,'min_amount'=>1000000,'min_duration_months'=>36,'max_duration_months'=>36,'payout_frequency'=>'monthly','short_description'=>'Maximum return plan — VIP support, dedicated relationship manager.','is_featured'=>0,'target_city'=>'Nagpur'],
-];
 
 vg_layout_start('Investment Plans', 'plans');
 ?>
@@ -74,7 +67,7 @@ vg_layout_start('Investment Plans', 'plans');
         $featured = !empty($p['is_featured']) || $i === 1; ?>
       <div class="plan-card <?= $featured ? 'featured' : '' ?>">
         <?php if ($featured): ?><div class="plan-badge">POPULAR</div><?php endif; ?>
-        <div class="plan-roi"><sup>%</sup><?= htmlspecialchars((string)$p['roi_percentage'],ENT_QUOTES,'UTF-8') ?><sub> p.a.</sub></div>
+        <div class="plan-roi"><sup>%</sup><?= pct1($p['roi_percentage']) ?><sub> p.a.</sub></div>
         <div class="plan-name"><?= htmlspecialchars((string)$p['name'],ENT_QUOTES,'UTF-8') ?></div>
         <div class="plan-dur"><?= (int)($p['min_duration_months']??12) ?> months · Min ₹<?= number_format((float)($p['min_amount']??5000)) ?></div>
         <div class="plan-desc"><?= htmlspecialchars((string)($p['short_description']??'Monthly ROI paid to your wallet.'),ENT_QUOTES,'UTF-8') ?></div>

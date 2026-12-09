@@ -15,10 +15,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$row || !password_verify($password,(string)$row['password']) || $row['status']!=='active') {
         usleep(250000); flash('Invalid credentials or account not active.','error'); redirect($errUrl);
     }
+    if(is_admin(['id'=>$row['id']])){flash('Administrators sign in from the separate admin console.','error');redirect('/admin/login');}
     session_regenerate_id(true); $_SESSION['user_id']=(int)$row['id'];
     db()->prepare("UPDATE users SET last_login_at=NOW(),last_login_ip=? WHERE id=?")->execute([$_SERVER['REMOTE_ADDR']??null,$row['id']]);
-    $q=db()->prepare("SELECT 1 FROM user_roles ur JOIN roles r ON r.id=ur.role_id WHERE ur.user_id=? AND r.slug IN ('admin','super-admin') LIMIT 1");
-    $q->execute([$row['id']]); redirect($q->fetchColumn()?'/admin':'/dashboard');
+    redirect('/dashboard');
 }
 
 $flash = take_flash();
@@ -146,7 +146,7 @@ h1{font-size:1.4rem;font-weight:900;margin-bottom:.25rem;letter-spacing:-.03em}
           </div>
           <div class="form-group">
             <label>Mobile Number</label>
-            <input type="tel" name="mobile" placeholder="9823000000" inputmode="numeric" pattern="[0-9]{10,15}" required>
+            <input type="tel" name="mobile" placeholder="9823000000" inputmode="numeric" maxlength="10" minlength="10" pattern="[0-9]{10}" title="Enter exactly 10 digits (numbers only)" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)" autocomplete="tel" required>
           </div>
           <div class="form-group">
             <label>Password</label>

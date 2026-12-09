@@ -54,50 +54,27 @@ $ctaTitle   = hs('cta_title', '₹5,000 is All You Need to Start');
 $ctaSub     = hs('cta_sub',   'Join 4,800+ investors already earning monthly passive income with Vanguard Group. Registration takes 2 minutes.');
 
 /* ── DB data ───────────────────────────────────────────────── */
-$plans = dbRows("SELECT name,roi_percentage,min_amount,min_duration_months,short_description,is_featured FROM investment_plans WHERE is_active=1 AND deleted_at IS NULL ORDER BY roi_percentage LIMIT 5");
-if (!$plans) $plans = [
-    ['name'=>'Starter',   'roi_percentage'=>10,'min_amount'=>5000,    'min_duration_months'=>3,  'short_description'=>'Perfect for first-time investors','is_featured'=>0],
-    ['name'=>'Growth',    'roi_percentage'=>12,'min_amount'=>50000,   'min_duration_months'=>6,  'short_description'=>'Build your investment portfolio','is_featured'=>1],
-    ['name'=>'Premium',   'roi_percentage'=>15,'min_amount'=>200000,  'min_duration_months'=>12, 'short_description'=>'Accelerate your wealth creation','is_featured'=>0],
-    ['name'=>'Elite 24M', 'roi_percentage'=>17,'min_amount'=>500000,  'min_duration_months'=>24, 'short_description'=>'High-yield long-term investment','is_featured'=>0],
-    ['name'=>'Ultra 36M', 'roi_percentage'=>18,'min_amount'=>1000000, 'min_duration_months'=>36, 'short_description'=>'Maximum return, VIP benefits','is_featured'=>0],
-];
-
-$projects = dbRows("SELECT name,city,project_type AS category,description,banner_image,CONCAT(IFNULL(expected_roi_min,12),'–',IFNULL(expected_roi_max,20),'%') AS expected_return FROM featured_projects WHERE is_active=1 ORDER BY is_featured DESC,sort_order LIMIT 6");
-if (!$projects) $projects = [
-    ['name'=>'MIHAN Logistics Hub Phase 2','city'=>'Nagpur','category'=>'Infrastructure','description'=>'Multi-modal logistics hub co-funded by NHAI. 2.4 lakh sq.ft. warehouse complex adjacent to Nagpur airport.','banner_image'=>'','expected_return'=>'22%'],
-    ['name'=>'Nagpur Metro Extension','city'=>'Nagpur','category'=>'Transport','description'=>'Phase 2 metro extension connecting Butibori industrial zone. ₹4,200 Cr approved project.','banner_image'=>'','expected_return'=>'19%'],
-    ['name'=>'Smart City Township — Hingna','city'=>'Nagpur','category'=>'Real Estate','description'=>'300-acre integrated township under Smart City Mission. 4,500 residential units.','banner_image'=>'','expected_return'=>'24%'],
-    ['name'=>'Pune-Nagpur Expressway Corridor','city'=>'Pune','category'=>'Highway','description'=>'NH-553 service road commercial development alongside the new expressway. 15 km stretch.','banner_image'=>'','expected_return'=>'18%'],
-    ['name'=>'Amravati Industrial Zone','city'=>'Amravati','category'=>'Industrial','description'=>'Road, power & water infrastructure for new MIDC industrial zone. Government-approved.','banner_image'=>'','expected_return'=>'20%'],
-    ['name'=>'Navi Mumbai Data Centre Park','city'=>'Navi Mumbai','category'=>'Technology','description'=>'10-acre data centre campus. Long-term lease with two Tier-1 tenants already signed.','banner_image'=>'','expected_return'=>'21%'],
-];
-
+$plans = dbRows("SELECT id,name,slug,roi_percentage,min_amount,max_amount,min_duration_months,short_description,banner_image,is_featured FROM investment_plans WHERE is_active=1 AND deleted_at IS NULL ORDER BY sort_order,id LIMIT 9");
+$projects = dbRows("SELECT name,city,project_type AS category,description,banner_image,CONCAT(FORMAT(IFNULL(expected_roi_min,0),1),'–',FORMAT(IFNULL(expected_roi_max,0),1),'%') AS expected_return FROM featured_projects WHERE is_active=1 AND deleted_at IS NULL ORDER BY is_featured DESC,sort_order,id LIMIT 6");
+$cities = dbRows("SELECT name,state,map_query FROM cities WHERE is_active=1 ORDER BY is_primary DESC,sort_order,name");
+if (!$cities) $cities = [['name'=>'Nagpur','state'=>'Maharashtra','map_query'=>'']];
+$hours = hs('working_hours','');
+$socials = array_filter(['Facebook'=>hs('facebook',''),'Instagram'=>hs('instagram',''),'YouTube'=>hs('youtube',''),'X'=>hs('twitter',''),'LinkedIn'=>hs('linkedin',''),'Telegram'=>hs('telegram_link','')]);
+$mapQ = hs('map_query','');
+$reports = dbRows("SELECT title,description,file_url,report_date FROM reports WHERE is_published=1 ORDER BY COALESCE(report_date,DATE(created_at)) DESC,id DESC LIMIT 6");
+$posts = dbRows("SELECT title,slug,excerpt,featured_image,type,published_at FROM blogs WHERE is_published=1 ORDER BY published_at DESC LIMIT 3");
 $testimonials = dbRows("SELECT name AS author_name,city AS author_city,rating,review AS quote FROM testimonials WHERE is_approved=1 ORDER BY sort_order LIMIT 3");
-if (!$testimonials) $testimonials = [
-    ['author_name'=>'Rahul Deshmukh','author_city'=>'Nagpur','rating'=>5,'quote'=>'I invested ₹2 Lakh in the Premium Plan 14 months ago. Received monthly ROI without a single delay. Withdrawn twice — both times money in bank within 6 hours.'],
-    ['author_name'=>'Priya Sharma',   'author_city'=>'Pune',  'rating'=>5,'quote'=>'My sister referred me. Joined with ₹50,000, now have referred 8 friends. Between my own ROI and referral income I earn ₹7,000+ per month passively.'],
-    ['author_name'=>'Suresh Kulkarni','author_city'=>'Nagpur','rating'=>5,'quote'=>'As a retired govt employee I wanted safe, steady income. Vanguard\'s 15% plan beats FD rates 3x. KYC was done in one day. Dashboard is easy even for me.'],
-];
 
 $faqs = dbRows("SELECT question,answer FROM faqs WHERE is_active=1 ORDER BY sort_order,id LIMIT 8");
-$homeVideos = dbRows("SELECT title,description,video_type,video_id,thumbnail_url FROM videos WHERE is_active=1 AND deleted_at IS NULL AND requires_kyc=0 ORDER BY is_featured DESC,sort_order,id LIMIT 6");
+$homeVideos = dbRows("SELECT title,description,video_type,video_id,video_url,file_path,thumbnail_url FROM videos WHERE is_active=1 AND deleted_at IS NULL AND requires_kyc=0 ORDER BY is_featured DESC,sort_order,id LIMIT 6");
 /* ── Contact-form lead capture ── */
 if($_SERVER['REQUEST_METHOD']==='POST'&&!empty($_POST['lead_name'])){
  verify_csrf();
- $ln=trim((string)($_POST['lead_name']??''));$lm=preg_replace('/\D+/','',(string)($_POST['lead_mobile']??''));$le=trim((string)($_POST['lead_email']??''));$lmsg=trim((string)($_POST['lead_message']??''));
- if($ln!==''&&preg_match('/^[0-9]{10,15}$/',$lm)){
+ $ln=trim((string)($_POST['lead_name']??''));$lm=trim((string)($_POST['lead_mobile']??''));$le=trim((string)($_POST['lead_email']??''));$lmsg=trim((string)($_POST['lead_message']??''));
+ if($ln!==''&&preg_match('/^[0-9]{10}$/',$lm)){
   try{db()->prepare("INSERT INTO leads(name,email,mobile,city,type,message,created_at,updated_at) VALUES(?,?,?,'Nagpur','inquiry',?,NOW(),NOW())")->execute([$ln,filter_var($le,FILTER_VALIDATE_EMAIL)?$le:null,$lm,$lmsg]);$leadSuccess=true;}catch(Throwable){}
  }
 }
-if (!$faqs) $faqs = [
-    ['question'=>'Is my money safe with Vanguard Group?','answer'=>'Yes. Your funds are deployed into government-approved, real-asset backed projects — not stocks, derivatives or crypto. Every investment is documented with a signed agreement, and all projects have government approvals before we invest.'],
-    ['question'=>'What is the minimum investment amount?','answer'=>'You can start with as little as ₹5,000 in the Starter Plan. There is no maximum limit — investors on our Elite Plan invest up to ₹50 Lakh. All plans pay monthly ROI.'],
-    ['question'=>'How is my monthly ROI paid?','answer'=>'On the 1st of every month, your ROI is automatically credited to your Vanguard wallet. You can then transfer it to your bank account via NEFT/IMPS — typically arrives within 2–6 hours.'],
-    ['question'=>'What documents do I need for KYC?','answer'=>'PAN card and Aadhaar card. Optionally a cancelled cheque or bank passbook for withdrawal. Upload photos in your dashboard — our team approves within 24 hours.'],
-    ['question'=>'Can I withdraw my principal early?','answer'=>'Monthly ROI can be withdrawn any time — no restriction. Principal withdrawal before the plan end date may incur a 2% early exit charge. After the plan matures, 100% principal is returned.'],
-    ['question'=>'How does the referral program work?','answer'=>'You get a unique referral link. When someone registers and invests using your link, you earn a commission. Commissions go up to 5 levels deep — meaning you earn from your referrals\' referrals too.'],
-];
 
 $loggedIn = !empty($_SESSION['user_id']);
 $_am = $_GET['modal'] ?? '';
@@ -667,62 +644,12 @@ body{padding-left:240px}
       </div>
     </div>
     <div class="msg-city-right">
-      <div class="map-label-top">Maharashtra &amp; Central India — Where We Invest</div>
-      <svg class="mh-map" viewBox="0 0 520 380" xmlns="http://www.w3.org/2000/svg" aria-label="Maharashtra investment map">
-        <path d="M60,120 L80,100 L110,95 L140,80 L170,70 L200,75 L220,65 L250,60 L275,70 L300,65 L330,75 L360,70 L390,80 L410,100 L430,120 L440,145 L445,170 L440,200 L430,225 L415,245 L400,265 L380,280 L360,295 L335,305 L310,310 L290,315 L265,310 L240,315 L215,320 L195,310 L175,295 L155,280 L135,265 L115,250 L95,230 L75,210 L60,190 L50,165 L55,140 Z" fill="rgba(200,151,58,0.07)" stroke="rgba(200,151,58,0.3)" stroke-width="1.5"/>
-        <ellipse cx="260" cy="185" rx="230" ry="150" fill="none" stroke="rgba(200,151,58,.06)" stroke-width="1" stroke-dasharray="4,6"/>
-        <line x1="378" y1="178" x2="130" y2="230" stroke="rgba(200,151,58,.18)" stroke-width="1.5" stroke-dasharray="6,5"/>
-        <line x1="378" y1="178" x2="390" y2="255" stroke="rgba(200,151,58,.15)" stroke-width="1.2" stroke-dasharray="4,5"/>
-        <line x1="378" y1="178" x2="290" y2="160" stroke="rgba(200,151,58,.15)" stroke-width="1.2" stroke-dasharray="4,5"/>
-        <line x1="378" y1="178" x2="210" y2="130" stroke="rgba(200,151,58,.12)" stroke-width="1" stroke-dasharray="4,6"/>
-        <line x1="378" y1="178" x2="130" y2="140" stroke="rgba(200,151,58,.12)" stroke-width="1" stroke-dasharray="4,6"/>
-        <circle cx="68" cy="225" r="8" fill="rgba(100,149,237,.2)" stroke="#6495ed" stroke-width="1.5"/>
-        <text x="78" y="224" font-size="9" fill="#9aaac4" font-family="Inter,sans-serif" font-weight="600">Mumbai</text>
-        <text x="78" y="234" font-size="7.5" fill="#5a6a8a" font-family="Inter,sans-serif">Active</text>
-        <circle cx="130" cy="232" r="7" fill="rgba(100,149,237,.18)" stroke="#6495ed" stroke-width="1.4"/>
-        <text x="140" y="231" font-size="9" fill="#9aaac4" font-family="Inter,sans-serif" font-weight="600">Pune</text>
-        <text x="140" y="241" font-size="7.5" fill="#5a6a8a" font-family="Inter,sans-serif">Active</text>
-        <circle cx="130" cy="142" r="5" fill="rgba(148,163,184,.15)" stroke="rgba(148,163,184,.4)" stroke-width="1.2"/>
-        <text x="137" y="145" font-size="8" fill="#5a6a8a" font-family="Inter,sans-serif">Nashik</text>
-        <text x="137" y="155" font-size="6.5" fill="#5a6a8a" font-family="Inter,sans-serif" opacity=".7">Developing</text>
-        <circle cx="210" cy="135" r="5" fill="rgba(148,163,184,.15)" stroke="rgba(148,163,184,.4)" stroke-width="1.2"/>
-        <text x="217" y="133" font-size="8" fill="#5a6a8a" font-family="Inter,sans-serif">Aurangabad</text>
-        <text x="217" y="143" font-size="6.5" fill="#5a6a8a" font-family="Inter,sans-serif" opacity=".7">Developing</text>
-        <circle cx="292" cy="162" r="5" fill="rgba(148,163,184,.15)" stroke="rgba(148,163,184,.35)" stroke-width="1.2"/>
-        <text x="300" y="160" font-size="8" fill="#5a6a8a" font-family="Inter,sans-serif">Akola</text>
-        <text x="300" y="170" font-size="6.5" fill="#5a6a8a" font-family="Inter,sans-serif" opacity=".7">Developing</text>
-        <circle cx="333" cy="148" r="5.5" fill="rgba(16,185,129,.15)" stroke="#10b981" stroke-width="1.3"/>
-        <text x="341" y="146" font-size="8" fill="#9aaac4" font-family="Inter,sans-serif" font-weight="600">Amravati</text>
-        <text x="341" y="156" font-size="6.5" fill="#10b981" font-family="Inter,sans-serif">Upcoming</text>
-        <circle cx="362" cy="208" r="5" fill="rgba(148,163,184,.15)" stroke="rgba(148,163,184,.35)" stroke-width="1.2"/>
-        <text x="370" y="207" font-size="8" fill="#5a6a8a" font-family="Inter,sans-serif">Wardha</text>
-        <text x="370" y="217" font-size="6.5" fill="#5a6a8a" font-family="Inter,sans-serif" opacity=".7">Developing</text>
-        <circle cx="390" cy="258" r="5" fill="rgba(148,163,184,.15)" stroke="rgba(148,163,184,.35)" stroke-width="1.2"/>
-        <text x="398" y="257" font-size="8" fill="#5a6a8a" font-family="Inter,sans-serif">Chandrapur</text>
-        <text x="398" y="267" font-size="6.5" fill="#5a6a8a" font-family="Inter,sans-serif" opacity=".7">Developing</text>
-        <circle cx="338" cy="225" r="4.5" fill="rgba(148,163,184,.12)" stroke="rgba(148,163,184,.3)" stroke-width="1"/>
-        <text x="346" y="228" font-size="7.5" fill="#5a6a8a" font-family="Inter,sans-serif">Yavatmal</text>
-        <circle cx="250" cy="262" r="4.5" fill="rgba(148,163,184,.12)" stroke="rgba(148,163,184,.3)" stroke-width="1"/>
-        <text x="258" y="265" font-size="7.5" fill="#5a6a8a" font-family="Inter,sans-serif">Nanded</text>
-        <circle cx="378" cy="178" r="22" fill="none" stroke="rgba(200,151,58,.2)" stroke-width="1"><animate attributeName="r" values="20;32;20" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.4;0;0.4" dur="2.4s" repeatCount="indefinite"/></circle>
-        <circle cx="378" cy="178" r="16" fill="rgba(200,151,58,.18)" stroke="rgba(200,151,58,.5)" stroke-width="1.5"><animate attributeName="r" values="14;20;14" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.6;0.1;0.6" dur="2.4s" repeatCount="indefinite"/></circle>
-        <circle cx="378" cy="178" r="10" fill="#f0c66b" stroke="#fff" stroke-width="2"/>
-        <text x="378" y="182" text-anchor="middle" font-size="8" fill="#0a0a0a" font-family="Inter,sans-serif" font-weight="900">*</text>
-        <rect x="348" y="192" width="62" height="20" rx="5" fill="#f0c66b" opacity=".95"/>
-        <text x="379" y="206" text-anchor="middle" font-size="8" fill="#0a0a0a" font-family="Inter,sans-serif" font-weight="900">NAGPUR #1</text>
-        <text x="348" y="222" font-size="7" fill="#f0c66b" font-family="Inter,sans-serif" font-weight="800">TRENDING</text>
-        <polygon points="371,240 375,248 367,248" fill="#059669" opacity=".8"/>
-        <text x="378" y="248" font-size="6.5" fill="#9aaac4" font-family="Inter,sans-serif">MIHAN</text>
-        <polygon points="348,185 352,193 344,193" fill="#2563eb" opacity=".7"/>
-        <text x="320" y="192" font-size="6.5" fill="#9aaac4" font-family="Inter,sans-serif">Butibori</text>
-        <polygon points="358,162 362,170 354,170" fill="#7c3aed" opacity=".7"/>
-        <text x="336" y="168" font-size="6.5" fill="#9aaac4" font-family="Inter,sans-serif">Hingna</text>
-        <rect x="22" y="300" width="168" height="68" rx="6" fill="#111c30" opacity=".85" stroke="rgba(200,151,58,.2)" stroke-width="1"/>
-        <circle cx="38" cy="317" r="5" fill="#f0c66b"/><text x="47" y="321" font-size="7.5" fill="#f1f5ff" font-family="Inter,sans-serif" font-weight="700">Nagpur - Primary (Trending)</text>
-        <circle cx="38" cy="333" r="4.5" fill="rgba(100,149,237,.4)" stroke="#6495ed" stroke-width="1"/><text x="47" y="337" font-size="7.5" fill="#9aaac4" font-family="Inter,sans-serif">Active investment city</text>
-        <circle cx="38" cy="349" r="3.5" fill="rgba(16,185,129,.3)" stroke="#10b981" stroke-width="1"/><text x="47" y="353" font-size="7.5" fill="#9aaac4" font-family="Inter,sans-serif">Upcoming city</text>
-        <circle cx="38" cy="362" r="3" fill="rgba(148,163,184,.3)" stroke="rgba(148,163,184,.5)" stroke-width="1"/><text x="47" y="366" font-size="7" fill="#5a6a8a" font-family="Inter,sans-serif">Developing / under study</text>
-      </svg>
+      <div class="map-label-top">Where We Invest — Nagpur &amp; Other Cities</div>
+      <div class="map-tabs" id="mapTabs">
+        <?php foreach ($cities as $ci => $c): ?><button type="button" class="map-tab<?= $ci===0?' active':'' ?>" data-q="<?= e($c['map_query'] ?: ($c['name'].', '.$c['state'].', India')) ?>" onclick="setMap(this)"><?= e($c['name']) ?></button><?php endforeach; ?>
+      </div>
+      <iframe class="real-map" id="realMap" title="Map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=<?= rawurlencode($cities[0]['map_query'] ?: ($cities[0]['name'].', '.$cities[0]['state'].', India')) ?>&z=11&output=embed"></iframe>
+      <script>function setMap(b){document.querySelectorAll('#mapTabs .map-tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById('realMap').src='https://maps.google.com/maps?q='+encodeURIComponent(b.dataset.q)+'&z=11&output=embed'}</script>
     </div>
   </div>
 </section>
@@ -856,12 +783,8 @@ body{padding-left:240px}
           <div class="form-group"><label>Investment Amount (₹)</label><input type="number" id="cAmount" value="100000" min="5000" step="5000" oninput="calc()"></div>
           <div class="form-group"><label>Annual Return Rate</label>
             <select id="cRate" onchange="calc()">
-              <option value="10">10% p.a. — Starter Plan (3 months)</option>
-              <option value="12">12% p.a. — Growth Plan (6 months)</option>
-              <option value="15" selected>15% p.a. — Premium Plan (12 months)</option>
-              <option value="17">17% p.a. — Elite Plan (24 months)</option>
-              <option value="18">18% p.a. — Ultra Plan (36 months)</option>
-            </select>
+<?php $ci=(int)floor(count($plans)/2); foreach($plans as $i=>$p): ?><option value="<?= e(pct1($p['roi_percentage'])) ?>"<?= $i===$ci?' selected':'' ?>><?= e(pct1($p['roi_percentage'])) ?>% p.a. — <?= e($p['name']) ?> (<?= (int)$p['min_duration_months'] ?> months)</option><?php endforeach; ?>
+</select>
           </div>
           <div class="form-group"><label>Investment Duration</label>
             <select id="cMonths" onchange="calc()">
@@ -892,19 +815,41 @@ body{padding-left:240px}
   <div class="wrap">
     <div class="section-head" style="text-align:center">
       <div class="sh">Choose Your Investment Plan</div>
-      <div class="sh-sub">Start with ₹5,000 · Scale to ₹50 Lakh · All plans pay monthly</div>
+      <div class="sh-sub"><?= $plans ? 'Starting from ₹'.number_format((float)min(array_column($plans,'min_amount'))).' · ' : '' ?>Interest paid weekly, monthly or yearly — as set on your account</div>
     </div>
-    <div class="plans-grid">
-      <?php foreach ($plans as $i => $p): $featured = !empty($p['is_featured']) || $i === 1; ?>
+    <style>
+.plan-img{margin:-2rem -2rem 1.25rem;height:150px;overflow:hidden;border-radius:16px 16px 0 0;background:var(--panel2)}
+.plan-img img{width:100%;height:100%;object-fit:cover;display:block}
+.vid-thumb video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.map-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.75rem}
+.map-tab{padding:.4rem .85rem;border-radius:20px;border:1px solid var(--border);background:var(--panel);color:var(--muted);font:700 .75rem inherit;cursor:pointer;transition:.15s}
+.map-tab.active{background:var(--gold);border-color:var(--gold);color:#0a0a0a}
+.real-map{width:100%;height:380px;border:0;border-radius:12px;background:var(--panel2);display:block}
+.rep-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+.rep-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:1.25rem;display:flex;flex-direction:column;gap:.5rem}
+.rep-card h3{font-size:.95rem;font-weight:800}.rep-card p{font-size:.82rem;color:var(--muted);line-height:1.6;flex:1}
+.post-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.25rem}
+.post-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;overflow:hidden;display:block}
+.post-card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.post-card .pb{padding:1rem 1.1rem}
+.post-card h3{font-size:.95rem;font-weight:800;line-height:1.3;margin:.25rem 0}
+.social-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
+.social-row a{padding:.4rem .8rem;border:1px solid var(--border);border-radius:20px;font-size:.75rem;font-weight:700;color:var(--muted)}
+.social-row a:hover{color:var(--gold);border-color:var(--gold)}
+</style>
+<div class="plans-grid">
+      <?php foreach ($plans as $i => $p): $featured = !empty($p['is_featured']); ?>
       <div class="plan-card <?= $featured ? 'featured' : '' ?>">
         <?php if ($featured): ?><div class="plan-badge">POPULAR</div><?php endif; ?>
-        <div class="plan-roi"><sup>%</sup><?= e((string)($p['roi_percentage'] ?? 15)) ?><sub> p.a.</sub></div>
-        <div class="plan-name"><?= e($p['name'] ?? 'Plan') ?></div>
-        <div class="plan-dur"><?= (int)($p['min_duration_months'] ?? 12) ?> months · Min ₹<?= number_format((float)($p['min_amount'] ?? 5000)) ?></div>
-        <div class="plan-desc"><?= e($p['short_description'] ?? 'Earn monthly returns on your investment.') ?></div>
+        <?php if (!empty($p['banner_image'])): ?><div class="plan-img"><img src="<?= e($p['banner_image']) ?>" alt="<?= e($p['name']) ?>" loading="lazy"></div><?php endif; ?>
+        <div class="plan-roi"><?= e(pct1($p['roi_percentage'])) ?><sup>%</sup><sub> p.a.</sub></div>
+        <div class="plan-name"><?= e($p['name']) ?></div>
+        <div class="plan-dur"><?= (int)$p['min_duration_months'] ?> months · Min ₹<?= number_format((float)$p['min_amount']) ?><?= $p['max_amount'] !== null ? ' · Max ₹'.number_format((float)$p['max_amount']) : '' ?></div>
+        <div class="plan-desc"><?= e((string)$p['short_description']) ?></div>
         <a href="<?= u('/register') ?>" class="plan-btn <?= $featured ? 'plan-btn-gold' : 'plan-btn-out' ?>">Invest Now →</a>
       </div>
       <?php endforeach; ?>
+      <?php if (!$plans): ?><p style="grid-column:1/-1;text-align:center;color:var(--muted)">Plans will appear here once published by the administrator.</p><?php endif; ?>
     </div>
     <div style="text-align:center;margin-top:2rem">
       <a href="<?= u('/plans') ?>" class="btn btn-ghost btn-lg">View All Plans →</a>
@@ -980,13 +925,17 @@ body{padding-left:240px}
     </div>
     <div class="vid-grid">
       <?php foreach ($homeVideos as $v):
-        $ytId = ($v['video_type']==='youtube') ? (string)($v['video_id']??'') : '';
-        $thumb = !empty($v['thumbnail_url']) ? $v['thumbnail_url'] : ($ytId ? "https://img.youtube.com/vi/{$ytId}/hqdefault.jpg" : '');
+        $vt = (string)$v['video_type']; $isUp = $vt==='upload'; $src = $isUp ? (string)($v['file_path'] ?: $v['video_url']) : '';
+        $ref = $isUp ? $src : (string)($v['video_id'] ?? '');
+        $playable = $ref !== '' && in_array($vt,['youtube','vimeo','upload'],true);
+        $thumb = !empty($v['thumbnail_url']) ? $v['thumbnail_url'] : (($vt==='youtube' && $ref) ? "https://img.youtube.com/vi/{$ref}/hqdefault.jpg" : '');
       ?>
-      <div class="vid-card"<?= $ytId ? ' onclick="openVid(\''.htmlspecialchars($ytId,ENT_QUOTES).'\',\''.htmlspecialchars($v['title']??'',ENT_QUOTES).'\')" style="cursor:pointer"' : '' ?>>
+      <div class="vid-card"<?= $playable ? ' onclick="openVid('.htmlspecialchars(json_encode([$vt,$ref,(string)($v['title']??'')]),ENT_QUOTES).')" style="cursor:pointer"' : '' ?>>
         <div class="vid-thumb">
-          <?php if ($thumb): ?><img src="<?= e($thumb) ?>" alt="<?= e($v['title']??'') ?>" loading="lazy"><?php else: ?><div class="vid-ph">▶</div><?php endif; ?>
-          <?php if ($ytId): ?><div class="vid-play">▶</div><?php endif; ?>
+          <?php if ($thumb): ?><img src="<?= e($thumb) ?>" alt="<?= e($v['title']??'') ?>" loading="lazy">
+          <?php elseif ($isUp && $src): ?><video src="<?= e($src) ?>#t=0.8" preload="metadata" muted playsinline></video>
+          <?php else: ?><div class="vid-ph">▶</div><?php endif; ?>
+          <?php if ($playable): ?><div class="vid-play">▶</div><?php endif; ?>
         </div>
         <div class="vid-info">
           <div class="vid-title"><?= e($v['title']??'') ?></div>
@@ -1005,6 +954,31 @@ body{padding-left:240px}
 </div>
 <?php endif; ?>
 
+<?php if ($reports): ?>
+<section class="section" id="reports" style="border-top:1px solid var(--border)">
+  <div class="wrap">
+    <div class="section-head" style="text-align:center"><div class="sh">Reports &amp; Disclosures</div><div class="sh-sub">Published by the Vanguard team</div></div>
+    <div class="rep-grid">
+      <?php foreach ($reports as $r): ?>
+      <div class="rep-card"><div style="font-size:.7rem;color:var(--gold);font-weight:800;letter-spacing:.08em"><?= $r['report_date'] ? e(date('d M Y', strtotime($r['report_date']))) : 'REPORT' ?></div><h3><?= e($r['title']) ?></h3><p><?= e((string)$r['description']) ?></p><a class="btn btn-ghost" href="<?= e($r['file_url']) ?>" target="_blank" rel="noopener">📄 View / Download</a></div>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</section>
+<?php endif; ?>
+<?php if ($posts): ?>
+<section class="section bg-panel" id="news" style="border-top:1px solid var(--border)">
+  <div class="wrap">
+    <div class="section-head" style="text-align:center"><div class="sh">Latest News &amp; Updates</div></div>
+    <div class="post-grid">
+      <?php foreach ($posts as $p): ?>
+      <a class="post-card" href="<?= u('/blog/'.$p['slug']) ?>"><?php if ($p['featured_image']): ?><img src="<?= e($p['featured_image']) ?>" alt="" loading="lazy"><?php endif; ?><div class="pb"><div style="font-size:.68rem;color:var(--gold);font-weight:800;text-transform:uppercase;letter-spacing:.08em"><?= e($p['type']) ?></div><h3><?= e($p['title']) ?></h3><p style="font-size:.8rem;color:var(--muted);line-height:1.6"><?= e(mb_substr((string)$p['excerpt'],0,110)) ?></p></div></a>
+      <?php endforeach; ?>
+    </div>
+    <div style="text-align:center;margin-top:1.5rem"><a href="<?= u('/blog') ?>" class="btn btn-ghost">All posts →</a></div>
+  </div>
+</section>
+<?php endif; ?>
 <!-- ── FAQ ───────────────────────────────────────────────── -->
 <section class="section bg-panel" style="border-top:1px solid var(--border)">
   <div class="wrap">
@@ -1037,6 +1011,7 @@ body{padding-left:240px}
       <div>
         <div class="chip" style="margin-bottom:.75rem">📞 Get In Touch</div>
         <div class="sh" style="margin-bottom:1rem">Have Questions?<br>Talk to Our Team.</div>
+        <?php if ($hours): ?><p style="color:var(--gold);font-size:.82rem;font-weight:700;margin-bottom:.75rem">🕒 <?= e($hours) ?></p><?php endif; ?>
         <p style="color:var(--muted);font-size:.95rem;line-height:1.75;margin-bottom:2rem">Our investment advisors are available 6 days a week to answer your questions about plans, KYC, payouts or anything else.</p>
         <div style="display:flex;flex-direction:column;gap:1rem">
           <a href="tel:<?= e(preg_replace('/\s+/','',$phone)) ?>" style="display:flex;align-items:center;gap:.85rem;color:var(--muted);font-size:.9rem"><span style="width:40px;height:40px;border-radius:10px;background:rgba(240,198,107,.1);border:1px solid rgba(240,198,107,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0">📞</span><?= e($phone) ?></a>
@@ -1057,7 +1032,7 @@ body{padding-left:240px}
           <form method="post" action="<?= u('/') ?>#contact">
             <?= $csrfF ?>
             <div style="margin-bottom:1rem"><label style="display:block;font-size:.72rem;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:.4rem">Your Name *</label><input type="text" name="lead_name" required placeholder="Rahul Sharma" style="width:100%;padding:.7rem 1rem;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:9px;color:var(--text);font:inherit;font-size:.9rem;outline:none"></div>
-            <div style="margin-bottom:1rem"><label style="display:block;font-size:.72rem;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:.4rem">Mobile Number *</label><input type="tel" name="lead_mobile" required placeholder="9823000000" inputmode="numeric" style="width:100%;padding:.7rem 1rem;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:9px;color:var(--text);font:inherit;font-size:.9rem;outline:none"></div>
+            <div style="margin-bottom:1rem"><label style="display:block;font-size:.72rem;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:.4rem">Mobile Number *</label><input type="tel" name="lead_mobile" required placeholder="9823000000" inputmode="numeric" maxlength="10" minlength="10" pattern="[0-9]{10}" title="Exactly 10 digits" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)" style="width:100%;padding:.7rem 1rem;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:9px;color:var(--text);font:inherit;font-size:.9rem;outline:none"></div>
             <div style="margin-bottom:1rem"><label style="display:block;font-size:.72rem;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:.4rem">Email (optional)</label><input type="email" name="lead_email" placeholder="rahul@example.com" style="width:100%;padding:.7rem 1rem;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:9px;color:var(--text);font:inherit;font-size:.9rem;outline:none"></div>
             <div style="margin-bottom:1.25rem"><label style="display:block;font-size:.72rem;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:.4rem">Message</label><textarea name="lead_message" rows="3" placeholder="I'd like to know more about..." style="width:100%;padding:.7rem 1rem;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:9px;color:var(--text);font:inherit;font-size:.9rem;outline:none;resize:vertical"></textarea></div>
             <button type="submit" class="btn btn-gold" style="width:100%;padding:14px">Send Enquiry →</button>
@@ -1101,6 +1076,8 @@ body{padding-left:240px}
           <a href="mailto:<?= e($email) ?>">✉ <?= e($email) ?></a>
           <a href="https://wa.me/<?= e($whatsapp) ?>" target="_blank" rel="noopener">💬 WhatsApp Us</a>
           <span style="font-size:.78rem;color:var(--muted);display:flex;gap:.5rem">📍 <?= e($address) ?></span>
+          <?php if ($hours): ?><span style="font-size:.78rem;color:var(--muted)">🕒 <?= e($hours) ?></span><?php endif; ?>
+          <?php if ($socials): ?><span class="social-row" style="margin-top:.4rem"><?php foreach ($socials as $sn=>$su): ?><a href="<?= e($su) ?>" target="_blank" rel="noopener"><?= e($sn) ?></a><?php endforeach; ?></span><?php endif; ?>
         </div>
       </div>
       <div>
@@ -1205,7 +1182,7 @@ body{padding-left:240px}
           </div>
           <div class="am-fg">
             <label>Mobile</label>
-            <input type="tel" name="mobile" required placeholder="9823000000" inputmode="numeric">
+            <input type="tel" name="mobile" required placeholder="9823000000" inputmode="numeric" maxlength="10" minlength="10" pattern="[0-9]{10}" title="Enter exactly 10 digits (numbers only)" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)" autocomplete="tel">
           </div>
         </div>
         <div class="am-fg">
@@ -1386,8 +1363,12 @@ function closeMobMenu() {
   const m = document.getElementById('mobMenu');
   if (m) m.classList.remove('open');
 }
-function openVid(ytId, title) {
-  document.getElementById('vidFrame').innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(ytId)+'?autoplay=1&rel=0" allow="autoplay;encrypted-media" allowfullscreen title="'+title.replace(/"/g,'&quot;')+'"></iframe>';
+function openVid(a) {
+  var t=a[0],ref=a[1],title=a[2]||'',h='';
+  if(t==='youtube') h='<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(ref)+'?autoplay=1&rel=0" allow="autoplay;encrypted-media" allowfullscreen title="'+title.replace(/"/g,'&quot;')+'"></iframe>';
+  else if(t==='vimeo') h='<iframe src="https://player.vimeo.com/video/'+encodeURIComponent(ref)+'?autoplay=1" allow="autoplay;fullscreen" allowfullscreen></iframe>';
+  else h='<video src="'+String(ref).replace(/"/g,'&quot;')+'" controls autoplay playsinline style="width:100%;height:100%;background:#000"></video>';
+  document.getElementById('vidFrame').innerHTML=h;
   document.getElementById('vidModal').classList.add('open');
   document.body.style.overflow = 'hidden';
 }

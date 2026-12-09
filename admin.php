@@ -1,8 +1,19 @@
 <?php
 declare(strict_types=1);
-$u=require_login();if(!is_admin($u)){http_response_code(403);page_start('Access denied');echo '<div class="card"><h1>Access denied</h1></div>';page_end();exit;}
+$u=current_user();
+if(!$u)redirect('/admin/login');
+if(!is_admin($u)){flash('That account does not have administrator access. Sign in with an admin account.','error');redirect('/admin/login');}
+ensure_schema();
+require_once __DIR__.'/admin-extra.php';
 $pdo=db();$path=trim(app_request_path(),'/');$module=basename($path);if($module==='admin'||$module==='')$module='dashboard';
 verify_csrf();
+/* Secure KYC document viewer (files live in storage/kyc, blocked from direct web access) */
+if($module==='kyc'&&isset($_GET['file'])){
+ $q=$pdo->prepare("SELECT file_path,mime_type FROM user_kyc_documents WHERE id=?");$q->execute([(int)$_GET['file']]);$doc=$q->fetch();
+ $root=realpath(APP_ROOT.'/storage/kyc');$full=$doc?realpath(APP_ROOT.'/'.$doc['file_path']):false;
+ if(!$doc||!$root||!$full||!str_starts_with($full,$root)||!is_file($full)){http_response_code(404);exit('Document not found.');}
+ header('Content-Type: '.($doc['mime_type']?:'application/octet-stream'));header('Content-Length: '.filesize($full));header('X-Content-Type-Options: nosniff');header('Cache-Control: private,no-store');readfile($full);exit;
+}
 /* ── homepage content save ── */
 if($_SERVER['REQUEST_METHOD']==='POST'&&$module==='homepage'){
  $action=(string)($_POST['action']??'');
@@ -20,7 +31,8 @@ if($_SERVER['REQUEST_METHOD']==='POST'&&$module==='homepage'){
 if($_SERVER['REQUEST_METHOD']==='POST'){
  $action=(string)($_POST['action']??'');
  try{
-  if($module==='videos'&&$action==='save'){
+  if(admin_extra_post($module,$action,$pdo,$u)){
+  }elseif($module==='videos'&&$action==='save'){
    $id=(int)($_POST['id']??0);$title=trim((string)($_POST['title']??''));$slug=strtolower(trim((string)($_POST['slug']??'')));$type=(string)($_POST['video_type']??'upload');$url=trim((string)($_POST['video_url']??''));$videoId=trim((string)($_POST['video_id']??''));$description=trim((string)($_POST['description']??''));$thumb=trim((string)($_POST['thumbnail_url']??''));$category=(int)($_POST['category_id']??0);$duration=(int)($_POST['duration_seconds']??0);$sort=(int)($_POST['sort_order']??0);
    if($title===''||!preg_match('/^[a-z0-9-]+$/',$slug)||!in_array($type,['youtube','vimeo','upload'],true))throw new RuntimeException('Enter a title, URL-safe slug and valid video type.');
    $filePath=null;
@@ -52,11 +64,12 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    }else{
     if($url!==''&&!filter_var($url,FILTER_VALIDATE_URL))throw new RuntimeException('Video URL must be a valid URL.');
    }
-   if($thumb!==''&&!filter_var($thumb,FILTER_VALIDATE_URL))throw new RuntimeException('Thumbnail must be a valid URL.');
+   if($thumb!==''&&!filter_var($thumb,FILTER_VALIDATE_URL)&&!str_starts_with($thumb,'/'))throw new RuntimeException('Thumbnail must be a valid URL.');
    if($type==='youtube'&&$videoId===''&&$url!==''){if(preg_match('~(?:youtu\\.be/|youtube\\.com/(?:watch\\?v=|embed/|shorts/))([A-Za-z0-9_-]{6,})~',$url,$m))$videoId=$m[1];}
    if($type==='vimeo'&&$videoId===''&&$url!==''&&preg_match('~vimeo\\.com/(?:video/)?([0-9]+)~',$url,$m))$videoId=$m[1];
    if(in_array($type,['youtube','vimeo'],true)&&$videoId==='')throw new RuntimeException('Could not detect the video ID. Paste a valid YouTube/Vimeo URL or enter the video ID.');
    if($category>0){$q=$pdo->prepare("SELECT COUNT(*) FROM video_categories WHERE id=? AND is_active=1");$q->execute([$category]);if(!(int)$q->fetchColumn())throw new RuntimeException('Selected video category is unavailable.');}else $category=null;
+   if(!empty($_POST['thumb_data'])){$gen=save_data_jpeg((string)$_POST['thumb_data'],'videos','cover');if($gen)$thumb=$gen;}
    $fields=[$category,$title,$slug,$description!==''?$description:null,$type,$url!==''?$url:null,$videoId!==''?$videoId:null,$filePath,$thumb!==''?$thumb:null,$duration>0?$duration:null,isset($_POST['requires_kyc'])?1:0,isset($_POST['is_featured'])?1:0,isset($_POST['is_active'])?1:0,$sort];
    if($id>0){$fields[]=$id;$pdo->prepare("UPDATE videos SET category_id=?,title=?,slug=?,description=?,video_type=?,video_url=?,video_id=?,file_path=?,thumbnail_url=?,duration_seconds=?,requires_kyc=?,is_featured=?,is_active=?,sort_order=?,updated_at=NOW() WHERE id=? AND deleted_at IS NULL")->execute($fields);}
    else{$fields[]=$u['id'];$pdo->prepare("INSERT INTO videos(category_id,title,slug,description,video_type,video_url,video_id,file_path,thumbnail_url,duration_seconds,requires_kyc,is_featured,is_active,sort_order,uploaded_by,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,NOW(),NOW())")->execute($fields);}
@@ -104,6 +117,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     $pdo->prepare("INSERT INTO wallet_transactions(txn_id,user_id,wallet_id,wallet_type,type,category,amount,balance_before,balance_after,reference_type,reference_id,description,narration,status,performed_by,ip_address,created_at,updated_at) VALUES(?,?,?,'main','credit','deposit',?,?,?,'deposit',?,?,?,'completed',?,?,NOW(),NOW())")->execute([$txn,$deposit['user_id'],$wallet['id'],number_format($amount,2,'.',''),number_format($before,2,'.',''),number_format($after,2,'.',''),$id,'Verified deposit '.$deposit['deposit_id'],'Deposit approved - '.$deposit['method'],$u['id'],$_SERVER['REMOTE_ADDR']??null]);
     $txnId=(int)$pdo->lastInsertId();
     $pdo->prepare("UPDATE deposits SET status='completed',wallet_credited=1,wallet_credit_txn_id=?,admin_note=?,verified_by=?,verified_at=NOW(),updated_at=NOW() WHERE id=?")->execute([$txnId,$note!==''?$note:null,$u['id'],$id]);
+    pay_referral_commission($pdo,(int)$deposit['user_id'],$amount,$id);
     $pdo->commit();flash('Deposit approved and wallet credited.','success');
    }
   }elseif($module==='plans'&&$action==='save'){
@@ -235,51 +249,85 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     $processed++;
    }
    $pdo->commit();flash('Processed '.$processed.' payouts. '.$skipped.' skipped (already paid or inactive).','success');
+  }elseif($module==='investments'&&in_array($action,['activate','cancel'],true)){
+   $id=(int)($_POST['id']??0);
+   $pdo->beginTransaction();
+   $q=$pdo->prepare("SELECT * FROM investments WHERE id=? FOR UPDATE");$q->execute([$id]);$inv=$q->fetch();
+   if(!$inv)throw new RuntimeException('Investment not found.');
+   if($inv['status']!=='pending')throw new RuntimeException('Only pending investments can be reviewed.');
+   if($action==='cancel'){
+    $pdo->prepare("UPDATE investments SET status='cancelled',payment_status='failed',notes=?,updated_at=NOW() WHERE id=?")->execute([trim((string)($_POST['note']??''))?:'Cancelled by admin',$id]);
+    $pdo->commit();flash('Investment request cancelled.','success');
+   }else{
+    wallet_debit((int)$inv['user_id'],'main',(float)$inv['amount'],'investment','Investment '.$inv['investment_id'],(int)$inv['id'],'investment',(int)$u['id']);
+    $adds=['weekly'=>'7 DAY','monthly'=>'1 MONTH','quarterly'=>'3 MONTH','yearly'=>'1 YEAR'];
+    $nextSql=isset($adds[$inv['payout_frequency']])?"DATE_ADD(CURDATE(),INTERVAL ".$adds[$inv['payout_frequency']].")":"DATE_ADD(CURDATE(),INTERVAL ".(int)$inv['duration_months']." MONTH)";
+    $pdo->prepare("UPDATE investments SET status='active',payment_method='wallet',payment_status='confirmed',payment_confirmed_at=NOW(),approved_by=?,approved_at=NOW(),start_date=CURDATE(),maturity_date=DATE_ADD(CURDATE(),INTERVAL duration_months MONTH),next_payout_date=$nextSql,updated_at=NOW() WHERE id=?")->execute([$u['id'],$id]);
+    $pdo->commit();flash('Investment activated.','success');
+   }
+  }elseif($module==='tickets'&&$action==='status_x'){
+  }elseif($module==='settings'&&$action==='save_payment'){
+   foreach(['company_account_name','company_account_number','company_ifsc','company_bank_name','company_upi','usdt_trc20','usdt_erc20','support_whatsapp','support_phone'] as $k){
+    $v=trim((string)($_POST[$k]??''));
+    $pdo->prepare("INSERT INTO settings(`group`,`key`,`value`,`type`,`label`,`updated_by`,`updated_at`) VALUES('payment',?,?,'text',?,?,NOW()) ON DUPLICATE KEY UPDATE `value`=VALUES(`value`),`updated_by`=VALUES(`updated_by`),`updated_at`=NOW()")->execute([$k,$v,ucwords(str_replace('_',' ',$k)),$u['id']]);
+   }
+   flash('Payment & support details saved. Customers see them immediately.','success');
+  }elseif($module==='leads'&&$action==='lead_status'){
+   $id=(int)($_POST['id']??0);$st=(string)($_POST['status']??'');if(!in_array($st,['new','contacted','converted','not_interested','invalid'],true))throw new RuntimeException('Invalid lead status.');
+   $pdo->prepare("UPDATE leads SET status=?,updated_at=NOW() WHERE id=?")->execute([$st,$id]);flash('Lead updated.','success');
   }else throw new RuntimeException('This action is not available.');
  }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();flash($e->getMessage(),'error');}
  redirect('/admin/'.$module);
 }
 page_start('Admin - '.ucfirst($module));
 
-if($module==='dashboard'){
- $safeCount=static function(string $sql):int{try{return (int)db()->query($sql)->fetchColumn();}catch(Throwable $e){return 0;}};
- $safeRows=static function(string $sql):array{try{return db()->query($sql)->fetchAll();}catch(Throwable $e){return [];}};
- $fmt=static fn($n):string=>'₹'.number_format((float)$n,2);
- $totalUsers=$safeCount("SELECT COUNT(*) FROM users WHERE deleted_at IS NULL");
- $newUsers=$safeCount("SELECT COUNT(*) FROM users WHERE created_at>=DATE_SUB(CURDATE(),INTERVAL 7 DAY) AND deleted_at IS NULL");
- $activeInvestments=$safeCount("SELECT COUNT(*) FROM investments WHERE status='active'");
- $pendingKyc=$safeCount("SELECT COUNT(*) FROM users WHERE kyc_status IN ('pending','submitted')");
- $pendingDeposits=$safeCount("SELECT COUNT(*) FROM deposits WHERE status IN ('pending','processing')");
- $pendingWithdrawals=$safeCount("SELECT COUNT(*) FROM withdrawals WHERE status IN ('pending','processing')");
- $openTickets=$safeCount("SELECT COUNT(*) FROM support_tickets WHERE status IN ('open','in_progress')");
- $walletTotal=0.0;try{$walletTotal=(float)$pdo->query("SELECT COALESCE(SUM(balance),0) FROM wallets WHERE is_active=1")->fetchColumn();}catch(Throwable $e){}
- $depositTotal=0.0;$withdrawalTotal=0.0;
- try{$depositTotal=(float)$pdo->query("SELECT COALESCE(SUM(amount),0) FROM deposits WHERE status='completed'")->fetchColumn();}catch(Throwable $e){}
- try{$withdrawalTotal=(float)$pdo->query("SELECT COALESCE(SUM(net_amount),0) FROM withdrawals WHERE status='completed'")->fetchColumn();}catch(Throwable $e){}
- $donut=static function(array $items):string{
-  $colors=['#1d4ed8','#0f9f6e','#d97706','#dc4665','#7c3aed','#0891b2','#64748b'];$total=array_sum(array_map(static fn($x)=>(int)$x['total'],$items));if($total<=0)return 'conic-gradient(#e2e8f0 0 100%)';$parts=[];$cursor=0.0;foreach($items as $i=>$item){$value=max(0,(int)$item['total']);if(!$value)continue;$next=$cursor+($value/$total*100);$parts[]=$colors[$i%count($colors)].' '.number_format($cursor,2,'.','').'%' .' '.number_format($next,2,'.','').'%';$cursor=$next;}return 'conic-gradient('.implode(',',$parts).')';
- };
- $legend=static function(array $items):string{$colors=['#1d4ed8','#0f9f6e','#d97706','#dc4665','#7c3aed','#0891b2','#64748b'];$out='';foreach($items as $i=>$item){$out.='<div class="admin-legend-row"><i style="background:'.$colors[$i%count($colors)].'"></i><span>'.e(ucwords(str_replace(['_','-'],' ',$item['label']))).'</span><b>'.(int)$item['total'].'</b></div>';}return $out;};
- $kycRaw=$safeRows("SELECT kyc_status AS label,COUNT(*) AS total FROM users GROUP BY kyc_status ORDER BY total DESC");
- $depositRaw=$safeRows("SELECT status AS label,COUNT(*) AS total FROM deposits GROUP BY status ORDER BY total DESC");
- $withdrawRaw=$safeRows("SELECT status AS label,COUNT(*) AS total FROM withdrawals GROUP BY status ORDER BY total DESC");
- $investmentRaw=$safeRows("SELECT status AS label,COUNT(*) AS total FROM investments GROUP BY status ORDER BY total DESC");
- $daily=$safeRows("SELECT DATE(created_at) AS day,COUNT(*) AS total FROM users WHERE created_at>=DATE_SUB(CURDATE(),INTERVAL 6 DAY) AND deleted_at IS NULL GROUP BY DATE(created_at) ORDER BY day");
- $dailyMap=[];foreach($daily as $d)$dailyMap[$d['day']]=(int)$d['total'];$dailyBars='';$maxDaily=max(1,...array_values($dailyMap?:[0]));for($i=6;$i>=0;$i--){$day=date('Y-m-d',strtotime('-'.$i.' day'));$val=$dailyMap[$day]??0;$height=max(3,(int)round($val/$maxDaily*100));$dailyBars.='<div class="admin-bar-col"><b>'.(int)$val.'</b><span style="height:'.$height.'%"></span><small>'.date('D',strtotime($day)).'</small></div>';}
- $recent=$safeRows("SELECT name,email,kyc_status,created_at FROM users WHERE deleted_at IS NULL ORDER BY id DESC LIMIT 6");
- echo '<section class="admin-welcome"><div><span class="admin-kicker">VANGUARD / CONTROL CENTRE</span><h1>Admin overview</h1><p>Live snapshot of platform activity and review queues.</p></div><div class="admin-date">'.e(date('d M Y')).'<small>'.e(date('l')).'</small></div></section>';
- echo '<section class="admin-kpis">';
- $cards=[['Total users',$totalUsers,'People registered','♙'],['New this week',$newUsers,'Last 7 days','↗'],['Active investments',$activeInvestments,'Currently active','◈'],['Wallet balances',$fmt($walletTotal),'Across active wallets','₹'],['Pending deposits',$pendingDeposits,'Needs payment verification','↓'],['Pending withdrawals',$pendingWithdrawals,'Needs admin review','↑'],['KYC reviews',$pendingKyc,'Pending or submitted','✓'],['Open support',$openTickets,'Open / in progress','✉']];
- foreach($cards as $c)echo '<article class="admin-kpi"><span class="admin-kpi-icon">'.e($c[3]).'</span><small>'.e($c[0]).'</small><strong>'.e($c[1]).'</strong><em>'.e($c[2]).'</em></article>';
- echo '</section>';
- echo '<section class="admin-finance-strip"><div><small>Verified deposits</small><strong>'.e($fmt($depositTotal)).'</strong></div><div><small>Completed withdrawals</small><strong>'.e($fmt($withdrawalTotal)).'</strong></div><div><small>Net movement*</small><strong>'.e($fmt($depositTotal-$withdrawalTotal)).'</strong></div><p>*Completed deposit amount minus completed withdrawal amount; not profit or available cash.</p></section>';
- echo '<section class="admin-chart-grid">';
- foreach([['KYC status',$kycRaw],['Deposit requests',$depositRaw],['Withdrawal requests',$withdrawRaw],['Investment status',$investmentRaw]] as $chart){$items=$chart[1];$sum=array_sum(array_map(static fn($x)=>(int)$x['total'],$items));echo '<article class="admin-panel"><div class="admin-panel-head"><div><h2>'.e($chart[0]).'</h2><p>Record distribution</p></div><b>'.(int)$sum.'</b></div><div class="admin-donut-row"><div class="admin-donut" style="background:'.$donut($items).'"><div><strong>'.(int)$sum.'</strong><small>Total</small></div></div><div class="admin-legend">'.($items?$legend($items):'<p class="admin-muted">No records yet</p>').'</div></div></article>';}
- echo '</section>';
- echo '<section class="admin-lower-grid"><article class="admin-panel"><div class="admin-panel-head"><div><h2>New registrations</h2><p>Daily sign-ups · last 7 days</p></div><span class="admin-tag">7 DAYS</span></div><div class="admin-bars">'.$dailyBars.'</div></article><article class="admin-panel"><div class="admin-panel-head"><div><h2>Quick actions</h2><p>Go directly to a review queue</p></div></div><div class="admin-quick-links"><a href="/admin/deposits"><span>↓</span><b>Review deposits</b><small>'.(int)$pendingDeposits.' waiting</small></a><a href="/admin/withdrawals"><span>↑</span><b>Review withdrawals</b><small>'.(int)$pendingWithdrawals.' waiting</small></a><a href="/admin/kyc"><span>✓</span><b>Verify KYC</b><small>'.(int)$pendingKyc.' waiting</small></a><a href="/admin/users"><span>♙</span><b>Manage users</b><small>'.(int)$totalUsers.' total users</small></a></div></article></section>';
- echo '<section class="admin-panel admin-recent"><div class="admin-panel-head"><div><h2>Recently registered users</h2><p>Latest six accounts</p></div><a href="/admin/users">View all →</a></div><div class="table-wrap"><table><tr><th>User</th><th>Email</th><th>KYC</th><th>Joined</th></tr>';
- foreach($recent as $r)echo '<tr><td>'.e($r['name']).'</td><td>'.e($r['email']).'</td><td><span class="admin-status">'.e($r['kyc_status']).'</span></td><td>'.e(date('d M Y',strtotime($r['created_at']))).'</td></tr>';
- if(!$recent)echo '<tr><td colspan="4">No users registered yet.</td></tr>';echo '</table></div></section>';
+if(admin_extra_view($module,$pdo,$u)){
+}elseif($module==='dashboard'){
+ $one=static function(string $sql,array $p=[])use($pdo){try{$q=$pdo->prepare($sql);$q->execute($p);return $q->fetchColumn();}catch(Throwable $e){return 0;}};
+ $rows=static function(string $sql)use($pdo):array{try{return $pdo->query($sql)->fetchAll();}catch(Throwable $e){return [];}};
+ $money=static function($n):string{$n=(float)$n;if($n>=10000000)return '₹'.rtrim(rtrim(number_format($n/10000000,2),'0'),'.').'Cr';if($n>=100000)return '₹'.rtrim(rtrim(number_format($n/100000,2),'0'),'.').'L';return '₹'.number_format($n,0);};
+ $aum=(float)$one("SELECT COALESCE(SUM(amount),0) FROM investments WHERE status='active'");
+ $aumMonth=(float)$one("SELECT COALESCE(SUM(amount),0) FROM investments WHERE status='active' AND start_date>=DATE_FORMAT(CURDATE(),'%Y-%m-01')");
+ $investors=(int)$one("SELECT COUNT(DISTINCT user_id) FROM investments WHERE status='active'");
+ $newUsersMonth=(int)$one("SELECT COUNT(*) FROM users WHERE deleted_at IS NULL AND created_at>=DATE_FORMAT(CURDATE(),'%Y-%m-01')");
+ $divs=['weekly'=>52,'monthly'=>12,'quarterly'=>4,'yearly'=>1,'on_maturity'=>1];$pendingPay=0.0;$dueCount=0;
+ foreach($rows("SELECT amount,roi_percentage,payout_frequency,next_payout_date FROM investments WHERE status='active' AND next_payout_date IS NOT NULL AND next_payout_date<=LAST_DAY(CURDATE())") as $r){$pendingPay+=(float)$r['amount']*(float)$r['roi_percentage']/100/($divs[$r['payout_frequency']]??12);$dueCount++;}
+ $depMonth=(float)$one("SELECT COALESCE(SUM(amount),0) FROM deposits WHERE status='completed' AND created_at>=DATE_FORMAT(CURDATE(),'%Y-%m-01')");
+ $depPrev=(float)$one("SELECT COALESCE(SUM(amount),0) FROM deposits WHERE status='completed' AND created_at>=DATE_FORMAT(DATE_SUB(CURDATE(),INTERVAL 1 MONTH),'%Y-%m-01') AND created_at<DATE_FORMAT(CURDATE(),'%Y-%m-01')");
+ $pctChange=$depPrev>0?round(($depMonth-$depPrev)/$depPrev*100):null;
+ $kycPending=(int)$one("SELECT COUNT(*) FROM users WHERE kyc_status='submitted' AND deleted_at IS NULL");
+ $depPending=(int)$one("SELECT COUNT(*) FROM deposits WHERE status IN ('pending','processing')");
+ $wdPending=(int)$one("SELECT COUNT(*) FROM withdrawals WHERE status IN ('pending','approved')");
+ $invPending=(int)$one("SELECT COUNT(*) FROM investments WHERE status='pending'");
+ $leadsNew=(int)$one("SELECT COUNT(*) FROM leads WHERE status='new'");
+ $oldestWd=$one("SELECT MIN(created_at) FROM withdrawals WHERE status IN ('pending','approved')");
+ $recentDep=$rows("SELECT d.id,d.amount,d.method,d.status,u.name FROM deposits d JOIN users u ON u.id=d.user_id ORDER BY d.id DESC LIMIT 5");
+ $recentUsers=$rows("SELECT name,mobile,city,kyc_status,status,created_at FROM users WHERE deleted_at IS NULL ORDER BY id DESC LIMIT 6");
+ $badgeFor=static function(string $s):string{$m=['approved'=>'green','completed'=>'green','active'=>'green','verified'=>'green','pending'=>'warn','processing'=>'warn','submitted'=>'blue','rejected'=>'red','failed'=>'red','suspended'=>'red','blocked'=>'red'];return '<span class="badge badge-'.($m[$s]??'muted').'">'.e(ucfirst($s)).'</span>';};
+ $ago=static function(string $d):string{$t=strtotime($d);$days=(int)floor((time()-$t)/86400);return $days<=0?'Today':($days===1?'Yesterday':($days<7?$days.' days ago':date('d M Y',$t)));};
+ echo '<div class="stat-row">';
+ echo '<div class="stat-card gold-border"><div class="label">Total AUM <span class="ico">💰</span></div><div class="value gold">'.e($money($aum)).'</div><div class="change up">▲ +'.e($money($aumMonth)).' this month</div></div>';
+ echo '<div class="stat-card"><div class="label">Active Investors <span class="ico">👥</span></div><div class="value">'.number_format($investors).'</div><div class="change up">▲ +'.(int)$newUsersMonth.' new sign-ups this month</div></div>';
+ echo '<div class="stat-card"><div class="label">Pending Payouts <span class="ico">📤</span></div><div class="value" style="color:var(--warn)">'.e($money($pendingPay)).'</div><div class="change muted">Due by '.e(date('t M')).'</div></div>';
+ echo '<div class="stat-card"><div class="label">This Month Deposits <span class="ico">📈</span></div><div class="value green">'.e($money($depMonth)).'</div><div class="change '.($pctChange!==null&&$pctChange<0?'down':'up').'">'.($pctChange===null?'Verified deposits this month':(($pctChange<0?'▼ ':'▲ +').$pctChange.'% vs last month')).'</div></div>';
+ echo '</div>';
+ echo '<div class="kpi-mini"><div class="kpi-m"><div class="n">'.$kycPending.'</div><div class="l">KYC Pending</div></div><div class="kpi-m"><div class="n">'.$depPending.'</div><div class="l">Deposits Pending</div></div><div class="kpi-m"><div class="n">'.$wdPending.'</div><div class="l">Withdrawals Pending</div></div></div>';
+ echo '<div class="grid-3"><div class="panel"><div class="panel-head"><h3>Recent Deposits</h3><a class="view-all" href="/admin/deposits">View All →</a></div><div class="tbl-scroll"><table class="tbl"><thead><tr><th>Investor</th><th>Amount</th><th>Method</th><th>Status</th><th>Action</th></tr></thead><tbody>';
+ foreach($recentDep as $d){$st=$d['status'];$btn=in_array($st,['pending','processing'],true)?'<a class="action-btn action-approve" href="/admin/deposits">Review</a>':'<a class="action-btn action-view" href="/admin/deposits">View</a>';echo '<tr><td><div class="user-cell"><div class="mini-av">'.e(strtoupper(mb_substr($d['name'],0,1))).'</div>'.e($d['name']).'</div></td><td>₹'.number_format((float)$d['amount']).'</td><td>'.e(strtoupper(str_replace('_',' ',$d['method']))).'</td><td>'.$badgeFor($st==='completed'?'approved':$st).'</td><td>'.$btn.'</td></tr>';}
+ if(!$recentDep)echo '<tr><td colspan="5" style="text-align:center;color:var(--muted)">No deposits yet.</td></tr>';
+ echo '</tbody></table></div></div><div style="display:flex;flex-direction:column;gap:1.25rem">';
+ echo '<div class="panel"><div class="panel-head"><h3>Quick Actions</h3></div><div class="panel-body"><div class="quick-grid">';
+ foreach([['kyc','✓','Review KYC ('.$kycPending.')'],['deposits','↓','Deposits ('.$depPending.')'],['homepage','✏','Edit Homepage'],['withdrawals','↑','Withdrawals ('.$wdPending.')'],['projects','▤','Add Project'],['leads','⌁','New Leads ('.$leadsNew.')']] as $qa)echo '<a class="quick-btn" href="/admin/'.$qa[0].'"><div class="qi">'.$qa[1].'</div> '.e($qa[2]).'</a>';
+ echo '</div></div></div><div class="panel"><div class="panel-head"><h3>Alerts</h3></div><div class="panel-body"><div class="alert-list">';
+ echo '<div class="alert-item"><div class="at">'.$kycPending.' KYC submission'.($kycPending===1?'':'s').' awaiting review<span>Investors cannot invest until approved</span></div></div>';
+ echo '<div class="alert-item red"><div class="at">'.$wdPending.' withdrawal'.($wdPending===1?'':'s').' pending approval<span>'.($oldestWd?'Oldest: '.e($ago((string)$oldestWd)):'Nothing waiting').'</span></div></div>';
+ echo '<div class="alert-item"><div class="at">'.$invPending.' investment request'.($invPending===1?'':'s').' to activate<span><a href="/admin/investments" style="color:var(--gold)">Open investments →</a></span></div></div>';
+ echo '<div class="alert-item green"><div class="at">ROI payout due this month<span>'.e($money($pendingPay)).' across '.$dueCount.' investment'.($dueCount===1?'':'s').'</span></div></div>';
+ echo '</div></div></div></div></div>';
+ echo '<div class="panel" style="margin-bottom:1.25rem"><div class="panel-head"><h3>Recent Registrations</h3><a class="view-all" href="/admin/users">View All →</a></div><div class="tbl-scroll"><table class="tbl"><thead><tr><th>Name</th><th>Mobile</th><th>City</th><th>KYC</th><th>Joined</th><th>Status</th><th>Action</th></tr></thead><tbody>';
+ foreach($recentUsers as $r){echo '<tr><td><div class="user-cell"><div class="mini-av">'.e(strtoupper(mb_substr($r['name'],0,1))).'</div>'.e($r['name']).'</div></td><td>'.e($r['mobile']).'</td><td>'.e($r['city']??'—').'</td><td>'.$badgeFor((string)$r['kyc_status']).'</td><td>'.e($ago((string)$r['created_at'])).'</td><td>'.$badgeFor((string)$r['status']).'</td><td><a class="action-btn '.($r['kyc_status']==='submitted'?'action-approve':'action-view').'" href="/admin/'.($r['kyc_status']==='submitted'?'kyc':'users').'">'.($r['kyc_status']==='submitted'?'Approve KYC':'View').'</a></td></tr>';}
+ if(!$recentUsers)echo '<tr><td colspan="7" style="text-align:center;color:var(--muted)">No users registered yet.</td></tr>';
+ echo '</tbody></table></div></div>';
 }elseif($module==='homepage'){
  /* Load current homepage & site settings */
  $hs=[];
@@ -314,7 +362,7 @@ if($module==='dashboard'){
  foreach($rows as $r){$walletBadge=$r['crypto_wallet_address']?('<span style="color:#059669;font-weight:700" title="'.e($r['crypto_wallet_address']).'">🔗 '.e(ucfirst(str_replace('_',' ',$r['crypto_wallet_type']??''))).' '.mb_substr((string)$r['crypto_wallet_address'],0,8).'…</span>'):'<span style="color:#94a3b8">— None</span>';echo '<tr><td>'.e($r['name']).'<br><small>'.e($r['email']).'</small></td><td>'.e($r['mobile']).'</td><td>'.e($r['city']).'</td><td>'.e($r['kyc_status']).'</td><td>'.$walletBadge.'</td><td>'.e($r['status']).'</td><td>'.e(date('d M Y',strtotime($r['created_at']))).'</td><td><a class="btn" href="/admin/users?edit='.(int)$r['id'].'">Edit</a> <form method="post" class="admin-inline-form">'.csrf_field().'<input type="hidden" name="id" value="'.(int)$r['id'].'"><input type="hidden" name="status" value="'.($r['status']==='active'?'suspended':'active').'"><button class="btn" name="action" value="update_user_status">'.($r['status']==='active'?'Suspend':'Activate').'</button></form> <form method="post" class="admin-inline-form" onsubmit="return confirm(\'Archive this user?\')">'.csrf_field().'<input type="hidden" name="id" value="'.(int)$r['id'].'"><button class="btn danger" name="action" value="delete_user">Archive</button></form></td></tr>';}
  if(!$rows)echo '<tr><td colspan="8">No users.</td></tr>';echo '</table></div></div>';
 }elseif($module==='kyc'){
- $rows=$pdo->query("SELECT d.id,d.user_id,d.document_type,d.original_name,d.status,d.rejection_reason,d.created_at,u.name,u.email FROM user_kyc_documents d JOIN users u ON u.id=d.user_id ORDER BY d.id DESC LIMIT 300")->fetchAll();echo '<div class="card"><h2>KYC document review</h2><div class="table-wrap"><table><tr><th>User</th><th>Document</th><th>File</th><th>Status</th><th>Decision</th></tr>';foreach($rows as $r){echo '<tr><td>'.e($r['name']).'<br>'.e($r['email']).'</td><td>'.e($r['document_type']).'</td><td>'.e($r['original_name']).'</td><td>'.e($r['status']).'</td><td><form method="post">'.csrf_field().'<input type="hidden" name="id" value="'.(int)$r['id'].'"><input type="text" name="reason" placeholder="Reason if rejecting"><button class="btn" name="action" value="approve">Approve</button> <button class="btn" name="action" value="reject">Reject</button></form></td></tr>';}echo '</table></div></div>';
+ $rows=$pdo->query("SELECT d.id,d.user_id,d.document_type,d.original_name,d.status,d.rejection_reason,d.created_at,u.name,u.email FROM user_kyc_documents d JOIN users u ON u.id=d.user_id ORDER BY d.id DESC LIMIT 300")->fetchAll();echo '<div class="card"><h2>KYC document review</h2><div class="table-wrap"><table><tr><th>User</th><th>Document</th><th>File</th><th>Status</th><th>Decision</th></tr>';foreach($rows as $r){echo '<tr><td>'.e($r['name']).'<br>'.e($r['email']).'</td><td>'.e($r['document_type']).'</td><td>'.e($r['original_name']).' <a class="action-btn action-view" target="_blank" rel="noopener" href="/admin/kyc?file='.(int)$r['id'].'">View</a></td><td>'.e($r['status']).'</td><td><form method="post">'.csrf_field().'<input type="hidden" name="id" value="'.(int)$r['id'].'"><input type="text" name="reason" placeholder="Reason if rejecting"><button class="btn" name="action" value="approve">Approve</button> <button class="btn" name="action" value="reject">Reject</button></form></td></tr>';}echo '</table></div></div>';
 }elseif($module==='plans'){
  $editId=(int)($_GET['edit']??0);$edit=null;if($editId){$q=$pdo->prepare("SELECT * FROM investment_plans WHERE id=? AND deleted_at IS NULL");$q->execute([$editId]);$edit=$q->fetch();}
  $v=static fn($k,$d='')=>e($edit[$k]??$d);
@@ -326,7 +374,40 @@ if($module==='dashboard'){
  $editId=(int)($_GET['edit']??0);$edit=null;if($editId){$q=$pdo->prepare("SELECT * FROM videos WHERE id=? AND deleted_at IS NULL");$q->execute([$editId]);$edit=$q->fetch();}
  $cats=$pdo->query("SELECT id,name FROM video_categories WHERE is_active=1 ORDER BY sort_order,name")->fetchAll();
  $v=static fn($k,$d='')=>e($edit[$k]??$d);
-}elseif($module==='tickets'){}elseif($module==='deposits'){
+echo '<details class="card admin-edit-card"><summary style="cursor:pointer;font-weight:700">＋ Add a video</summary><div style="padding-top:16px"><div class="admin-panel-head"><div><h2>'.($edit?'Edit video':'Add a video').'</h2><p>Upload an MP4/WebM directly from your phone or computer. No YouTube/Vimeo link is needed for uploaded videos.</p></div>'.($edit?'<a href="/admin/videos">Cancel edit</a>':'').'</div><form method="post" enctype="multipart/form-data">'.csrf_field().'<input type="hidden" name="action" value="save"><input type="hidden" name="id" value="'.(int)($edit['id']??0).'"><div class="admin-form-grid"><label>Video title<input name="title" maxlength="400" value="'.$v('title').'" required></label><label>Slug<input name="slug" pattern="[a-z0-9-]+" value="'.$v('slug').'" placeholder="intro-to-vanguard" required></label><label>Video type<select name="video_type">';foreach(['youtube','vimeo','upload'] as $x)echo '<option value="'.$x.'"'.(($edit['video_type']??'upload')===$x?' selected':'').'>'.ucfirst($x).'</option>';echo '</select></label><label>Choose video from gallery<input type="file" name="video_file" accept="video/mp4,video/webm,.mp4,.webm"><small>Required for Upload type. Leave empty when editing to keep current file.</small></label><label>Video URL (YouTube/Vimeo only)<input type="url" name="video_url" value="'.$v('video_url').'" placeholder="Leave empty for gallery uploads"><small>Not required when Video type is Upload.</small></label><label>Video ID (optional if URL provided)<input name="video_id" value="'.$v('video_id').'"></label><label>Cover image (taken automatically from the video)<input type="hidden" name="thumb_data" id="thumbData"><img id="thumbPrev" alt="" src="'.$v('thumbnail_url').'" style="display:'.($edit&&!empty($edit['thumbnail_url'])?'block':'none').';max-height:130px;border-radius:8px;margin-top:6px"><small>Choose a video file and a frame is captured as its cover. You can still paste a custom image URL below.</small></label><label>Custom cover URL (optional)<input name="thumbnail_url" value="'.$v('thumbnail_url').'"></label><label>Category<select name="category_id"><option value="0">No category</option>';foreach($cats as $cat)echo '<option value="'.(int)$cat['id'].'"'.((int)($edit['category_id']??0)===(int)$cat['id']?' selected':'').'>'.e($cat['name']).'</option>';echo '</select></label><label>Duration in seconds<input type="number" min="0" name="duration_seconds" value="'.$v('duration_seconds','0').'"></label><label>Sort order<input type="number" min="0" name="sort_order" value="'.$v('sort_order','0').'"></label><label class="admin-check-label"><input type="checkbox" name="requires_kyc" value="1"'.(!empty($edit['requires_kyc'])?' checked':'').'> KYC approval required</label><label class="admin-check-label"><input type="checkbox" name="is_featured" value="1"'.(!empty($edit['is_featured'])?' checked':'').'> Featured video</label><label class="admin-check-label"><input type="checkbox" name="is_active" value="1"'.(!isset($edit['is_active'])||!empty($edit['is_active'])?' checked':'').'> Visible to customers</label></div><label>Description<textarea name="description" rows="3">'.$v('description').'</textarea></label><button class="btn primary">'.($edit?'Save video':'Add video').'</button></form><script>(function(){var f=document.querySelector(\'input[name=video_file]\');if(!f)return;f.addEventListener(\'change\',function(){var file=f.files[0];if(!file)return;var v=document.createElement(\'video\');v.muted=true;v.playsInline=true;v.preload=\'metadata\';v.src=URL.createObjectURL(file);v.addEventListener(\'loadeddata\',function(){v.currentTime=Math.min(1.5,(v.duration||2)/3)});v.addEventListener(\'seeked\',function(){var c=document.createElement(\'canvas\');var w=Math.min(960,v.videoWidth||960);c.width=w;c.height=Math.round(w*(v.videoHeight||540)/(v.videoWidth||960));c.getContext(\'2d\').drawImage(v,0,0,c.width,c.height);var d=c.toDataURL(\'image/jpeg\',.82);document.getElementById(\'thumbData\').value=d;var p=document.getElementById(\'thumbPrev\');p.src=d;p.style.display=\'block\';URL.revokeObjectURL(v.src)},{once:true})})})();</script></div></details>';
+ $vrows=$pdo->query("SELECT v.id,v.title,v.video_type,v.is_active,v.is_featured,v.requires_kyc,v.created_at,c.name cat FROM videos v LEFT JOIN video_categories c ON c.id=v.category_id WHERE v.deleted_at IS NULL ORDER BY v.id DESC LIMIT 200")->fetchAll();
+ echo '<div class="card"><h2>All videos</h2><div class="table-wrap"><table><tr><th>Title</th><th>Category</th><th>Type</th><th>Featured</th><th>KYC</th><th>Visible</th><th>Actions</th></tr>';
+ foreach($vrows as $r){echo '<tr><td>'.e($r['title']).'</td><td>'.e($r['cat']??'—').'</td><td>'.e($r['video_type']).'</td><td>'.($r['is_featured']?'★':'—').'</td><td>'.($r['requires_kyc']?'Yes':'No').'</td><td>'.($r['is_active']?'✓':'✗').'</td><td><a class="btn" href="/admin/videos?edit='.(int)$r['id'].'">Edit</a> <form method="post" class="admin-inline-form">'.csrf_field().'<input type="hidden" name="id" value="'.(int)$r['id'].'"><button class="btn" name="action" value="toggle">Toggle</button></form> <form method="post" class="admin-inline-form" onsubmit="return confirm(\'Archive this video?\')">'.csrf_field().'<input type="hidden" name="id" value="'.(int)$r['id'].'"><button class="btn danger" name="action" value="delete">Archive</button></form></td></tr>';}
+ if(!$vrows)echo '<tr><td colspan="7">No videos yet. Add the first one above.</td></tr>';
+ echo '</table></div></div>';
+}elseif($module==='tickets'){
+ $rows=$pdo->query("SELECT t.id,t.ticket_id,t.subject,t.category,t.status,t.created_at,u.name,u.email,(SELECT message FROM support_ticket_replies r WHERE r.ticket_id=t.id ORDER BY r.id ASC LIMIT 1) AS first_msg FROM support_tickets t JOIN users u ON u.id=t.user_id ORDER BY t.id DESC LIMIT 300")->fetchAll();
+ echo '<div class="card"><h2>Support tickets</h2><div class="table-wrap"><table><tr><th>Ticket</th><th>User</th><th>Subject</th><th>Category</th><th>Date</th><th>Status</th></tr>';
+ foreach($rows as $r){echo '<tr><td>'.e($r['ticket_id']).'</td><td>'.e($r['name']).'<br><small>'.e($r['email']).'</small></td><td><strong>'.e($r['subject']).'</strong><br><small>'.e(mb_substr((string)$r['first_msg'],0,120)).'</small></td><td>'.e($r['category']).'</td><td>'.e(date('d M Y',strtotime($r['created_at']))).'</td><td><form method="post">'.csrf_field().'<input type="hidden" name="id" value="'.(int)$r['id'].'"><select name="status">';foreach(['open','in_progress','waiting_user','resolved','closed'] as $st)echo '<option value="'.$st.'"'.($r['status']===$st?' selected':'').'>'.ucfirst(str_replace('_',' ',$st)).'</option>';echo '</select><button class="btn" name="action" value="status">Update</button></form></td></tr>';}
+ if(!$rows)echo '<tr><td colspan="6">No support tickets.</td></tr>';
+ echo '</table></div></div>';
+}elseif($module==='investments'){
+ $rows=$pdo->query("SELECT i.id,i.investment_id,i.amount,i.roi_percentage,i.payout_frequency,i.duration_months,i.status,i.payment_status,i.created_at,i.start_date,p.name plan_name,u.name,u.email FROM investments i JOIN users u ON u.id=i.user_id LEFT JOIN investment_plans p ON p.id=i.plan_id ORDER BY FIELD(i.status,'pending','active') ,i.id DESC LIMIT 300")->fetchAll();
+ echo '<div class="card"><h2>Investment requests</h2><p>Customers request an investment from their dashboard and fund their wallet by bank/UPI (approve their deposit under Deposits). <strong>Activate</strong> debits the investment amount from the investor&rsquo;s main wallet, starts the payout schedule.</p><div class="table-wrap"><table><tr><th>Reference</th><th>Investor</th><th>Plan</th><th>Amount</th><th>ROI</th><th>Payout</th><th>Term</th><th>Status</th><th>Decision</th></tr>';
+ foreach($rows as $r){echo '<tr><td>'.e($r['investment_id']).'<br><small>'.e(date('d M Y',strtotime($r['created_at']))).'</small></td><td>'.e($r['name']).'<br><small>'.e($r['email']).'</small></td><td>'.e($r['plan_name']??'—').'</td><td>₹'.number_format((float)$r['amount'],2).'</td><td>'.e($r['roi_percentage']).'%</td><td>'.e(ucfirst($r['payout_frequency'])).'</td><td>'.(int)$r['duration_months'].' mo</td><td>'.e(ucfirst($r['status'])).'</td><td>';
+  if($r['status']==='pending')echo '<form method="post">'.csrf_field().'<input type="hidden" name="id" value="'.(int)$r['id'].'"><button class="btn primary" name="action" value="activate" onclick="return confirm(\'Confirm the payment was received and activate this investment?\')">Activate</button><button class="btn danger" name="action" value="cancel" onclick="return confirm(\'Cancel this request?\')">Cancel</button></form>';else echo '—';
+  echo '</td></tr>';}
+ if(!$rows)echo '<tr><td colspan="9">No investment requests yet.</td></tr>';
+ echo '</table></div></div>';
+}elseif($module==='settings'){
+ $pv=static fn(string $k):string=>e(setting('payment',$k));
+ echo '<div class="card admin-edit-card"><h2>Payment &amp; support details</h2><p>These are shown to customers on the Wallet → Add Money screen. Only enter accounts that belong to Vanguard.</p><form method="post">'.csrf_field().'<input type="hidden" name="action" value="save_payment"><div class="admin-form-grid">';
+ foreach(['company_account_name'=>'Account holder name','company_bank_name'=>'Bank name','company_account_number'=>'Account number','company_ifsc'=>'IFSC code','company_upi'=>'UPI ID','usdt_trc20'=>'USDT (TRC20) address','usdt_erc20'=>'ETH / USDT (ERC20) address','support_whatsapp'=>'Support WhatsApp (digits, with country code)','support_phone'=>'Support phone (display)'] as $k=>$lbl)echo '<label>'.e($lbl).'<input name="'.e($k).'" value="'.$pv($k).'"></label>';
+ echo '</div><button class="btn primary" style="margin-top:14px">Save details</button></form></div>';
+ $rows=$pdo->query("SELECT `group`,`key`,label,type FROM settings ORDER BY `group`,`key` LIMIT 300")->fetchAll();
+ echo '<div class="card"><h2>All stored settings</h2><div class="table-wrap"><table><tr><th>group</th><th>key</th><th>label</th><th>type</th></tr>';foreach($rows as $r)echo '<tr><td>'.e($r['group']).'</td><td>'.e($r['key']).'</td><td>'.e($r['label']).'</td><td>'.e($r['type']).'</td></tr>';if(!$rows)echo '<tr><td colspan="4">No settings stored.</td></tr>';echo '</table></div></div>';
+}elseif($module==='leads'){
+ $rows=$pdo->query("SELECT id,name,email,mobile,city,type,message,plan_interest,status,created_at FROM leads ORDER BY id DESC LIMIT 300")->fetchAll();
+ echo '<div class="card"><h2>Enquiries / leads</h2><div class="table-wrap"><table><tr><th>Name</th><th>Contact</th><th>City</th><th>Type</th><th>Message</th><th>Date</th><th>Status</th></tr>';
+ foreach($rows as $r){echo '<tr><td>'.e($r['name']).'</td><td>'.e($r['mobile']).'<br><small>'.e($r['email']??'').'</small></td><td>'.e($r['city']).'</td><td>'.e($r['type']).'</td><td>'.e(mb_substr((string)($r['message']??$r['plan_interest']??''),0,100)).'</td><td>'.e(date('d M Y',strtotime($r['created_at']))).'</td><td><form method="post">'.csrf_field().'<input type="hidden" name="id" value="'.(int)$r['id'].'"><select name="status">';foreach(['new','contacted','converted','not_interested','invalid'] as $st)echo '<option value="'.$st.'"'.($r['status']===$st?' selected':'').'>'.ucfirst(str_replace('_',' ',$st)).'</option>';echo '</select><button class="btn" name="action" value="lead_status">Save</button></form></td></tr>';}
+ if(!$rows)echo '<tr><td colspan="7">No leads yet.</td></tr>';
+ echo '</table></div></div>';
+}elseif($module==='deposits'){
  $rows=$pdo->query("SELECT d.id,d.deposit_id,d.amount,d.method,d.utr_number,d.status,d.created_at,u.name,u.email FROM deposits d JOIN users u ON u.id=d.user_id ORDER BY d.id DESC LIMIT 300")->fetchAll();
  echo '<div class="card"><h2>Deposit requests</h2><p>Verify the payment in the receiving bank / UPI account before approving. Approval credits the user wallet once.</p><div class="table-wrap"><table><tr><th>User</th><th>Reference</th><th>Amount</th><th>Method</th><th>UTR</th><th>Status</th><th>Decision</th></tr>';
  foreach($rows as $r){echo '<tr><td>'.e($r['name']).'<br><small>'.e($r['email']).'</small></td><td>'.e($r['deposit_id']).'</td><td>₹'.number_format((float)$r['amount'],2).'</td><td>'.e($r['method']).'</td><td>'.e($r['utr_number']??'—').'</td><td>'.e($r['status']).'</td><td>';
@@ -432,6 +513,6 @@ if($module==='dashboard'){
   $tables=['leads'=>['title'=>'Enquiries / leads','sql'=>"SELECT name,email,mobile,city,type,status,created_at FROM leads ORDER BY id DESC LIMIT 200"],'settings'=>['title'=>'Settings (read only)','sql'=>"SELECT `group`,`key`,label,type FROM settings ORDER BY `group`,`key` LIMIT 300"]];
   if(isset($tables[$module])){$spec=$tables[$module];$rows=$pdo->query($spec['sql'])->fetchAll();echo '<div class="card"><h2>'.e($spec['title']).'</h2><div class="table-wrap"><table>';if($rows){echo '<tr>';foreach(array_keys($rows[0]) as $h)echo '<th>'.e($h).'</th>';echo '</tr>';foreach($rows as $r){echo '<tr>';foreach($r as $v2)echo '<td>'.e($v2).'</td>';echo '</tr>';}}else echo '<tr><td>No records.</td></tr>';echo '</table></div></div>';}else echo '<div class="card">Unknown admin module.</div>';
  }
+ }
 }
 page_end();
- echo '<details class="card admin-edit-card"><summary style="cursor:pointer;font-weight:700">＋ Add a video</summary><div style="padding-top:16px"><div class="admin-panel-head"><div><h2>'.($edit?'Edit video':'Add a video').'</h2><p>Upload an MP4/WebM directly from your phone or computer. No YouTube/Vimeo link is needed for uploaded videos.</p></div>'.($edit?'<a href="/admin/videos">Cancel edit</a>':'').'</div><form method="post" enctype="multipart/form-data">'.csrf_field().'<input type="hidden" name="action" value="save"><input type="hidden" name="id" value="'.(int)($edit['id']??0).'"><div class="admin-form-grid"><label>Video title<input name="title" maxlength="400" value="'.$v('title').'" required></label><label>Slug<input name="slug" pattern="[a-z0-9-]+" value="'.$v('slug').'" placeholder="intro-to-vanguard" required></label><label>Video type<select name="video_type">';foreach(['youtube','vimeo','upload'] as $x)echo '<option value="'.$x.'"'.(($edit['video_type']??'upload')===$x?' selected':'').'>'.ucfirst($x).'</option>';echo '</select></label><label>Choose video from gallery<input type="file" name="video_file" accept="video/mp4,video/webm,.mp4,.webm"><small>Required for Upload type. Leave empty when editing to keep current file.</small></label><label>Video URL (YouTube/Vimeo only)<input type="url" name="video_url" value="'.$v('video_url').'" placeholder="Leave empty for gallery uploads"><small>Not required when Video type is Upload.</small></label><label>Video ID (optional if URL provided)<input name="video_id" value="'.$v('video_id').'"></label><label>Thumbnail image URL<input type="url" name="thumbnail_url" value="'.$v('thumbnail_url').'"></label><label>Category<select name="category_id"><option value="0">No category</option>';foreach($cats as $cat)echo '<option value="'.(int)$cat['id'].'"'.((int)($edit['category_id']??0)===(int)$cat['id']?' selected':'').'>'.e($cat['name']).'</option>';echo '</select></label><label>Duration in seconds<input type="number" min="0" name="duration_seconds" value="'.$v('duration_seconds','0').'"></label><label>Sort order<input type="number" min="0" name="sort_order" value="'.$v('sort_order','0').'"></label><label class="admin-check-label"><input type="checkbox" name="requires_kyc" value="1"'.(!empty($edit['requires_kyc'])?' checked':'').'> KYC approval required</label><label class="admin-check-label"><input type="checkbox" name="is_featured" value="1"'.(!empty($edit['is_featured'])?' checked':'').'> Featured video</label><label class="admin-check-label"><input type="checkbox" name="is_active" value="1"'.(!isset($edit['is_active'])||!empty($edit['is_active'])?' checked':'').'> Visible to customers</label></div><label>Description<textarea name="description" rows="3">'.$v('description').'</textarea></label><button class="btn primary">'.($edit?'Save video':'Add video').'</button></form></div></details>';

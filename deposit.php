@@ -2,6 +2,7 @@
 declare(strict_types=1);
 $u = require_login();
 $pdo = db();
+ensure_schema();
 $errors = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -31,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $q = $pdo->prepare("INSERT INTO deposits (deposit_id,user_id,amount,method,bank_ref_number,utr_number,status,wallet_credited,created_at,updated_at) VALUES (?,?,?,?,?,?,'pending',0,NOW(),NOW())");
                 $q->execute([$depositId, $u['id'], number_format((float)$amountRaw, 2, '.', ''), $method, $utr, $utr]);
                 flash('Deposit request submitted. Your wallet will be credited only after an administrator verifies the payment.', 'success');
-                redirect('/dashboard/deposit');
+                redirect(back_url('/dashboard/deposit'));
             }
         } catch (Throwable $e) {
             error_log('Vanguard deposit request failed: ' . $e->getMessage());
@@ -40,6 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+if($errors&&isset($_POST['back'])){flash($errors[0],'error');redirect(back_url('/dashboard/deposit'));}
 $q = $pdo->prepare("SELECT deposit_id,amount,method,utr_number,status,admin_note,created_at,verified_at FROM deposits WHERE user_id=? ORDER BY id DESC LIMIT 100");
 $q->execute([$u['id']]);
 $rows = $q->fetchAll();

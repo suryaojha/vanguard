@@ -14,7 +14,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   if($dob!==''&&!preg_match('/^\\d{4}-\\d{2}-\\d{2}$/',$dob))throw new RuntimeException('Enter a valid date of birth.');
   if($gender!==''&&!in_array($gender,['male','female','other'],true))throw new RuntimeException('Select a valid gender.');
   $pdo->beginTransaction();
-  $pdo->prepare("UPDATE users SET pan_number=?,aadhaar_number=?,date_of_birth=?,gender=?,address=?,city=?,state=?,pincode=?,kyc_status=IF(kyc_status='approved','approved','submitted'),updated_at=NOW() WHERE id=?")
+  $pdo->prepare("UPDATE users SET pan_number=?,aadhaar_number=COALESCE(?,aadhaar_number),date_of_birth=COALESCE(?,date_of_birth),gender=COALESCE(?,gender),address=COALESCE(?,address),city=COALESCE(?,city),state=COALESCE(?,state),pincode=COALESCE(?,pincode),kyc_status=IF(kyc_status='approved','approved','submitted'),updated_at=NOW() WHERE id=?")
       ->execute([$pan,$aadhaar?:null,$dob?:null,$gender?:null,$address?:null,$city?:null,$state?:null,$pin?:null,$u['id']]);
   $dir=APP_ROOT.'/storage/kyc/'.(int)$u['id'];
   if(!is_dir($dir)&&!mkdir($dir,0750,true)&&!is_dir($dir))throw new RuntimeException('Could not create secure document storage.');
@@ -34,8 +34,8 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    if($existing)$pdo->prepare("UPDATE user_kyc_documents SET file_path=?,original_name=?,file_size=?,mime_type=?,status='pending',rejection_reason=NULL,verified_by=NULL,verified_at=NULL,updated_at=NOW() WHERE id=?")->execute([$relative,basename($file['name']),$file['size'],$mime,$existing]);
    else $pdo->prepare("INSERT INTO user_kyc_documents(user_id,document_type,file_path,original_name,file_size,mime_type,status,created_at,updated_at) VALUES(?,?,?,?,?,?,'pending',NOW(),NOW())")->execute([$u['id'],$field,$relative,basename($file['name']),$file['size'],$mime]);
   }
-  $pdo->commit();flash('KYC details submitted. Your documents are pending admin review.','success');redirect('/dashboard/kyc');
- }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();flash($e->getMessage(),'error');redirect('/dashboard/kyc');}
+  $pdo->commit();flash('KYC submitted. Our team will review it within 24 hours.','success');redirect(back_url('/dashboard/kyc'));
+ }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();flash($e->getMessage(),'error');redirect(back_url('/dashboard/kyc'));}
 }
 $q=$pdo->prepare("SELECT document_type,original_name,status,rejection_reason,created_at FROM user_kyc_documents WHERE user_id=? ORDER BY created_at DESC");$q->execute([$u['id']]);$docs=$q->fetchAll();
 $u=current_user();page_start('KYC verification');

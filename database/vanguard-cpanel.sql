@@ -38,6 +38,8 @@ CREATE TABLE IF NOT EXISTS `users` (
   `two_factor_secret` VARCHAR(255) NULL,
   `profile_photo` VARCHAR(255) NULL,
   `telegram_chat_id` VARCHAR(50) NULL,
+  `allowed_payouts` VARCHAR(60) NULL,
+  `telegram_bind_code` VARCHAR(40) NULL,
   `crypto_wallet_address` VARCHAR(100) NULL,
   `crypto_wallet_type` ENUM('trust_wallet','metamask','other') NULL,
   `crypto_wallet_linked_at` TIMESTAMP NULL,
@@ -76,15 +78,17 @@ CREATE TABLE IF NOT EXISTS `user_bank_accounts` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `user_id` BIGINT UNSIGNED NOT NULL,
   `account_holder_name` VARCHAR(150) NOT NULL,
-  `account_number` VARCHAR(30) NOT NULL,
-  `ifsc_code` VARCHAR(15) NOT NULL,
-  `bank_name` VARCHAR(150) NOT NULL,
+  `account_number` VARCHAR(30) NULL,
+  `ifsc_code` VARCHAR(15) NULL,
+  `bank_name` VARCHAR(150) NULL,
+  `upi_id` VARCHAR(100) NULL,
   `branch_name` VARCHAR(150) NULL,
   `account_type` ENUM('savings','current') DEFAULT 'savings',
   `is_primary` TINYINT(1) DEFAULT 0,
   `is_verified` TINYINT(1) DEFAULT 0,
   `verified_by` BIGINT UNSIGNED NULL,
   `verified_at` TIMESTAMP NULL,
+  `deleted_at` TIMESTAMP NULL,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
@@ -352,6 +356,7 @@ CREATE TABLE IF NOT EXISTS `deposits` (
   `razorpay_order_id` VARCHAR(100) NULL,
   `razorpay_payment_id` VARCHAR(100) NULL,
   `utr_number` VARCHAR(100) NULL,
+  `bank_ref_number` VARCHAR(100) NULL,
   `payment_proof` VARCHAR(500) NULL,
   `status` ENUM('pending','processing','completed','failed','cancelled','expired') DEFAULT 'pending',
   `admin_note` TEXT NULL,
@@ -380,6 +385,7 @@ CREATE TABLE IF NOT EXISTS `withdrawals` (
   `tds_amount` DECIMAL(15,2) DEFAULT 0,
   `net_amount` DECIMAL(15,2) NOT NULL,
   `type` ENUM('earnings','referral_commission','principal') NOT NULL DEFAULT 'earnings',
+  `payout_method` VARCHAR(10) NOT NULL DEFAULT 'bank',
   `status` ENUM('pending','approved','processing','completed','rejected','cancelled') DEFAULT 'pending',
   `utr_number` VARCHAR(100) NULL,
   `rejection_reason` TEXT NULL,
@@ -681,10 +687,24 @@ CREATE TABLE IF NOT EXISTS `cities` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(100) NOT NULL,
   `state` VARCHAR(100) DEFAULT 'Maharashtra',
+  `map_query` VARCHAR(200) NULL,
+  `map_description` VARCHAR(300) NULL,
   `is_primary` TINYINT(1) DEFAULT 0,
   `is_active` TINYINT(1) DEFAULT 1,
   `sort_order` TINYINT DEFAULT 0,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `reports` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `title` VARCHAR(300) NOT NULL,
+  `description` TEXT NULL,
+  `file_url` VARCHAR(500) NULL,
+  `report_date` DATE NULL,
+  `is_published` TINYINT(1) DEFAULT 1,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -739,7 +759,7 @@ INSERT IGNORE INTO `roles` (`id`,`name`,`slug`,`is_system`) VALUES
 
 -- Admin user (password: Admin@123456 — CHANGE IMMEDIATELY AFTER FIRST LOGIN)
 INSERT IGNORE INTO `users` (`id`,`name`,`email`,`mobile`,`password`,`referral_code`,`kyc_status`,`status`,`email_verified_at`,`mobile_verified_at`) VALUES
-(1,'Super Admin','admin@vanguardgroup.in','9999999999','$2y$12$G0h7EXpXH3Ke4Z2cIE8r2.RVfumk5sI1QLVDpKvWoVKaM5kZfCKJi','ADMIN001','approved','active',NOW(),NOW());
+(1,'Super Admin','admin@vanguardgroup.in','9999999999','$2y$12$tHz5PjC9WicgOY4tKycweeGti62hc7Guw25XusitYJW63a1Xsf3Xi','ADMIN001','approved','active',NOW(),NOW());
 
 INSERT IGNORE INTO `user_roles` (`user_id`,`role_id`) VALUES (1,1);
 
@@ -748,9 +768,9 @@ INSERT IGNORE INTO `wallets` (`user_id`,`wallet_type`,`balance`,`created_at`,`up
 (1,'main',0,NOW(),NOW()),(1,'deposit',0,NOW(),NOW()),(1,'investment',0,NOW(),NOW()),(1,'referral',0,NOW(),NOW()),(1,'bonus',0,NOW(),NOW());
 
 -- Cities
-INSERT IGNORE INTO `cities` (`name`,`state`,`is_primary`,`sort_order`) VALUES
-('Nagpur','Maharashtra',1,1),('Pune','Maharashtra',0,2),('Mumbai','Maharashtra',0,3),
-('Nashik','Maharashtra',0,4),('Amravati','Maharashtra',0,5);
+INSERT INTO `cities` (`name`,`state`,`map_query`,`is_primary`,`sort_order`)
+SELECT * FROM (SELECT 'Nagpur' n,'Maharashtra' s,'Nagpur, Maharashtra, India' q,1 p,1 o UNION ALL SELECT 'Pune','Maharashtra','Pune, Maharashtra, India',0,2 UNION ALL SELECT 'Mumbai','Maharashtra','Mumbai, Maharashtra, India',0,3 UNION ALL SELECT 'Nashik','Maharashtra','Nashik, Maharashtra, India',0,4 UNION ALL SELECT 'Amravati','Maharashtra','Amravati, Maharashtra, India',0,5 UNION ALL SELECT 'Wardha','Maharashtra','Wardha, Maharashtra, India',0,6 UNION ALL SELECT 'Chhatrapati Sambhajinagar','Maharashtra','Aurangabad, Maharashtra, India',0,7 UNION ALL SELECT 'Navi Mumbai','Maharashtra','Navi Mumbai, Maharashtra, India',0,8) t
+WHERE NOT EXISTS (SELECT 1 FROM `cities`);
 
 -- Investment plan categories
 INSERT IGNORE INTO `investment_plan_categories` (`name`,`slug`,`sort_order`) VALUES

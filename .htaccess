@@ -2,14 +2,14 @@ Options -Indexes
 
 # ── REWRITE ENGINE (must come first) ───────────────────────────
 RewriteEngine On
-RewriteBase /
 
 # ── BLOCK SENSITIVE FILES & DIRECTORIES ────────────────────────
 RewriteRule ^app-php(/|$) - [F,L]
 RewriteRule ^database(/|$) - [F,L]
 RewriteRule ^bootstrap\.php - [F,L]
 RewriteRule ^layout\.php - [F,L]
-RewriteRule ^(register|logout|section|kyc|deposit|withdrawal|profile|notifications|admin|dashboard|plans|home|page|login|videos)\.php$ - [F,L]
+RewriteRule ^(?!index\.php$|setup-check\.php$)[^/]+\.php$ - [F,L]
+RewriteRule ^storage(/|$) - [F,L]
 RewriteRule ^\.env - [F,L]
 RewriteRule ^config\.php - [F,L]
 RewriteRule ^composer\.(json|lock) - [F,L]
