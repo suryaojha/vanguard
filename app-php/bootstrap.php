@@ -15,11 +15,25 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 function app_config(string $key,mixed $default=null):mixed { global $config; $value=$config; foreach(explode('.',$key) as $part){if(!is_array($value)||!array_key_exists($part,$value))return $default;$value=$value[$part];}return $value; }
 function db():PDO {
     static $pdo=null; if($pdo instanceof PDO)return $pdo;
-    $host=(string)app_config('database.host','localhost');$port=(int)app_config('database.port',3306);$name=(string)app_config('database.name','');$user=(string)app_config('database.username','');$pass=(string)app_config('database.password','');$charset=(string)app_config('database.charset','utf8mb4');
-    if($name===''||$user===''||str_contains($name,'cpanel_')||str_contains($user,'cpanel_')||$pass==='CHANGE_THIS_DATABASE_PASSWORD'||($pass===''&&!($host==='localhost'&&$user==='root'&&$name==='vanguard')))throw new RuntimeException('Database is not configured. Edit database.name, database.username and database.password in config.php.');
-    $pdo=new PDO("mysql:host={$host};port={$port};dbname={$name};charset={$charset}",$user,$pass,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC,PDO::ATTR_EMULATE_PREPARES=>false]);return $pdo;
+    $host=(string)app_config('database.host','localhost');
+    $port=(int)app_config('database.port',3306);
+    $name=(string)app_config('database.name','');
+    $user=(string)app_config('database.username','');
+    $pass=(string)app_config('database.password','');
+    $charset=(string)app_config('database.charset','utf8mb4');
+    if($name===''||$user===''){
+        throw new RuntimeException('Database not configured: edit database.name and database.username in config.php on your server.');
+    }
+    try {
+        $pdo=new PDO("mysql:host={$host};port={$port};dbname={$name};charset={$charset}",$user,$pass,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC,PDO::ATTR_EMULATE_PREPARES=>false]);
+    } catch(PDOException $e) {
+        $debug=app_config('app.debug',false);
+        $msg=$debug ? 'Database connection failed: '.$e->getMessage() : 'Database connection failed. Please check your config.php credentials on the server.';
+        throw new RuntimeException($msg);
+    }
+    return $pdo;
 }
-function app_base_path():string { static $base=null;if($base!==null)return $base;$script=str_replace('\\\\','/',(string)($_SERVER['SCRIPT_NAME']??'/index.php'));$dir=rtrim(str_replace('\\\\','/',dirname($script)),'/.');$base=($dir===''||$dir==='/')?'':$dir;return $base; }
+function app_base_path():string { static $base=null;if($base!==null)return $base;$script=str_replace('\\','/',(string)($_SERVER['SCRIPT_NAME']??'/index.php'));$dir=rtrim(str_replace('\\','/',dirname($script)),'/.');$base=($dir===''||$dir==='/')?'':$dir;return $base; }
 function app_request_path():string { $path=(string)(parse_url($_SERVER['REQUEST_URI']??'/',PHP_URL_PATH)?:'/');$base=app_base_path();if($base!==''&&($path===$base||str_starts_with($path,$base.'/')))$path=substr($path,strlen($base))?:'/';return '/'.ltrim($path,'/'); }
 function app_url(string $path='/'):string { return app_base_path().'/'.ltrim($path,'/'); }
 function e(mixed $v):string { return htmlspecialchars((string)$v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8'); }

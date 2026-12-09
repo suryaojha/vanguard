@@ -1,44 +1,61 @@
 Options -Indexes
 Options -MultiViews
 
-# Security headers
-Header always set X-Frame-Options "SAMEORIGIN"
-Header always set X-Content-Type-Options "nosniff"
-Header always set X-XSS-Protection "1; mode=block"
-Header always set Referrer-Policy "strict-origin-when-cross-origin"
-
-# PHP settings for cPanel
-php_value upload_max_filesize 64M
-php_value post_max_size 64M
-php_value memory_limit 256M
-php_value max_execution_time 120
-
-# Block access to sensitive directories
-RewriteRule ^app-php/ - [F,L]
-RewriteRule ^database/ - [F,L]
-RewriteRule ^\.env - [F,L]
-RewriteRule ^composer\.(json|lock) - [F,L]
-RewriteRule ^package\.json - [F,L]
-
-# Block direct PHP execution in uploads
-RewriteRule ^uploads/.*\.(php|php3|php4|php5|phtml|pl|py|cgi)$ - [F,L]
-
+# ── REWRITE ENGINE (must come first) ───────────────────────────
 RewriteEngine On
 
-# Serve existing files and directories directly (CSS, JS, images, etc.)
+# ── BLOCK SENSITIVE FILES & DIRECTORIES ────────────────────────
+RewriteRule ^app-php(/|$) - [F,L]
+RewriteRule ^database(/|$) - [F,L]
+RewriteRule ^\.env - [F,L]
+RewriteRule ^config\.php - [F,L]
+RewriteRule ^composer\.(json|lock) - [F,L]
+RewriteRule ^package\.json - [F,L]
+RewriteRule ^\.git(/|$) - [F,L]
+
+# Block PHP execution inside uploads directory
+RewriteRule ^uploads/.*\.(php[0-9]?|phtml|pl|py|rb|cgi|sh)$ - [F,L]
+
+# ── SERVE REAL FILES & DIRECTORIES DIRECTLY ────────────────────
 RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^ - [L]
 
-# Route everything else through index.php (front controller)
+# ── FRONT CONTROLLER: everything else → index.php ──────────────
 RewriteRule ^ index.php [L]
 
-# Cache static assets
-<FilesMatch "\.(jpg|jpeg|png|gif|webp|ico|css|js|woff|woff2|ttf|svg)$">
-    Header set Cache-Control "public, max-age=86400"
-</FilesMatch>
+# ── SECURITY HEADERS (requires mod_headers) ────────────────────
+<IfModule mod_headers.c>
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always unset X-Powered-By
 
-# Compress responses
+    # Cache static assets
+    <FilesMatch "\.(jpg|jpeg|png|gif|webp|ico|css|js|woff|woff2|ttf|svg)$">
+        Header set Cache-Control "public, max-age=86400"
+    </FilesMatch>
+</IfModule>
+
+# ── PHP SETTINGS via mod_php (classic shared hosting) ──────────
+# If your host uses PHP-FPM / FastCGI, these are ignored — use .user.ini instead
+<IfModule mod_php.c>
+    php_value upload_max_filesize 64M
+    php_value post_max_size 64M
+    php_value memory_limit 256M
+    php_value max_execution_time 120
+    php_flag display_errors Off
+</IfModule>
+<IfModule mod_php8.c>
+    php_value upload_max_filesize 64M
+    php_value post_max_size 64M
+    php_value memory_limit 256M
+    php_value max_execution_time 120
+    php_flag display_errors Off
+</IfModule>
+
+# ── COMPRESSION ────────────────────────────────────────────────
 <IfModule mod_deflate.c>
     AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json
 </IfModule>

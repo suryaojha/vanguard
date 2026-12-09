@@ -743,6 +743,10 @@ INSERT IGNORE INTO `users` (`id`,`name`,`email`,`mobile`,`password`,`referral_co
 
 INSERT IGNORE INTO `user_roles` (`user_id`,`role_id`) VALUES (1,1);
 
+-- Admin wallets (required so admin dashboard doesn't error)
+INSERT IGNORE INTO `wallets` (`user_id`,`wallet_type`,`balance`,`created_at`,`updated_at`) VALUES
+(1,'main',0,NOW(),NOW()),(1,'deposit',0,NOW(),NOW()),(1,'investment',0,NOW(),NOW()),(1,'referral',0,NOW(),NOW()),(1,'bonus',0,NOW(),NOW());
+
 -- Cities
 INSERT IGNORE INTO `cities` (`name`,`state`,`is_primary`,`sort_order`) VALUES
 ('Nagpur','Maharashtra',1,1),('Pune','Maharashtra',0,2),('Mumbai','Maharashtra',0,3),
