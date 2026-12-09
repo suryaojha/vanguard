@@ -388,6 +388,51 @@ button{font-family:inherit;cursor:pointer}
 /* ── Extra CSS vars ── */
 :root{--gold-light:rgba(240,198,107,.06);--gold-border:rgba(240,198,107,.2);--shadow-lg:0 8px 40px rgba(0,0,0,.5)}
 
+/* ── LIGHT MODE ── */
+html.light{--navy:#f1f5ff;--panel:#ffffff;--border:rgba(0,0,0,.09);--muted:#4b5a73;--text:#0f172a;--success:#059669;--gold-light:rgba(200,151,58,.07);--gold-border:rgba(200,151,58,.25);--shadow-lg:0 8px 40px rgba(0,0,0,.12)}
+html.light body{background:#f1f5ff;color:#0f172a}
+html.light .nav{background:rgba(241,245,255,.96);border-bottom-color:rgba(0,0,0,.09)}
+html.light .nav-links a{color:#4b5a73}
+html.light .nav-links a:hover{background:rgba(0,0,0,.05);color:#0f172a}
+html.light .btn-ghost{background:rgba(0,0,0,.05);color:#0f172a;border-color:rgba(0,0,0,.12)}
+html.light .btn-ghost:hover{background:rgba(0,0,0,.09);border-color:var(--gold)}
+html.light .kpi-strip{border-color:rgba(0,0,0,.08)}
+html.light .kpi-cell{border-right-color:rgba(0,0,0,.08);border-top-color:rgba(0,0,0,.08)}
+html.light .marquee-wrap{background:rgba(200,151,58,.04);border-color:rgba(0,0,0,.07)}
+html.light .msg-patience{background:linear-gradient(135deg,rgba(200,151,58,.08) 0%,rgba(37,99,235,.04) 100%);border-color:rgba(0,0,0,.07)}
+html.light .msg-city{background:rgba(200,151,58,.04);border-color:rgba(200,151,58,.12)}
+html.light .plan-card,html.light .proj-card,html.light .trust-card,html.light .testi-card,html.light .faq-item,html.light .city-card,html.light .calc-wrap,html.light .city-stat{background:#fff;border-color:rgba(0,0,0,.09)}
+html.light .city-trending{background:linear-gradient(135deg,rgba(200,151,58,.09),#fff)!important;border-color:rgba(200,151,58,.35)!important}
+html.light .faq-q{color:#0f172a}
+html.light .faq-a-inner{color:#4b5a73}
+html.light .hero::before{background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(200,151,58,.13) 0%,transparent 70%)}
+html.light .cta-banner{background:linear-gradient(135deg,rgba(200,151,58,.12),rgba(37,99,235,.06))}
+html.light .footer{background:#e2e8f0;border-top-color:rgba(0,0,0,.09)}
+html.light .footer-contact a,html.light .footer-links a{color:#4b5a73}
+html.light .footer-links a:hover,html.light .footer-contact a:hover{color:var(--gold)}
+html.light .footer-bottom{border-top-color:rgba(0,0,0,.09);color:#4b5a73}
+html.light .footer-brand{color:#0f172a}
+html.light .mob-menu{border-top-color:rgba(0,0,0,.08)}
+html.light .mob-menu a{color:#4b5a73;border-bottom-color:rgba(0,0,0,.06)}
+html.light .mh-map{background:#e8ecf5;border-color:rgba(0,0,0,.09)}
+html.light .auth-modal-inner{background:#fff;border-color:rgba(0,0,0,.12);box-shadow:0 24px 60px rgba(0,0,0,.18)}
+html.light .am-fg input{background:rgba(0,0,0,.03);border-color:rgba(0,0,0,.12);color:#0f172a}
+html.light .am-fg input::placeholder{color:#94a3b8}
+html.light .am-tabs{background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.09)}
+html.light .am-logo p,html.light .am-switch{color:#4b5a73}
+html.light .calc-grid input,html.light .calc-grid select{background:rgba(0,0,0,.03);border-color:rgba(0,0,0,.12);color:#0f172a}
+html.light .calc-result{background:rgba(0,0,0,.02);border-color:rgba(0,0,0,.09)}
+html.light .calc-line{border-bottom-color:rgba(0,0,0,.07)}
+html.light .testi-card .testi-quote{color:#0f172a}
+html.light .proj-body h3{color:#0f172a}
+html.light .trust-card h4{color:#0f172a}
+html.light .msg-city-right{background:transparent!important;border:none!important}
+
+/* ── Theme Toggle Button ── */
+.theme-tog{width:36px;height:36px;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,.05);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;transition:all .2s;padding:0;line-height:1;font-family:inherit;flex-shrink:0}
+.theme-tog:hover{border-color:var(--gold);color:var(--gold)}
+html.light .theme-tog{background:rgba(0,0,0,.04);color:#4b5a73}
+
 /* ── Auth Modal ── */
 .auth-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(4px);padding:1rem}
 .auth-modal.open{display:flex}
@@ -467,6 +512,7 @@ button{font-family:inherit;cursor:pointer}
       <a href="<?= u('/contact') ?>">Contact</a>
     </nav>
     <div class="nav-ctas">
+      <button class="theme-tog" id="themeToggle" onclick="toggleTheme()" title="Toggle light / dark mode">🌙</button>
       <?php if ($loggedIn): ?>
         <a href="<?= u('/dashboard') ?>" class="btn btn-gold">My Dashboard</a>
       <?php else: ?>
@@ -1110,6 +1156,22 @@ button{font-family:inherit;cursor:pointer}
 <button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top">↑</button>
 
 <script>
+// Theme toggle — dark/light mode
+(function(){
+  const saved=localStorage.getItem('vg_theme');
+  if(saved==='light'){document.documentElement.classList.add('light');}
+})();
+function toggleTheme(){
+  const isLight=document.documentElement.classList.toggle('light');
+  const btn=document.getElementById('themeToggle');
+  if(btn)btn.textContent=isLight?'☀':'🌙';
+  localStorage.setItem('vg_theme',isLight?'light':'dark');
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  const btn=document.getElementById('themeToggle');
+  if(btn&&document.documentElement.classList.contains('light'))btn.textContent='☀';
+});
+
 // Counter animation
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('[data-count]').forEach(el => {
